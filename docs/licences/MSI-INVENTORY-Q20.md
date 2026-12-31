@@ -136,3 +136,26 @@ wpf THIRD-PARTY-NOTICES vendored. See
 `docs/licences/Q68-WPFGFX-PRESENTATIONNATIVE.md`. Inventory
 numbers unchanged; remaining native dep wmwpfdwhelper etc.
 still undecided.
+
+Q82 addendum (2026-12-31): Unicode 12.1.0 UCD data licence
+for PresentationNative `class_table.h` pinned
+Unicode-DFS-2016 from 2019 unicode.org terms (text vendored
+`docs/licences/wine-mono-10.1.0/Unicode-DFS-2016.txt`,
+2272 bytes, SHA-256 `e3b81dc7...`; Unicode-3.0 not
+retroactive). PresentationNative_cor3 = MIT AND
+Unicode-DFS-2016. See `docs/licences/Q82-UNICODE-UCD.md`.
+Inventory numbers unchanged; wine-mono residuals now Code
+Project snippet, static unwind/libstdc++, WIDL dwrite.h.
+
+Q91 addendum (2026-12-31): WIDL-generated `wine/dwrite.h`
+(226912 bytes, SHA-256 `bdb79b99...`) licence pinned
+LGPL-2.1-or-later — wpf `wine/` directory licence
+`wine/LICENSE` (824 bytes, SHA-256 `f3ca909e...`, already
+vendored as `FNAMF-wine-LICENSE`, commit `9a159034...`),
+header imported with wmwpfdwhelper in commit
+`fe2402c0...`, generating Wine `include/dwrite.idl` at
+`wine-5.0` carries LGPL-2.1-or-later header.
+wmwpfdwhelper = MIT AND LGPL-2.1-or-later. See
+`docs/licences/Q91-WIDL-DWRITE.md`. Inventory numbers
+unchanged; wine-mono residuals now Code Project snippet,
+static unwind/libstdc++.

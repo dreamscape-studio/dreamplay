@@ -566,3 +566,71 @@ wine-gecko other-14-DLL assortment unchanged. SBOM
 honest (10 partial + 3 source-only). Checker PASS
 fails=0 warns=13; planted tests re-measured at merge;
 device NOT TESTED.
+
+## 19. Q82 Unicode 12.1.0 UCD data licence pinned (2026-12-31, strict 13 → 13)
+
+Q68 residual resolved; no component resolved. Detail:
+`docs/licences/Q82-UNICODE-UCD.md`. The generated
+`class_table.h` (159987 bytes, SHA-256 `d050f2cd...`) in
+shipped `PresentationNative_cor3.dll` derives from Unicode
+12.1.0 UCD. Terms at that version (2019), not today's page:
+UCD 12.1.0 `ReadMe.txt` (2019-04-26, © 2019) points to
+unicode.org terms of use; the licence text then served was
+"UNICODE, INC. LICENSE AGREEMENT - DATA FILES AND SOFTWARE"
+© 1991-2019 with "See Terms of Use for definitions"
+pointer — corroborated by OpenJDK 8221431 (Unicode 12.1
+legal diff), meta-openembedded `unicode-ucd_12.1.0` vendored
+`license.html` (blob `a02442ad...`), and Qt CLDR v36
+attribution labelling the identical © 1991-2019 text
+"(2016)". SPDX identifier: **Unicode-DFS-2016** (canonical
+text © 1991-2016 spells out the directory definitions the
+2019 page incorporates by pointer; same grant/conditions).
+`Unicode-3.0` (OSI Nov 2023) is not retroactive to 12.1.0
+data and is not claimed. Text vendored
+`docs/licences/wine-mono-10.1.0/Unicode-DFS-2016.txt`
+(2272 bytes, SHA-256 `e3b81dc7...`); notice condition met
+in-tree, release packaging must carry it in shipped
+associated documentation.
+
+So `PresentationNative_cor3.dll` = **MIT AND
+Unicode-DFS-2016**, no upstream version, wpf `796ed725...`.
+Remaining wine-mono residuals: Code Project snippet Q65,
+static unwind/libstdc++ Q68, WIDL dwrite.h Q78, then combine
+into one SPDX expression; wine-gecko assortment unchanged.
+SBOM `version` 17 → 18, counts unchanged: 42 components,
+32 verified-spdx / 10 partial-not-verified, strict FAIL 13
+honest (10 partial + 3 source-only). Checker + planted tests
+re-measured at merge; device NOT TESTED.
+
+## 20. Q91 WIDL wine/dwrite.h LGPL-2.1-or-later pinned (2026-12-31, strict 13 → 13)
+
+Q78 residual resolved; no component resolved. Detail:
+`docs/licences/Q91-WIDL-DWRITE.md`. The WIDL-5.0-generated
+`wine/dwrite.h` (226912 bytes, SHA-256 `bdb79b99...`, blob
+`9f520594...`) included by shipped `wmwpfdwhelper.dll`
+carries no licence header in-file because WIDL strips it.
+Evidence: the wpf `wine/` directory was created with
+`wine/LICENSE` (824 bytes, SHA-256 `f3ca909e...`, Wine
+LGPL-2.1-or-later, already vendored byte-identical as
+`FNAMF-wine-LICENSE`) in commit `9a159034...` (2020-01-21,
+"wpfgfx: Add debug tracing from Wine"); `wine/dwrite.h` was
+imported into that directory together with
+`wmwpfdwhelper/Makefile` + `main.c` in commit `fe2402c0...`
+(2020-01-28); the generating Wine `include/dwrite.idl` at
+tag `wine-5.0` (`da816802...`, 45788 bytes) carries an
+LGPL-2.1-or-later header (Copyright 2012 Nikolay Sivov for
+CodeWeavers). `main.c` includes `<initguid.h>` before the
+header, so its `DEFINE_GUID` IID data ships in the DLL —
+the LGPL part is claimed, not dismissed as
+compile-time-only. Same treatment Q68 gave the `wpf/wine/`
+WIDL headers for wpfgfx_cor3, and same shape as FNAMF Q39.
+
+So `wmwpfdwhelper.dll` = **MIT AND LGPL-2.1-or-later**,
+no upstream version, wpf `796ed725...`. Remaining wine-mono
+residuals: Code Project snippet Q65, static
+unwind/libstdc++ Q68, then combine into one SPDX
+expression; wine-gecko assortment unchanged. SBOM
+`version` 18 → 19, counts unchanged: 42 components,
+32 verified-spdx / 10 partial-not-verified, strict FAIL 13
+honest (10 partial + 3 source-only). Checker + planted tests
+re-measured at merge; device NOT TESTED.
