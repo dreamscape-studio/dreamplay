@@ -529,3 +529,12 @@ FAIL 13 (10 partial + 3 source-only) plus 1 pre-existing
 stale winlator-app pin fail (app gitlink moved in 8128e93,
 SBOM pin not yet updated; not part of this slice). Checker +
 planted tests re-measured at merge; device NOT TESTED.
+
+Pin fix 2026-12-31: winlator-app re-pinned
+`bcd40a6f...` -> `24a52023...` (HEAD gitlink for `app`,
+wiring; `app/LICENSE` SHA-256 unchanged
+`20c17d8b...`, licence status unchanged) in SBOM
+(version 15 -> 16) and `tools/ci/source-pins.json`.
+Checker PASS fails=0 warns=13; `--strict` FAIL 13 honest
+(10 partial + 3 source-only); planted tests 11/11.
+Device NOT TESTED.
