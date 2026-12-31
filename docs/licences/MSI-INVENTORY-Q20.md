@@ -100,3 +100,11 @@ SDL 3.2.10, zlib AND (GPL-3.0 OR BSD-style OR HIDAPI-original) for
 the bundled hidapi part, no election claimed. See
 `docs/licences/Q31-SDL3.md`. Inventory numbers unchanged; remaining
 native deps FAudio/FNA3D/FNAMF/btls/wpfgfx etc. still undecided.
+
+Q35 addendum (2026-12-31): shipped `FAudio.dll` + `FNA3D.dll`
+(both arches) pinned — both 25.04, both zlib (FAudio bundled
+stb/stb_vorbis MIT OR Unlicense, no election; FNA3D bundled
+MojoShader gitlink `6c90330d...` zlib; FNA3D links SDL3 per
+`ENABLE_SDL3=1`). See `docs/licences/Q35-FAUDIO-FNA3D.md`.
+Inventory numbers unchanged; remaining native deps
+FNAMF/btls/wpfgfx etc. still undecided.

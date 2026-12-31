@@ -373,3 +373,32 @@ and wine-gecko other-14-DLL assortment. SBOM `version` 10 → 11,
 counts unchanged: 42 components, 32 verified-spdx / 10
 partial-not-verified, strict FAIL 13 (10 partial + 3 source-only).
 Checker + planted tests re-measured at merge; device NOT TESTED.
+
+## 14. Q35 FAudio + FNA3D pinned (2026-12-31, strict 13 → 13)
+
+Two wine-mono native deps pinned; no component resolved. Full
+evidence: `docs/licences/Q35-FAUDIO-FNA3D.md`.
+
+- Pin chain: tag `wine-mono-10.1.0` → `faudio.make`/`fna3d.make`
+  build `FNA/lib/FAudio` / `FNA/lib/FNA3D`, install
+  `lib/$(arch)/FAudio.dll` / `FNA3D.dll`; FNA pinned `ff4b9c46...`,
+  its gitlinks FAudio `091c6b46...` / FNA3D `3c24e5ef...`.
+- Shipped `FAudio.dll` (x86+x86_64) = **FAudio 25.04, zlib AND
+  (MIT OR Unlicense)** — `FAudio.h` 25/4/0 + CMake `0.25.04`;
+  `LICENSE` vendored (1054 bytes, SHA-256 `18325126...`) is the
+  zlib grant; bundled `stb.h` v2.32 / `stb_vorbis.h` v1.20 are
+  dual MIT OR Unlicense, no election claimed; `qoa_decoder.h`
+  zlib header; `-DPLATFORM_WIN32=ON` forces XNASONG OFF, Win32
+  system libs only, utils/tests OFF.
+- Shipped `FNA3D.dll` (x86+x86_64) = **FNA3D 25.04, zlib AND zlib
+  (MojoShader)** — `FNA3D.h` 25/4/0 + CMake `0.25.04`; `LICENSE`
+  vendored (1010 bytes, SHA-256 `d195f907...`) is the zlib grant;
+  bundled MojoShader gitlink `6c90330d...` `LICENSE.txt` vendored
+  (886 bytes, SHA-256 `5ed333fa...`) is zlib, SPIRV-Cross OFF;
+  `GNUmakefile` `ENABLE_SDL3=1`, so FNA3D links Q31 SDL3 not SDL2.
+
+Remaining: wine-mono native deps FNAMF/btls/wpfgfx etc. and
+wine-gecko other-14-DLL assortment. SBOM `version` 11 → 12,
+counts unchanged: 42 components, 32 verified-spdx / 10
+partial-not-verified, strict FAIL 13 (10 partial + 3 source-only).
+Checker + planted tests re-measured at merge; device NOT TESTED.
