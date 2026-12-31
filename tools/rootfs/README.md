@@ -22,7 +22,7 @@ extracts or executes archive contents, and nothing downloads binaries.
   SHA-256 pin for every pinned component, PGP VALIDSIG against the pinned
   fingerprint where upstream signs; signed-but-unpinned-key fails closed.
 - `vendor_licences.py` + `licences/` — licence texts for the
-  pinned-source components (44 files), extracted only from
+  pinned-source components (46 files), extracted only from
   fetch-gate-verified archives; `licences/PROVENANCE.json` records
   archive/member/file hashes and verification level per file.
 - `test_fetch_gate.py` — planted tests (tamper/wrong-fingerprint/
@@ -70,14 +70,18 @@ file; nothing is written).
 - 34/51 components pinned-source (GStreamer split per-module x6, x11
   split per-library x11 with libX11 pinned, Wine base + FFmpeg
   meson-ports commit pinned 2026-12-31); licence files vendored for
-  all 34 (44 files). Fetch gate measured 34/34 pass: 9 PGP-verified
+  all 34 (46 files). Fetch gate measured 34/34 pass: 9 PGP-verified
   (glibc/gcc-runtime/gnutls/nettle/alsa/freetype/expat/libdrm/libx11,
   TOFU-pinned fingerprints), 25 hash-only incl. the FFmpeg additional
   pin. Two repack-hash pin defects (gcc, brotli) found by fetching
   and corrected.
-- Bundle still fails closed (13 missing licence files: 10 unpinned X
-  libraries, dreamplay-config, `wine/PATCHES.txt`,
-  `glibc/PATCHES.txt`); `--require-pinned` reports 93 problems.
+- Bundle still fails closed (11 missing licence files: 10 unpinned X
+  libraries + `wine/PATCHES.txt`; dreamplay-config and
+  `glibc/PATCHES.txt` landed 2026-12-31); `--require-pinned` reports
+  93 problems. X11 rebuild packet in-repo: `build_x11.sh`,
+  `x11-rebuild-pins.json`, `symbol_gate.py`, `x11-rebuild.yml`
+  (paste source; workflow push 403) — see
+  `docs/X11-REBUILD-DISPATCH.md`.
   fdk-aac/mpeg2dec/mesa-glapi/android-bionic-bits are
   `drop-in-rebuild`: no bundle licence owed, but the gate fails
   while they are present in the checked archive (planted test).

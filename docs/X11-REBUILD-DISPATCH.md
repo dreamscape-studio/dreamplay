@@ -1,0 +1,61 @@
+# X11 rebuild — exact Actions dispatch packet (2026-12-31)
+
+State measured this lane: repo HEAD `fa6b429`; licence bundle fails
+closed exit 4 with exactly **11 missing** (10 X11 `COPYING` +
+`wine/PATCHES.txt`), nothing written. Q01 inventory: 10/10 COPYING
+inventoried/PGP-verified in staging, exact SPDX expressions recorded,
+COPYING deliberately **not** vendored early. SBOM PASS fails=0
+warns=15, strict-15 (per context; not re-measured this lane).
+Device NOT TESTED. No release.
+
+## Packet now in repo (this lane)
+
+| File | Role |
+|---|---|
+| `tools/rootfs/x11-rebuild-pins.json` | Manifest fragment: 10 candidates (version/url/size/SHA-256/signer/COPYING bytes+SHA-256/`licence_files`) merged with Q01 exact SPDX candidate expressions; cross-checked COPYING bytes+SHA-256 vs Q01 inventory 10/10, 30,389 COPYING bytes, 3,063,728 tarball bytes, 3 signers. Status `candidate-not-pinned`, verified SPDX `UNPINNED` 10/10. |
+| `tools/rootfs/build_x11.sh` | Fetch-verify (size/SHA-256/PGP VALIDSIG/COPYING SHA-256, fail closed) + build 10 libs in dependency order + symbol gate. Heavy: refuses to run without `DP_X11_ACTIONS=1`; `--pins` is the light local mode. |
+| `tools/rootfs/symbol_gate.py` | Symbol-superset + SONAME gate vs shipped rootfs libs; `--self-test` planted-missing check. |
+| `tools/rootfs/x11-rebuild.yml` | Paste-source workflow (not active at this path). |
+| `.github/workflows/x11-rebuild.yml` | **Absent on purpose**: workflow push is 403 with the current App permission; do not push it. |
+
+Exact Q01 SPDX candidates (manifest candidate `MIT` is wrong as a sole
+expression for 10/10; pure MIT-only 0/10): libxau `MIT-open-group`;
+libxcomposite `HPND-sell-variant AND MIT`; libxcursor
+`HPND-sell-variant`; libxdmcp `MIT-open-group`; libxext
+`MIT-open-group AND HPND AND HPND-sell-variant AND X11 AND MIT AND
+HPND-doc AND HPND-doc-sell AND ISC` (+1 DEC X11-form variant block, no
+exact template claimed); libxfixes `HPND-sell-variant AND MIT`; libxi
+`MIT-open-group AND HPND AND MIT`; libxrandr `HPND-sell-variant`;
+libxrender `HPND-sell-variant`; libxxf86vm `X11`.
+
+## Dispatch (owner: Leader, browser/GitHub web UI)
+
+1. Ensure this packet commit is on the pushed snapshot branch.
+2. In the GitHub web UI create `.github/workflows/x11-rebuild.yml`
+   with the exact contents of `tools/rootfs/x11-rebuild.yml`, commit.
+3. Actions → "DreamPlay X11 rebuild evidence" → Run workflow
+   (`workflow_dispatch` only; no inputs).
+4. Download artifact `x11-rebuild-evidence`; a non-executor reviewer
+   checks `symbol-gate.txt`: 10/10 `missing=[]`, `soname_ok=True`,
+   DT_NEEDED deltas listed and explained. Any failure = evidence of a
+   blocker, not a pin.
+
+## Blockers after a green run (owners)
+
+- **B1 build-dep provenance** (Leader/next rootfs lane): pin
+  xorgproto/xtrans via fetch-gate and rebuild against pinned libX11
+  1.8.10 / libxcb headers; apt headers in this run are recorded in
+  `apt-deps.txt` and are evidence, not provenance.
+- **B2 licence/key vendoring** (licence lane, only with the rebuild
+  swap): vendor COPYING 10/10 to `tools/rootfs/licences/<id>/COPYING`
+  byte-identical to packet hashes, set `licence_spdx_verified` from
+  the Q01 expressions, vendor signer keys `3AB28523…` + `19882D92…`
+  (`4A193C06…` already present) into `keys/` + `fetch-keys.json`,
+  corroborate TOFU fingerprints via an upstream channel.
+- **B3 repack + re-measure** (rootfs lane): replace shipped libs,
+  update manifest version/url/sha256/signature_url/licence fields in
+  the same commit, re-run coverage + `--require-pinned` + bundle
+  (expect missing 11 → 1, `wine/PATCHES.txt` only) + SBOM strict,
+  record measured counts. `wine/PATCHES.txt` stays missing until the
+  Wine patch set is recovered — bundle keeps failing closed on it.
+- Device NOT TESTED until Nero's phone test; no release before that.

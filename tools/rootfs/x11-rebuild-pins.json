@@ -1,0 +1,231 @@
+{
+ "schema_version": 1,
+ "status": "candidate-not-pinned",
+ "note": "Provenance only after Actions rebuild replaces shipped binaries and symbol-superset gate passes 10/10. COPYING deliberately not vendored early; bundle missing stays 11 (10 X11 COPYING + wine/PATCHES.txt). SPDX expressions are Q01 block-by-block candidate readings; libxext DEC block is an X11-form variant with no exact template claimed, flag at rebuild review.",
+ "source_packets": [
+  "dreamplay-staging/lane-x11-actions-packet/pins.json",
+  "dreamplay-staging/lane-q01-x11-copying/INVENTORY.md"
+ ],
+ "components": [
+  {
+   "id": "libxau",
+   "name": "libXau",
+   "version_candidate": "1.0.12",
+   "build_order": 1,
+   "url": "https://xorg.freedesktop.org/releases/individual/lib/libXau-1.0.12.tar.xz",
+   "signature_url": "https://xorg.freedesktop.org/releases/individual/lib/libXau-1.0.12.tar.xz.sig",
+   "size": 282624,
+   "sha256": "74d0e4dfa3d39ad8939e99bda37f5967aba528211076828464d2777d477fc0fb",
+   "signer_primary_fingerprint": "4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E",
+   "copying": {
+    "member": "libXau-1.0.12/COPYING",
+    "bytes": 1148,
+    "sha256": "56abe29bb1d9806a9e04fa9f80fed2c0f18027594df3f098148d814aef6bddfa"
+   },
+   "licence_files": [
+    "libxau/COPYING"
+   ],
+   "licence_spdx_candidate_exact_q01": "MIT-open-group",
+   "licence_spdx_verified": "UNPINNED",
+   "manifest_status": "UNPINNED"
+  },
+  {
+   "id": "libxdmcp",
+   "name": "libXdmcp",
+   "version_candidate": "1.1.5",
+   "build_order": 2,
+   "url": "https://xorg.freedesktop.org/releases/individual/lib/libXdmcp-1.1.5.tar.xz",
+   "signature_url": "https://xorg.freedesktop.org/releases/individual/lib/libXdmcp-1.1.5.tar.xz.sig",
+   "size": 297596,
+   "sha256": "d8a5222828c3adab70adf69a5583f1d32eb5ece04304f7f8392b6a353aa2228c",
+   "signer_primary_fingerprint": "4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E",
+   "copying": {
+    "member": "libXdmcp-1.1.5/COPYING",
+    "bytes": 1178,
+    "sha256": "8a3c3f35b0dbcb60a4e242b9e4394a352a65bb27deb2938ea1e2e62a626e16e9"
+   },
+   "licence_files": [
+    "libxdmcp/COPYING"
+   ],
+   "licence_spdx_candidate_exact_q01": "MIT-open-group",
+   "licence_spdx_verified": "UNPINNED",
+   "manifest_status": "UNPINNED"
+  },
+  {
+   "id": "libxext",
+   "name": "libXext",
+   "version_candidate": "1.3.7",
+   "build_order": 3,
+   "url": "https://xorg.freedesktop.org/releases/individual/lib/libXext-1.3.7.tar.xz",
+   "signature_url": "https://xorg.freedesktop.org/releases/individual/lib/libXext-1.3.7.tar.xz.sig",
+   "size": 347068,
+   "sha256": "6c643c7035cdacf67afd68f25d01b90ef889d546c9fcd7c0adf7c2cf91e3a32d",
+   "signer_primary_fingerprint": "3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2",
+   "copying": {
+    "member": "libXext-1.3.7/COPYING",
+    "bytes": 11101,
+    "sha256": "fd62910be4b13829d94e76c1447cf840953f0e225c4dc6c79349c84dd0557f22"
+   },
+   "licence_files": [
+    "libxext/COPYING"
+   ],
+   "licence_spdx_candidate_exact_q01": "MIT-open-group AND HPND AND HPND-sell-variant AND X11 AND MIT AND HPND-doc AND HPND-doc-sell AND ISC",
+   "licence_spdx_verified": "UNPINNED",
+   "manifest_status": "UNPINNED"
+  },
+  {
+   "id": "libxfixes",
+   "name": "libXfixes",
+   "version_candidate": "6.0.2",
+   "build_order": 4,
+   "url": "https://xorg.freedesktop.org/releases/individual/lib/libXfixes-6.0.2.tar.xz",
+   "signature_url": "https://xorg.freedesktop.org/releases/individual/lib/libXfixes-6.0.2.tar.xz.sig",
+   "size": 270896,
+   "sha256": "39f115d72d9c5f8111e4684164d3d68cc1fd21f9b27ff2401b08fddfc0f409ba",
+   "signer_primary_fingerprint": "3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2",
+   "copying": {
+    "member": "libXfixes-6.0.2/COPYING",
+    "bytes": 2211,
+    "sha256": "a07d8a5a6972638a745a03983207a1052881c24eea29021fdca7794bea8d7774"
+   },
+   "licence_files": [
+    "libxfixes/COPYING"
+   ],
+   "licence_spdx_candidate_exact_q01": "HPND-sell-variant AND MIT",
+   "licence_spdx_verified": "UNPINNED",
+   "manifest_status": "UNPINNED"
+  },
+  {
+   "id": "libxrender",
+   "name": "libXrender",
+   "version_candidate": "0.9.13",
+   "build_order": 5,
+   "url": "https://xorg.freedesktop.org/releases/individual/lib/libXrender-0.9.13.tar.xz",
+   "signature_url": "https://xorg.freedesktop.org/releases/individual/lib/libXrender-0.9.13.tar.xz.sig",
+   "size": 316404,
+   "sha256": "3fe88c609df6782e1e7af2e4de36b2563d70cd70ff7dcb1cda561ad64912bb64",
+   "signer_primary_fingerprint": "3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2",
+   "copying": {
+    "member": "libXrender-0.9.13/COPYING",
+    "bytes": 2164,
+    "sha256": "bbe1db89c48816c48248796adac91defd8fbde1141b145f01511781ab87f29a1"
+   },
+   "licence_files": [
+    "libxrender/COPYING"
+   ],
+   "licence_spdx_candidate_exact_q01": "HPND-sell-variant",
+   "licence_spdx_verified": "UNPINNED",
+   "manifest_status": "UNPINNED"
+  },
+  {
+   "id": "libxrandr",
+   "name": "libXrandr",
+   "version_candidate": "1.5.5",
+   "build_order": 6,
+   "url": "https://xorg.freedesktop.org/releases/individual/lib/libXrandr-1.5.5.tar.xz",
+   "signature_url": "https://xorg.freedesktop.org/releases/individual/lib/libXrandr-1.5.5.tar.xz.sig",
+   "size": 288912,
+   "sha256": "72b922c2e765434e9e9f0960148070bd4504b288263e2868a4ccce1b7cf2767a",
+   "signer_primary_fingerprint": "3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2",
+   "copying": {
+    "member": "libXrandr-1.5.5/COPYING",
+    "bytes": 3645,
+    "sha256": "73777e5be1cef2827d843e4b186803f050c66db472cf8076d88e2b5f71696e67"
+   },
+   "licence_files": [
+    "libxrandr/COPYING"
+   ],
+   "licence_spdx_candidate_exact_q01": "HPND-sell-variant",
+   "licence_spdx_verified": "UNPINNED",
+   "manifest_status": "UNPINNED"
+  },
+  {
+   "id": "libxi",
+   "name": "libXi",
+   "version_candidate": "1.8.4",
+   "build_order": 7,
+   "url": "https://xorg.freedesktop.org/releases/individual/lib/libXi-1.8.4.tar.xz",
+   "signature_url": "https://xorg.freedesktop.org/releases/individual/lib/libXi-1.8.4.tar.xz.sig",
+   "size": 422212,
+   "sha256": "ddd6057b89a91903bc2f884d55c8467440906945e482c36547260dff28661afc",
+   "signer_primary_fingerprint": "3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2",
+   "copying": {
+    "member": "libXi-1.8.4/COPYING",
+    "bytes": 4347,
+    "sha256": "9392174bc86e291369fd2f61f3ed325962735a5f5c585ce8d7ebd365e2a5639f"
+   },
+   "licence_files": [
+    "libxi/COPYING"
+   ],
+   "licence_spdx_candidate_exact_q01": "MIT-open-group AND HPND AND MIT",
+   "licence_spdx_verified": "UNPINNED",
+   "manifest_status": "UNPINNED"
+  },
+  {
+   "id": "libxcomposite",
+   "name": "libXcomposite",
+   "version_candidate": "0.4.7",
+   "build_order": 8,
+   "url": "https://xorg.freedesktop.org/releases/individual/lib/libXcomposite-0.4.7.tar.xz",
+   "signature_url": "https://xorg.freedesktop.org/releases/individual/lib/libXcomposite-0.4.7.tar.xz.sig",
+   "size": 272620,
+   "sha256": "8bdf310967f484503fa51714cf97bff0723d9b673e0eecbf92b3f97c060c8ccb",
+   "signer_primary_fingerprint": "3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2",
+   "copying": {
+    "member": "libXcomposite-0.4.7/COPYING",
+    "bytes": 2217,
+    "sha256": "4ff0d7645aaf5b0402904190e841905a1569132f1d95509eaf0e739b852e2458"
+   },
+   "licence_files": [
+    "libxcomposite/COPYING"
+   ],
+   "licence_spdx_candidate_exact_q01": "HPND-sell-variant AND MIT",
+   "licence_spdx_verified": "UNPINNED",
+   "manifest_status": "UNPINNED"
+  },
+  {
+   "id": "libxxf86vm",
+   "name": "libXxf86vm",
+   "version_candidate": "1.1.7",
+   "build_order": 9,
+   "url": "https://xorg.freedesktop.org/releases/individual/lib/libXxf86vm-1.1.7.tar.xz",
+   "signature_url": "https://xorg.freedesktop.org/releases/individual/lib/libXxf86vm-1.1.7.tar.xz.sig",
+   "size": 272632,
+   "sha256": "ae50c0f669e0af5a67cc4cd0f54f21d64a64d2660af883e80e95d3fe51b945d8",
+   "signer_primary_fingerprint": "3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2",
+   "copying": {
+    "member": "libXxf86vm-1.1.7/COPYING",
+    "bytes": 1280,
+    "sha256": "f3da8eaed19e27e4f67e6f076d4ebdb8d649e15a8ad33a415fb65a23de1b6689"
+   },
+   "licence_files": [
+    "libxxf86vm/COPYING"
+   ],
+   "licence_spdx_candidate_exact_q01": "X11",
+   "licence_spdx_verified": "UNPINNED",
+   "manifest_status": "UNPINNED"
+  },
+  {
+   "id": "libxcursor",
+   "name": "libXcursor",
+   "version_candidate": "1.2.3",
+   "build_order": 10,
+   "url": "https://xorg.freedesktop.org/releases/individual/lib/libXcursor-1.2.3.tar.xz",
+   "signature_url": "https://xorg.freedesktop.org/releases/individual/lib/libXcursor-1.2.3.tar.xz.sig",
+   "size": 292764,
+   "sha256": "fde9402dd4cfe79da71e2d96bb980afc5e6ff4f8a7d74c159e1966afb2b2c2c0",
+   "signer_primary_fingerprint": "19882D92DDA4C400C22C0D56CC2AF4472167BE03",
+   "copying": {
+    "member": "libXcursor-1.2.3/COPYING",
+    "bytes": 1098,
+    "sha256": "ad2e9d279088c5d612fb0e506ea8bb7d9f01b411e7f4b97b64589c3cd48a68f1"
+   },
+   "licence_files": [
+    "libxcursor/COPYING"
+   ],
+   "licence_spdx_candidate_exact_q01": "HPND-sell-variant",
+   "licence_spdx_verified": "UNPINNED",
+   "manifest_status": "UNPINNED"
+  }
+ ]
+}
