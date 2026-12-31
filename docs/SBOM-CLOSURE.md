@@ -309,3 +309,40 @@ SBOM `version` 8 → 9, counts unchanged: 42 components, 32
 verified-spdx / 10 partial-not-verified, strict FAIL 13 (10 partial
 + 3 source-only). Checker + planted tests re-measured at merge;
 device NOT TESTED.
+
+## 12. Q27 SharpZipLib/LzxDecoder/lgpllibs versions pinned (2026-12-31, strict 13 → 13)
+
+No component resolved; the three version blockers named in §11 are
+pinned from upstream at the exact commits/tags in the SBOM. Full
+evidence: `docs/licences/Q27-SHARPZIPLIB-LZXDECODER-LGPLLIBS.md`.
+
+- SharpZipLib (shipped x9): **GPL-2.0-or-later WITH linking
+  exception** — all 50/50 compiled sources in
+  `ICSharpCode.SharpZipLib.dll.sources` at pinned mono `c9082e42`
+  carry "either version 2 ... or any later version" + the linking
+  exception already quoted in the vendored README; `BZip2.cs`
+  derived block is LGPL-2.1-or-later. No SPDX exception id claimed
+  (text is not standard Classpath).
+- LzxDecoder (in `WineMono.FNA.dll`): **LGPL-2.1-only OR Ms-PL** —
+  `licenses/lzxdecoder.LICENSE` at pinned FNA `ff4b9c46` vendored
+  under `docs/licences/wine-mono-10.1.0/submodules/` (1111 bytes,
+  SHA-256 `7a53e82f...`): "LGPL 2.1 or MS-PL", no or-later wording,
+  so or-later is not claimed.
+- wine-gecko `lgpllibs.dll` (both arches): **LGPL-2.1-or-later AND
+  MPL-2.0** — `config/external/lgpllibs/moz.build` at tag
+  `wine-gecko-2.47.4` stores libav + libsoundtouch LGPL symbols;
+  `MOZ_LIBAV_FFT=1` for WINNT:x86 and x86_64 (`old-configure.in`,
+  not disabled by `wine/mozconfig-common`), `lgpllibs.def` exports
+  `av_rdft_*`; SoundTouch 12/13 compiled sources LGPL-2.1-or-later
+  headers + MPL-2.0 `SoundTouchFactory.cpp`; libav FFT 25/25
+  compiled sources LGPL-2.1-or-later headers. Licence/build files
+  vendored under `docs/licences/wine-gecko-2.47.4/`. Shipped-DLL
+  export table was not extracted; pinning rests on upstream build
+  definition + source headers at the exact tag.
+
+Remaining: wine-mono native deps (FAudio/FNA3D/FNAMF/SDL3/btls/
+wpfgfx etc.) and wine-gecko other-14-DLL assortment. SBOM
+`version` 9 → 10, counts unchanged: 42 components, 32
+verified-spdx / 10 partial-not-verified, strict FAIL 13 (10 partial
++ 3 source-only). Checker + planted tests re-measured at merge;
+device NOT TESTED.

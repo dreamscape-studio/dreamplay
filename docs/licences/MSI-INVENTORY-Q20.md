@@ -87,3 +87,10 @@ only-or-later, and the per-DLL split of the license.html assortment
 (MPL-2.0 bulk vs ANGLE/NSS/ffmpeg/clearkey/dictionary terms), is not
 decided by any vendored text — refined blocker for both arches.
 
+
+Q27 addendum (2026-12-31): the version blockers above are pinned —
+SharpZipLib GPL-2.0-or-later + linking exception, LzxDecoder
+LGPL-2.1-only OR Ms-PL, `lgpllibs.dll` LGPL-2.1-or-later
+(SoundTouch + libav FFT) AND MPL-2.0 factory. See
+`docs/licences/Q27-SHARPZIPLIB-LZXDECODER-LGPLLIBS.md`. Inventory
+numbers in this file are unchanged.
