@@ -1,0 +1,89 @@
+# MSI inventory mapping — wine-mono 10.1.0 / wine-gecko 2.47.4 (Q20, 2026-12-31)
+
+Method: parsed each shipped MSI's OLE streams locally (File table +
+_StringPool/_StringData, column-major rows, MSI integer bias removed);
+no extraction of payloads, no gate change. Canonical inventory hash =
+SHA-256 of sorted `path<TAB>size` lines, LF-terminated.
+
+## wine-mono-10.1.0-x86.msi
+
+- 2920 files, 236092765 uncompressed bytes, inventory SHA-256
+  `4bcba34ca648a6f98146cdd949aed409698c2c5a030a6a355dd7dc1e3deb8eeb`.
+- Layout: `lib\mono` 2873, `lib\x86` 10, `lib\x86_64` 10, `etc\mono` 18,
+  `support` 7, `bin` 2 (libmono x86+x86_64). Extensions: dll 2743, exe 63,
+  targets 35, xml/config 20+20, rest data.
+- NOT shipped (build-time only, removes COPYING ambiguities): no `jay`,
+  no `vbnc.exe`, no `Compat.ICSharpCode.SharpZipLib`, no `mono.exe`.
+  So BSD `mcs/jay` and mono-basic compiler LGPL-v2 do not enter the
+  shipped expression via those binaries; `Microsoft.VisualBasic.dll`
+  (mono-basic class libs, MIT X11) and `vbc.exe`/`VBCSCompiler.exe`
+  (Roslyn, in mono tree) do ship.
+- Shipped exception assemblies: `ICSharpCode.SharpZipLib.dll` x9
+  (2.0/4.0/4.5*/4.6* -api dirs, 34304 bytes each) — GPL-with-linking-
+  exception, version unstated in vendored README; `RabbitMQ.Client.dll`
+  family x29 paths — mono LICENSE: dual Apache-2.0 OR MPL-1.1;
+  `WineMono.FNA.dll` + `WineMono.FNA.NetStub.dll` — Ms-PL (+ MIT Mono.Xna
+  parts, LzxDecoder dual Ms-PL/LGPL version unstated in FNA README);
+  Presentation*/System.Windows.Forms* — wpf/winforms MIT (vendored,
+  byte-identical LICENSE.TXT); `monodx.dll` x2 — monoDX MIT (vendored).
+- Native deps shipped x86+x86_64: FAudio, FNA3D, FNAMF, SDL3,
+  libmono-btls-shared, MonoPosixHelper, PresentationNative_cor3,
+  wpfgfx_cor3, wmwpfdwhelper, monodx. COPYING names SDL2/zlib-era deps;
+  shipped binary is SDL3.dll — COPYING is stale for this build, so
+  FAudio/FNA3D/FNAMF/SDL3/btls/wpfgfx licence versions are NOT decided
+  by vendored texts. This is the refined blocker.
+- Mono core: vendored `submodules/mono-LICENSE` at pinned mono commit
+  c9082e42: runtime+class libs MIT, some third-party BSD-3-Clause,
+  runtime BSD parts (minizip etc.), SharpZipLib GPL+exception,
+  RabbitMQ dual Apache-2.0/MPL-1.1, TimeZoneInfo.Android Apache-2.0
+  (COPYING: not used in Wine Mono build).
+
+## wine-gecko-2.47.4 x86 / x86_64
+
+- 30 files each, identical name set; x86 109271809 bytes inventory
+  SHA-256 `e43fb7e10a0bbf61e94832b92a111ff8fa2a6323b2e0c593668458cb30808d83`;
+  x86_64 107957491 bytes, `f60f10809250df81fbc89d9cdfce4b0db01243c640d61776626daa4d13eb66ed`.
+  Only DLL/omni.ja sizes differ by arch.
+
+| file | x86 bytes | x86_64 bytes |
+|---|---:|---:|
+| AccessibleMarshal.dll | 98304 | 106496 |
+| VERSION | 17 | 17 |
+| browser!blocklist.xml | 232312 | 232312 |
+| browser!chrome.manifest | 40 | 40 |
+| browser!components!browsercomps.dll | 573440 | 552960 |
+| browser!components!components.manifest | 34 | 34 |
+| browser!extensions!{972ce4c6-7e08-4474-a285-3208198ce6fd}.xpi | 4867 | 4867 |
+| browser!features!e10srollout@mozilla.org.xpi | 2217 | 2217 |
+| browser!features!firefox@getpocket.com.xpi | 671042 | 671042 |
+| browser!features!loop@mozilla.org.xpi | 1651318 | 1651318 |
+| browser!omni.ja | 11997889 | 11997889 |
+| defaults!pref!channel-prefs.js | 245 | 245 |
+| dependentlibs.list | 42 | 42 |
+| dictionaries!en-US.aff | 3074 | 3074 |
+| dictionaries!en-US.dic | 576051 | 576051 |
+| freebl3.dll | 482304 | 523264 |
+| gmp-clearkey!0.1!clearkey.dll | 987136 | 978944 |
+| gmp-clearkey!0.1!clearkey.info | 310 | 310 |
+| lgpllibs.dll | 466944 | 430080 |
+| libEGL.dll | 3436544 | 3305472 |
+| libGLESv2.dll | 3665920 | 3510272 |
+| mozavcodec.dll | 2002944 | 1929216 |
+| mozavutil.dll | 421888 | 454656 |
+| mozglue.dll | 978944 | 958464 |
+| nss3.dll | 2412544 | 2576384 |
+| nssckbi.dll | 519680 | 599552 |
+| nssdbm3.dll | 194048 | 223744 |
+| omni.ja | 5854335 | 5854321 |
+| softokn3.dll | 271360 | 313856 |
+| xul.dll | 71766016 | 70500352 |
+
+Mapping notes: payload is 15 DLLs (xul, mozglue, nss3/freebl3/
+softokn3/nssckbi/nssdbm3, libEGL/libGLESv2, mozavcodec/mozavutil,
+lgpllibs, browsercomps, AccessibleMarshal, clearkey), 2 omni.ja,
+4 xpi, dictionary aff/dic, manifests/blocklist. `lgpllibs.dll` shows
+LGPL parts are segregated into a named DLL, but which LGPL version/
+only-or-later, and the per-DLL split of the license.html assortment
+(MPL-2.0 bulk vs ANGLE/NSS/ffmpeg/clearkey/dictionary terms), is not
+decided by any vendored text — refined blocker for both arches.
+

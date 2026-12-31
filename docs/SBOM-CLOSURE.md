@@ -276,3 +276,36 @@ directories/per-file headers at the tag. Corresponding source
 `wine-gecko-2.47.4-src.tar.xz` is 197,407,844 bytes at dl.winehq.org
 (HEAD this lane), not vendored. Checker re-measured at merge
 (normal / `--strict` / snapshot manifest mode); device NOT TESTED.
+
+## 11. Q20 wine-mono/gecko MSI inventory mapping (2026-12-31, strict 13 → 13)
+
+No component resolved this slice; all 3 preferred components
+(wine-mono 10.1.0, wine-gecko 2.47.4 x86 + x86_64) had blockers
+refined with measured evidence, no gate weakened. MSI File tables
+parsed locally (OLE _StringPool/_StringData + column-major File
+rows); full mapping in `docs/licences/MSI-INVENTORY-Q20.md`.
+
+wine-mono: 2920 shipped files, 236,092,765 bytes, inventory SHA-256
+`4bcba34ca648a6f98146cdd949aed409698c2c5a030a6a355dd7dc1e3deb8eeb`.
+No `jay`/`vbnc.exe`/`Compat.ICSharpCode.SharpZipLib` ships, so BSD
+jay and mono-basic compiler LGPL-v2 leave the shipped set.
+Submodule licence files vendored at the pinned commits under
+`docs/licences/wine-mono-10.1.0/submodules/` (mono LICENSE MIT +
+BSD-3-Clause third-party + SharpZipLib GPL-with-exception + RabbitMQ
+dual Apache-2.0/MPL-1.1; FNA Ms-PL/MIT; FNA.NetStub Ms-PL;
+winforms/wpf/monoDX MIT). Remaining exact blockers: SharpZipLib GPL
+version unstated (shipped x9), LzxDecoder LGPL version unstated,
+and native FAudio/FNA3D/FNAMF/SDL3/btls/wpfgfx licences undecided —
+COPYING is stale (names SDL2; MSI ships SDL3.dll).
+
+wine-gecko: 30 files per arch, identical name set (x86 inventory
+`e43fb7e10a0bbf61e94832b92a111ff8fa2a6323b2e0c593668458cb30808d83`,
+x86_64 `f60f10809250df81fbc89d9cdfce4b0db01243c640d61776626daa4d13eb66ed`):
+15 DLLs incl. segregated `lgpllibs.dll`, 2 omni.ja, 4 xpi, en-US
+dictionary. Remaining blocker is per-DLL assortment assignment
+(incl. lgpllibs LGPL version/only-or-later), not inventory.
+
+SBOM `version` 8 → 9, counts unchanged: 42 components, 32
+verified-spdx / 10 partial-not-verified, strict FAIL 13 (10 partial
++ 3 source-only). Checker + planted tests re-measured at merge;
+device NOT TESTED.
