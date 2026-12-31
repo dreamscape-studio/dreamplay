@@ -8,14 +8,15 @@ Licence partial-not-verified and source-only no-hash entries are WARN
 (accurately recorded, release-blocking per SBOM-template hard rules);
 --strict turns those WARNs into FAIL for a release gate.
 
-Pin/inventory gate (2026-12-31, SBOM strict-15 closure next step):
+Pin/inventory gate (2026-12-31, SBOM strict closure; 15->14 after
+libinstpatch LGPL-2.1-only resolution 2026-12-31):
 - Source-only pins (winlator-app/vortek/gladio) must equal the HEAD
   gitlink for app/vortek/gladio; a stale pin FAILs instead of silently
   describing an older tree than the one that ships. This caught
   winlator-app ab8231b0... vs HEAD gitlink 0fc570c3... on first run.
 - Every partial-not-verified component must carry a closure-verdict
   (stays-partial / exclude-from-release), closure-evidence and
-  missing-evidence, so the strict-15 closure record cannot be dropped
+  missing-evidence, so the strict closure record cannot be dropped
   by an edit that keeps the licence status.
 - dreamplay:size-bytes is required for every shipped path and must
   equal the measured size (hash alone does not catch a truncated
@@ -25,7 +26,7 @@ Pin/inventory gate (2026-12-31, SBOM strict-15 closure next step):
   wine_addons/, installable_components/, app assets or jniLibs must be
   listed in the SBOM. Known exceptions are pinned by SHA-256 + size and
   reported as INFO so the strict WARN count stays exactly the
-  12 partial licences + 3 source-only entries; any *new* unlisted
+  11 partial licences + 3 source-only entries; any *new* unlisted
   binary, or a known exception whose bytes changed, FAILs:
   rootfs.tzst (physically in APK assets, excluded from the licence
   record, see docs/SBOM-CLOSURE.md section 4) and the superseded

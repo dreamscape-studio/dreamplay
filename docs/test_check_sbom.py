@@ -3,7 +3,8 @@
 
 Each test mutates a copy of the real SBOM (or a temp tree) and asserts
 the gate FAILs for the planted reason; the unmutated SBOM must PASS
-with exactly the strict-15 warns (12 partial + 3 source-only).
+with exactly the strict-14 warns (11 partial + 3 source-only;
+libinstpatch resolved LGPL-2.1-only 2026-12-31, strict 15->14).
 Run: python3 -m unittest docs.test_check_sbom  (from repo root)
  or: python3 docs/test_check_sbom.py
 """
@@ -43,10 +44,10 @@ def set_prop(c, key, value):
 
 
 class PinInventoryGate(unittest.TestCase):
-    def test_real_sbom_passes_strict15(self):
+    def test_real_sbom_passes_strict14(self):
         fails, warns, infos = run()
         self.assertEqual(fails, [])
-        self.assertEqual(len(warns), 15)
+        self.assertEqual(len(warns), 14)
         self.assertTrue(any("rootfs.tzst" in i for i in infos))
         self.assertTrue(any("installable_components/box64" in i
                             for i in infos), infos)
@@ -128,13 +129,13 @@ class PinInventoryGate(unittest.TestCase):
     def test_snapshot_manifest_mode_passes_without_binaries(self):
         # GitHub snapshot tree: no binaries, no gitlinks (fails=42
         # without manifest mode). Manifest + recorded pins must pass
-        # with the same strict-15 warns, approximations as INFO.
+        # with the same strict-14 warns, approximations as INFO.
         d = json.load(open(SBOM))
         man, pins = self._manifest(d)
         with tempfile.TemporaryDirectory() as repo:
             fails, warns, infos = check_sbom.check(SBOM, repo, man, pins)
         self.assertEqual(fails, [])
-        self.assertEqual(len(warns), 15)
+        self.assertEqual(len(warns), 14)
         self.assertTrue(any("upstream approximation" in i
                             for i in infos), infos)
 

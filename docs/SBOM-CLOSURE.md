@@ -160,3 +160,71 @@ and does not claim it verified.
   cannot be assumed to contain a licence file.
 - Licence conclusions are evidence audits, not legal advice; "verified"
   here means an exact SPDX expression is supported by in-tree grant text.
+
+## 8. Strict-15 current map (watchdog lane, 2026-12-31 15:31 EET)
+
+Re-measured this run at HEAD `15a7285`: SBOM `version` 6, **42 components**
+(was 44 in §1–7; no `wine-mono 9.0.0` component and no
+`libfluidsynth-assetloader.so` component remain — §3 items 11 and 14 are
+gone from the shipped record). Checker, run this lane:
+
+```
+python3 docs/check_sbom.py docs/sbom-dreamplay-1.2.0.cdx.json --repo .
+PASS fails=0 warns=15
+... --strict
+FAIL fails=15 warns=15   (12 partial licences + 3 source-only no-hash)
+```
+
+**0 of the 15 resolved this lane; 15/15 named with blocker below.** Every
+partial component already carries `dreamplay:closure-verdict`,
+`dreamplay:closure-evidence` and `dreamplay:missing-evidence` properties in
+the SBOM itself (verified by parsing the JSON this run); this section ties
+the current checker output to those records so the count is auditable
+without re-deriving §2–3. Two INFO lines (`box64-0.4.5.tzst`,
+`rootfs.tzst`) are known unlisted binaries, not counted in strict warns —
+§4 rootfs blocker stands unchanged.
+
+| # | Strict warn | Blocker (exact missing evidence) | Verdict |
+|---|---|---|---|
+| 1 | wine-gecko 2.47.4 x86 licence partial | Archived source at tag `wine-gecko-2.47.4` + per-file licence list (MPL-2.0 bulk vs GPL/LGPL assortment) | stays-partial (§2.1) |
+| 2 | wine-gecko 2.47.4 x86_64 licence partial | Same as #1 | stays-partial (§2.2) |
+| 3 | wine-mono 10.1.0 licence partial | Vendored upstream COPYING + per-assembly licence map + archived source | stays-partial (§2.3) |
+| 4 | winlator-app licence partial | Upstream LGPL-2.1 only/or-later grant at pin + DreamPlay owner statement for added code | stays-partial (§2.4) |
+| 5 | winlator-app source-only, no binary hash | Same grant as #4; hash warn clears only when a built binary is measured/shipped | stays-partial |
+| 6 | vortek licence partial | Upstream only/or-later grant at `b1730c5d` | stays-partial (§2.5) |
+| 7 | vortek source-only, no binary hash | Same grant as #6; built-binary hash when shipped | stays-partial |
+| 8 | gladio licence partial | Upstream only/or-later grant at `116c0d14` + Khronos MIT header scope statement | stays-partial (§2.6) |
+| 9 | gladio source-only, no binary hash | Same grant as #8; built-binary hash when shipped | stays-partial |
+| 10 | vortek-driver 2.1 licence partial | Same grant as #6 — licence text already shipped in archive; closest to closable | stays-partial (§2.7) |
+| 11 | gladio-driver 1.1 licence partial | Same grant as #8 + build record on MIT header material in `.so` | stays-partial (§2.8) |
+| 12 | rootfs_patches licence partial | Per-file provenance/licence/source for every non-Liberation file, or split/rebuilt archive | exclude-from-release (§3.12) |
+| 13 | container_pattern licence partial | Regeneration record from pinned licence-verified Wine + licence bundle in archive, or first-run generation | exclude-from-release (§3.13) |
+| 14 | TimGM6mb.sf2 licence partial | Author/distributor grant for exact file resolving GPL-2.0-only vs -or-later, vendored beside `.sf2` | stays-partial (§2.9) |
+| 15 | libinstpatch-1.0.so licence partial | Vendored COPYING/grant from libinstpatch 1.1.6 archive + archived corresponding source | stays-partial (§2.10) |
+
+Highest leverage unchanged (§6): one upstream grant statement each for
+winlator-app/vortek/gladio closes warns 4–11 (8 of 15). No licence
+expression, status, hash or size was altered by this lane; device NOT
+TESTED; no build run (RAM gate, light local only).
+
+## 9. libinstpatch resolved (2026-12-31, strict 15 → 14)
+
+§2.10 / §8 #15 closed: upstream COPYING from the pinned libinstpatch
+v1.1.6 tag archive (SHA-256
+`8e9861b04ede275d712242664dab6ffa9166c7940fea3b017638681d25e10299`,
+517,513 bytes, tag commit `3caacd051c28aabb74c50e6ff9eb578bf8f5fa9b`)
+line 1 restricts the software to LGPL version 2.1 only; per-file
+headers agree ("version 2.1 of the License only"). COPYING vendored at
+`docs/licences/libinstpatch-1.1.6/COPYING` (24,552 bytes, SHA-256
+`ee539cf8ac824d2bf79c50e39357ad08bce0909c9c4716e23ab477efe729f1e4`).
+Corresponding source is that pinned archive (reference + hash in SBOM
+evidence, as for other verified jniLibs; the UTF-8 snapshot push cannot
+carry the binary tarball). Shipped `libinstpatch-1.0.so` (990,920
+bytes, SHA-256 `00902c92…f200`) is byte-identical to the staging build
+from that archive; its 99 linked objects are LGPL-2.1-only (4 with
+licence-name typos, same grant), same-licence generated files, and
+public-domain `md5.c`; the only GPL-2.0-only file
+(`utils/ipatch_convert.c`) is not linked. SBOM `version` 6 → 7:
+42 components, 31 verified-spdx / 11 partial-not-verified. Checker
+re-measured at merge (normal / `--strict` / snapshot manifest mode);
+device NOT TESTED.

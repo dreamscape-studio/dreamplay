@@ -2105,9 +2105,7 @@
    ],
    "licenses": [
     {
-     "license": {
-      "name": "NOT VERIFIED (per-library licence audit pending)"
-     }
+     "expression": "LGPL-2.1-only"
     }
    ],
    "name": "jnilib:libinstpatch-1.0.so",
@@ -2126,11 +2124,11 @@
     },
     {
      "name": "dreamplay:licence-status",
-     "value": "partial-not-verified"
+     "value": "verified-spdx"
     },
     {
      "name": "dreamplay:evidence",
-     "value": "libinstpatch v1.1.6 tag archive 8e9861b0; merged in L"
+     "value": "libinstpatch v1.1.6 tag archive sha256 8e9861b04ede275d712242664dab6ffa9166c7940fea3b017638681d25e10299 (517513 bytes, https://github.com/swami/libinstpatch/archive/v1.1.6/libinstpatch-1.1.6.tar.gz, tag commit 3caacd051c28aabb74c50e6ff9eb578bf8f5fa9b); corresponding source for shipped .so (byte-identical to staging build from that archive); merged in L"
     },
     {
      "name": "dreamplay:hash-status",
@@ -2150,23 +2148,11 @@
     },
     {
      "name": "dreamplay:licence-source",
-     "value": "https://openfactory.tech/packages/opensuse-leap-16-0/libinstpatch-devel"
+     "value": "https://github.com/swami/libinstpatch"
     },
     {
      "name": "dreamplay:licence-evidence-af1",
-     "value": "Distro audits record LGPL-2.1-only for 1.1.6, but upstream (swami/libinstpatch) grant text resolving only/or-later not retrieved this run. Stays partial, narrowed to LGPL-2.1-only candidate."
-    },
-    {
-     "name": "dreamplay:closure-verdict",
-     "value": "stays-partial"
-    },
-    {
-     "name": "dreamplay:closure-evidence",
-     "value": "In-tree: no libinstpatch source, COPYING or header anywhere in repo (git grep 2026-12-31: only SBOM/notices mentions); binary strings show build paths libinstpatch-1.1.6/.../Ipatch*.c and no licence text. AF1 distro-audit LGPL-2.1-only candidate is external, not in-tree evidence."
-    },
-    {
-     "name": "dreamplay:missing-evidence",
-     "value": "Vendored COPYING/grant from libinstpatch 1.1.6 release archive resolving LGPL-2.1-only vs or-later + archived corresponding source matching build."
+     "value": "Upstream COPYING line 1: \"NOTE: This software is restricted to version 2.1 of the LGPL only.\" Vendored at docs/licences/libinstpatch-1.1.6/COPYING (24552 bytes, sha256 ee539cf8ac824d2bf79c50e39357ad08bce0909c9c4716e23ab477efe729f1e4). Per-file headers: LGPL version 2.1 of the License only (e.g. libinstpatch/IpatchBase.c). 99 linked objects audited 2026-12-31: 92 LGPL-2.1-only header, 4 same grant with licence-name typos, builtin_enums.c+marshals.c same-licence-as-project, md5.c public domain (Colin Plumb, no copyright claimed). Only GPL-2.0-only file utils/ipatch_convert.c is not linked into the shipped .so. Resolved 2026-12-31, strict 15->14."
     }
    ],
    "type": "library",
@@ -2640,7 +2626,7 @@
    },
    {
     "name": "dreamplay:licence-status-counts",
-    "value": "{\"partial-not-verified\": 12, \"verified-spdx\": 30}"
+    "value": "{\"partial-not-verified\": 11, \"verified-spdx\": 31}"
    },
    {
     "name": "dreamplay:blockers-not-in-sbom",
@@ -2652,7 +2638,7 @@
    },
    {
     "name": "dreamplay:sbom-closure",
-    "value": "Phase A2 2026-12-31: 42 components, 30 verified-spdx / 12 partial-not-verified; 10 stays-partial, 2 exclude-from-release; box64 remapped to rebuilt APK asset cd1fbf05"
+    "value": "Phase A2 2026-12-31: 42 components, 30 verified-spdx / 12 partial-not-verified; 10 stays-partial, 2 exclude-from-release; box64 remapped to rebuilt APK asset cd1fbf05. libinstpatch resolved 2026-12-31 (LGPL-2.1-only, vendored COPYING docs/licences/libinstpatch-1.1.6/COPYING): 31 verified-spdx / 11 partial-not-verified, strict FAIL 14 (11 partial + 3 source-only)."
    },
    {
     "name": "dreamplay:sbom-closure-rootfs",
@@ -2678,5 +2664,5 @@
   ]
  },
  "specVersion": "1.5",
- "version": 6
+ "version": 7
 }
