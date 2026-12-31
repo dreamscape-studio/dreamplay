@@ -22,7 +22,9 @@ unpinned; expat 2.2.6 CVE-old (pin ≠ endorsement).
 None ship as-is. winhandler.exe: keep function, clean-room rebuild from
 Java protocol (load-bearing launch agent). winpreexec: trivial clean-room
 rewrite (~60 lines). winaddons.exe: remove (unpinned Steam download,
-no hash) unless Nero product call. libcdio 2.2.0 GPL-3.0-or-later:
+no hash) unless Nero product call. **Removed 2026-12-31** (app
+`bcd40a6f`, Steam (Legacy) startmenu entry + archive entry dropped,
+remaining members byte-identical). libcdio 2.2.0 GPL-3.0-or-later:
 pinned rebuild + source bundle or remove after runtime test. ALSA
 module: source in-tree, keep + rebuild, licence header owed.
 
@@ -161,5 +163,5 @@ fetch-gate + bundle-inside-archive listing; remove
 `dreamplay:sbom-closure-rootfs` blocker metadata only then.
 Strict order unchanged: G1 LGPL grants -> G4 -> G3 -> G5 swaps
 (rootfs_patches payload swap needs mingw clean-room build on
-Actions/heavy lane + winaddons/Steam product call; container_pattern
+Actions/heavy lane; winaddons/Steam removed 2026-12-31; container_pattern
 regeneration needs rebuilt Wine) -> strict 0. Device NOT TESTED.

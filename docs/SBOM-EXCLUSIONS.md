@@ -118,7 +118,15 @@ for the evidenced part):
      vendor dmz licence (X11/MIT-style, needs in-archive licence file).
    - GPUInfo/TestD3D/winaddons: remove 3 startmenu entries; winaddons
      removal also removes the in-app Steam (Legacy) installer entry —
-     product decision, surface to Nero.
+     product decision, surface to Nero. **Landed for winaddons only
+     2026-12-31** (app `bcd40a6f`): Steam (Legacy) startmenu entry
+     removed and `rootfs_patches.tzst` repacked 60 -> 59 entries
+     dropping only `./opt/apps/winaddons.exe`, all remaining members
+     byte-identical (3,314,553 -> 3,289,229 bytes, SHA-256
+     `7080c4582726fbed5131093d78a3fd316ec60e6612821ea626ba102e0fd07905`);
+     GPUInfo/TestD3D and the rest of the split remain open, component
+     stays partial/exclude-from-release, SBOM warns unchanged at 15.
+     Measurements above are the pre-removal record.
    - libcdio/ALSA module: do not drop on grep evidence alone; runtime-load
      test first (below), or evidence them (libcdio GPL-3.0, ALSA LGPL —
      both need source/licence vendoring).

@@ -806,7 +806,7 @@
    "version": "3.0b"
   },
   {
-   "bom-ref": "pkg:generic/winlator-app-ab8231b06f30a02048b8a79f6651c5b672da4015@ab8231b06f30a02048b8a79f6651c5b672da4015",
+   "bom-ref": "pkg:generic/winlator-app-bcd40a6f056bfee531d3e26eda4b68ea09c73be8@bcd40a6f056bfee531d3e26eda4b68ea09c73be8",
    "licenses": [
     {
      "license": {
@@ -862,7 +862,7 @@
     }
    ],
    "type": "library",
-   "version": "ab8231b06f30a02048b8a79f6651c5b672da4015"
+   "version": "bcd40a6f056bfee531d3e26eda4b68ea09c73be8"
   },
   {
    "bom-ref": "pkg:generic/vortek-b1730c5def9b575672e671aee11d79ae7adc63d1@b1730c5def9b575672e671aee11d79ae7adc63d1",
@@ -1361,7 +1361,7 @@
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "ad03f921bfdd5aca62117d06d2f155bec6220d9f743b5be65c735673d6b6672c"
+     "content": "7080c4582726fbed5131093d78a3fd316ec60e6612821ea626ba102e0fd07905"
     }
    ],
    "licenses": [
@@ -1391,7 +1391,7 @@
     },
     {
      "name": "dreamplay:evidence",
-     "value": "rootfs_patches-clean.tzst sha256 ad03f921bfdd5aca62117d06d2f155bec6220d9f743b5be65c735673d6b6672c; Liberation OFL-1.1, mfc42 removed; remaining files still unverified"
+     "value": "rootfs_patches.tzst sha256 7080c4582726fbed5131093d78a3fd316ec60e6612821ea626ba102e0fd07905; Liberation OFL-1.1, mfc42 removed, winaddons.exe (Steam (Legacy) installer) removed 2026-12-31 (60->59 entries, all remaining members byte-identical, startmenu entry removed in app bcd40a6f); remaining files still unverified"
     },
     {
      "name": "dreamplay:original-name",
@@ -1403,7 +1403,7 @@
     },
     {
      "name": "dreamplay:size-bytes",
-     "value": "3314553"
+     "value": "3289229"
     },
     {
      "name": "dreamplay:hash-fixed",
@@ -1411,7 +1411,7 @@
     },
     {
      "name": "dreamplay:previous-hash",
-     "value": "49ab7a5158ef7ccff5ae96dfd539df48483454ed11c0d6788a4f95e0104c864a"
+     "value": "ad03f921bfdd5aca62117d06d2f155bec6220d9f743b5be65c735673d6b6672c"
     },
     {
      "name": "dreamplay:licence-source",
@@ -1427,7 +1427,7 @@
     },
     {
      "name": "dreamplay:closure-evidence",
-     "value": "In-archive (60 entries, tar listing 2026-12-31): only licence file is usr/share/licenses/dreamplay/LiberationFonts.copyright (SIL OFL-1.1 for 12 Liberation TTFs). No licence/notice for libcdio.dll, wfm.exe, winhandler.exe, 7-Zip 7z.dll/7zFM.exe/7zG.exe, GPUInfo.exe, TestD3D.exe, winaddons.exe, libasound_module_pcm_android_aserver.so, winpreexec, 15 dmz cursor files."
+     "value": "In-archive (59 entries after winaddons.exe removal 2026-12-31, tar listing re-measured): only licence file is usr/share/licenses/dreamplay/LiberationFonts.copyright (SIL OFL-1.1 for 12 Liberation TTFs). No licence/notice for libcdio.dll, wfm.exe, winhandler.exe, 7-Zip 7z.dll/7zFM.exe/7zG.exe, GPUInfo.exe, TestD3D.exe, libasound_module_pcm_android_aserver.so, winpreexec, 15 dmz cursor files. winaddons.exe/Steam (Legacy) removed, no longer shipped."
     },
     {
      "name": "dreamplay:missing-evidence",
@@ -2660,7 +2660,7 @@
    },
    {
     "name": "dreamplay:sbom-closure-pin-fix",
-    "value": "winlator-app version/bom-ref corrected dafab4c0add907adea0d56cf41aa7f7946d3511c -> ab8231b06f30a02048b8a79f6651c5b672da4015 (HEAD gitlink for app)"
+    "value": "winlator-app version/bom-ref corrected dafab4c0add907adea0d56cf41aa7f7946d3511c -> ab8231b06f30a02048b8a79f6651c5b672da4015 (HEAD gitlink for app); re-pinned ab8231b06f30a02048b8a79f6651c5b672da4015 -> 0fc570c3e297911dc1c828a4d95c089e6673c9b0 2026-12-31 by pin/inventory gate; re-pinned 0fc570c3e297911dc1c828a4d95c089e6673c9b0 -> bcd40a6f056bfee531d3e26eda4b68ea09c73be8 2026-12-31 for Steam (Legacy)/winaddons removal (app/LICENSE sha256 unchanged 20c17d8b8c48a600800dfd14f95d5cb9ff47066a9641ddeab48dc54aec96e331, licence status unchanged)"
    }
   ],
   "timestamp": "2026-12-30T19:21:10Z",
@@ -2678,5 +2678,5 @@
   ]
  },
  "specVersion": "1.5",
- "version": 4
+ "version": 6
 }

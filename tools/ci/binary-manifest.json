@@ -361,8 +361,8 @@
  },
  {
   "path": "app/app/src/main/assets/rootfs_patches.tzst",
-  "sha256": "ad03f921bfdd5aca62117d06d2f155bec6220d9f743b5be65c735673d6b6672c",
-  "bytes": 3314553,
+  "sha256": "7080c4582726fbed5131093d78a3fd316ec60e6612821ea626ba102e0fd07905",
+  "bytes": 3289229,
   "source_repo": "https://github.com/brunodev85/winlator-app",
   "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
   "status": "diff-upstream"

@@ -7,12 +7,64 @@ status is absent/inconsistent, bom-refs duplicate, or metadata is wrong.
 Licence partial-not-verified and source-only no-hash entries are WARN
 (accurately recorded, release-blocking per SBOM-template hard rules);
 --strict turns those WARNs into FAIL for a release gate.
+
+Pin/inventory gate (2026-12-31, SBOM strict-15 closure next step):
+- Source-only pins (winlator-app/vortek/gladio) must equal the HEAD
+  gitlink for app/vortek/gladio; a stale pin FAILs instead of silently
+  describing an older tree than the one that ships. This caught
+  winlator-app ab8231b0... vs HEAD gitlink 0fc570c3... on first run.
+- Every partial-not-verified component must carry a closure-verdict
+  (stays-partial / exclude-from-release), closure-evidence and
+  missing-evidence, so the strict-15 closure record cannot be dropped
+  by an edit that keeps the licence status.
+- dreamplay:size-bytes is required for every shipped path and must
+  equal the measured size (hash alone does not catch a truncated
+  size record).
+- Inventory (reverse direction): every binary payload (.tzst/.msi/.so/
+  .sf2/.dll/.exe/.zip/.7z/.tar/.xz/.gz/.zst/.apk/.dex/.jar/.aar) under
+  wine_addons/, installable_components/, app assets or jniLibs must be
+  listed in the SBOM. Known exceptions are pinned by SHA-256 + size and
+  reported as INFO so the strict WARN count stays exactly the
+  12 partial licences + 3 source-only entries; any *new* unlisted
+  binary, or a known exception whose bytes changed, FAILs:
+  rootfs.tzst (physically in APK assets, excluded from the licence
+  record, see docs/SBOM-CLOSURE.md section 4) and the superseded
+  installable_components/box64/box64-0.4.5.tzst (ba9e8acb..., no licence
+  inside; SBOM box64 evidence says it must be removed/replaced, not
+  shipped -- removal is a merge decision, this gate keeps it visible
+  and byte-pinned until then).
+- A source pin that cannot be read (no .git / no gitlink) FAILs; the
+  gate never silently skips pin verification.
 Usage: check_sbom.py [sbom.json] [--strict] [--repo PATH]
 """
-import hashlib, json, os, sys
+import hashlib, json, os, subprocess, sys
 
 SHIPPED = {"resolved", "rebuilt", "replaced"}
 STATUSES = {"verified-spdx", "partial-not-verified"}
+CLOSURE_VERDICTS = {"stays-partial", "exclude-from-release"}
+# Source-only component name -> submodule path whose HEAD gitlink is its pin.
+SOURCE_PINS = {"winlator-app": "app", "vortek": "vortek", "gladio": "gladio"}
+INVENTORY_ROOTS = ("wine_addons", "installable_components",
+                   "app/app/src/main/assets",
+                   "app/app/src/main/jniLibs")
+BINARY_EXTS = {".tzst", ".msi", ".so", ".sf2", ".dll", ".exe", ".zip",
+               ".7z", ".tar", ".xz", ".gz", ".zst", ".apk", ".dex",
+               ".jar", ".aar"}
+# Known shipped-but-unlisted binaries, pinned by measured identity:
+# path -> (sha256, size-bytes, why). Anything else, or changed bytes, FAILs.
+KNOWN_UNLISTED = {
+    "app/app/src/main/assets/rootfs.tzst": (
+        "aeea2938cc63b0708cb2da999b5a0e3915229b6ab4eac13de061c87f34ffc1dc",
+        65254618,
+        "known blocker, excluded from licence record only "
+        "(docs/SBOM-CLOSURE.md section 4); not counted in strict warns"),
+    "installable_components/box64/box64-0.4.5.tzst": (
+        "ba9e8acb06b9d8a33b8c8fadda6b2790b313ee38659232b59c0752ae00209911",
+        4589488,
+        "superseded installable box64 copy, no licence inside; SBOM "
+        "box64 evidence: must be removed/replaced, not shipped; "
+        "removal pending merge decision, not counted in strict warns"),
+}
 
 
 def props(c):
@@ -27,12 +79,26 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def gitlink(repo, path):
+    """HEAD gitlink commit for a submodule path, or None if unreadable."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", repo, "ls-tree", "HEAD", path],
+            capture_output=True, text=True, timeout=30)
+    except Exception:
+        return None
+    parts = out.stdout.split()
+    if out.returncode != 0 or len(parts) < 3 or parts[1] != "commit":
+        return None
+    return parts[2]
+
+
 def check(sbom_path, repo):
-    fails, warns = [], []
+    fails, warns, infos = [], [], []
     try:
         d = json.load(open(sbom_path))
     except Exception as e:
-        return ["unparseable SBOM: %s" % e], []
+        return ["unparseable SBOM: %s" % e], [], []
     if d.get("bomFormat") != "CycloneDX":
         fails.append("bomFormat != CycloneDX")
     meta = d.get("metadata", {}).get("component", {})
@@ -46,6 +112,7 @@ def check(sbom_path, repo):
     refs = [c.get("bom-ref") for c in comps]
     if len(set(refs)) != len(refs) or None in refs:
         fails.append("bom-ref missing or duplicated")
+    listed_paths = []
     for c in comps:
         p, name = props(c), c.get("name", "?")
         if p.get("dreamplay:verdict") not in SHIPPED:
@@ -66,8 +133,16 @@ def check(sbom_path, repo):
         if status == "partial-not-verified":
             warns.append("%s: licence partial-not-verified (%s)"
                          % (name, lic_text))
+            if p.get("dreamplay:closure-verdict") not in CLOSURE_VERDICTS:
+                fails.append("%s: partial without closure-verdict in %r"
+                             % (name, sorted(CLOSURE_VERDICTS)))
+            for key in ("dreamplay:closure-evidence",
+                        "dreamplay:missing-evidence"):
+                if not p.get(key, "").strip():
+                    fails.append("%s: partial without %s" % (name, key))
         path = p.get("dreamplay:path", "")
         if path:
+            listed_paths.append(path)
             full = os.path.join(repo, path)
             if not os.path.isfile(full):
                 fails.append("%s: shipped path missing %s" % (name, path))
@@ -79,10 +154,58 @@ def check(sbom_path, repo):
                 fails.append("%s: STALE hash for %s" % (name, path))
             if p.get("dreamplay:hash-status") != "measured-current":
                 fails.append("%s: hash-status != measured-current" % name)
+            try:
+                recorded = int(p.get("dreamplay:size-bytes", ""))
+            except ValueError:
+                recorded = None
+            if recorded != os.path.getsize(full):
+                fails.append("%s: size-bytes %r != measured %d for %s"
+                             % (name, p.get("dreamplay:size-bytes"),
+                                os.path.getsize(full), path))
         else:
             if c.get("hashes"):
                 fails.append("%s: hash present but no path to measure" % name)
             warns.append("%s: source-only, no binary hash measurable" % name)
+            pin_path = SOURCE_PINS.get(name)
+            if pin_path is None:
+                fails.append("%s: source-only component with no pin rule"
+                             % name)
+            else:
+                pin = gitlink(repo, pin_path)
+                if pin is None:
+                    fails.append("%s: cannot read HEAD gitlink for %s"
+                                 % (name, pin_path))
+                elif c.get("version") != pin or pin not in (c.get("bom-ref") or ""):
+                    fails.append(
+                        "%s: STALE pin version=%r bom-ref=%r, HEAD gitlink "
+                        "for %s is %s" % (name, c.get("version"),
+                                           c.get("bom-ref"), pin_path, pin))
+    if len(set(listed_paths)) != len(listed_paths):
+        fails.append("duplicate dreamplay:path in SBOM")
+    # Inventory: binary payloads in the tree must be listed (or known).
+    listed = set(listed_paths)
+    for root in INVENTORY_ROOTS:
+        for dirpath, _dirnames, filenames in os.walk(os.path.join(repo, root)):
+            for fn in filenames:
+                if os.path.splitext(fn)[1].lower() not in BINARY_EXTS:
+                    continue
+                rel = os.path.relpath(os.path.join(dirpath, fn), repo)
+                if rel in listed:
+                    continue
+                if rel in KNOWN_UNLISTED:
+                    want_hash, want_size, why = KNOWN_UNLISTED[rel]
+                    full = os.path.join(dirpath, fn)
+                    if (os.path.getsize(full) != want_size
+                            or sha256_file(full) != want_hash):
+                        fails.append(
+                            "known unlisted binary changed bytes: %s "
+                            "(pinned sha256=%s size=%d)" % (
+                                rel, want_hash, want_size))
+                    else:
+                        infos.append("known unlisted binary %s: %s"
+                                     % (rel, why))
+                else:
+                    fails.append("unlisted binary payload in tree: %s" % rel)
     # Metadata count gate: stored counts must equal recomputed counts.
     from collections import Counter
     mp = props(d.get("metadata", {}))
@@ -98,7 +221,7 @@ def check(sbom_path, repo):
         if stored != actual:
             fails.append("metadata %s stale: stored=%r actual=%r"
                          % (key, stored, actual))
-    return fails, warns
+    return fails, warns, infos
 
 
 def main(argv):
@@ -111,7 +234,9 @@ def main(argv):
     sbom = args[0] if args else os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
         "sbom-dreamplay-1.2.0.cdx.json")
-    fails, warns = check(sbom, repo)
+    fails, warns, infos = check(sbom, repo)
+    for i in infos:
+        print("INFO", i)
     for w in warns:
         print("WARN", w)
     for f in fails:

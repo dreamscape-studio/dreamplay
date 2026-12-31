@@ -48,7 +48,7 @@ FAIL fails=17 warns=17   (17 = 14 partial licences + 3 source-only no-hash)
   LGPL-2.1-or-later (covers FluidSynth, not the assetloader).
 - Archive listings (`tar --zstd -tf`) + licence files extracted to stdout:
   `vortek-2.1.tzst` (11 entries), `gladio-1.1.tzst` (8),
-  `rootfs_patches.tzst` (60), `container_pattern.tzst` (447),
+  `rootfs_patches.tzst` (59 after winaddons removal 2026-12-31; 60 before), `container_pattern.tzst` (447),
   `rootfs.tzst` (3309).
 - `strings` scans of the 4 wine_addons MSIs, `TimGM6mb.sf2`,
   `libfluidsynth-assetloader.so`, `libinstpatch-1.0.so` for
@@ -83,7 +83,7 @@ upstream statement away for vortek/gladio/drivers.
 | # | Component | Why evidence alone is the wrong fix |
 |---|---|---|
 | 11 | wine-mono 9.0.0 x86 MSI | Same mixed-licence gap as 10.1.0, plus it is a second, older Mono with no in-tree consumer reference found (`git grep`, 2026-12-31). Drop the duplicate; spend evidence effort on one Mono only |
-| 12 | rootfs_patches.tzst (clean replacement) | 60 archive entries; the **only** licence file inside is `usr/share/licenses/dreamplay/LiberationFonts.copyright` (SIL OFL-1.1, covers the 12 Liberation TTFs — that part is verified). No licence/notice/provenance in-archive for `libcdio.dll`, `wfm.exe`, `winhandler.exe`, 7-Zip (`7z.dll`/`7zFM.exe`/`7zG.exe`), `GPUInfo.exe`, `TestD3D.exe`, `winaddons.exe`, `libasound_module_pcm_android_aserver.so`, `winpreexec`, 15 dmz cursor files. Exclude as-is; ship a split/rebuilt archive containing only evidenced files (Liberation fonts can ship today) |
+| 12 | rootfs_patches.tzst (clean replacement) | 59 archive entries (60 before 2026-12-31 winaddons.exe/Steam (Legacy) removal: startmenu entry dropped, archive repacked dropping only `./opt/apps/winaddons.exe`, all remaining members byte-identical, 3,314,553 -> 3,289,229 bytes, SHA-256 `7080c4582726fbed5131093d78a3fd316ec60e6612821ea626ba102e0fd07905`, app `bcd40a6f`); the **only** licence file inside is `usr/share/licenses/dreamplay/LiberationFonts.copyright` (SIL OFL-1.1, covers the 12 Liberation TTFs — that part is verified). No licence/notice/provenance in-archive for `libcdio.dll`, `wfm.exe`, `winhandler.exe`, 7-Zip (`7z.dll`/`7zFM.exe`/`7zG.exe`), `GPUInfo.exe`, `TestD3D.exe`, `libasound_module_pcm_android_aserver.so`, `winpreexec`, 15 dmz cursor files. Exclude as-is; ship a split/rebuilt archive containing only evidenced files (Liberation fonts can ship today) |
 | 13 | container_pattern.tzst | 447 entries, **zero** licence/copying/notice files inside; a full Wine prefix (system32/syswow64 DLLs, winsxs manifests, registry). No in-tree generation record ties this exact SHA-256 (`8ae3a4fee33e86da26826395650bb07c6f49ce94629ea4b9442bc633b6b8ca33`) to a pinned Wine build. Exclude as-is; either regenerate from pinned licence-verified Wine with manifest + licence bundle inside, or generate the prefix on first run and ship no template |
 | 14 | jnilib:libfluidsynth-assetloader.so | Binary-only prebuilt: imported via `midihandler/CMakeLists.txt:16-17` (`IMPORTED_LOCATION`); `assetloader.c` source is **not in the repo** (strings: `assetloader.c`, `Java_fluidsynth_androidextensions_NativeHandler_setAssetManagerContext`, NDK clang 14.0.1). The SBOM's "original source" claim cannot be checked in-tree, and neighbouring FluidSynth LGPL-2.1-or-later headers do not licence this loader. Exclude as-is; vendor source with licence header + rebuild, or replace with own implementation under a stated licence |
 
