@@ -1,0 +1,2660 @@
+{
+ "bomFormat": "CycloneDX",
+ "components": [
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "26cecc47706b091908f7f814bddb074c61beb8063318e9efc5a7f789857793d6"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MPL-2.0 (bulk; per-file assortment NOT VERIFIED)"
+     }
+    }
+   ],
+   "name": "wine-gecko",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "hash matched upstream in LICENSE-RESOLUTION"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "wine_addons/wine-gecko-2.47.4-x86.msi"
+    }
+   ],
+   "type": "library",
+   "version": "2.47.4"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "e590b7d988a32d6aa4cf1d8aa3aa3d33766fdd4cf4c89c2dcc2095ecb28d066f"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MPL-2.0 (bulk; per-file assortment NOT VERIFIED)"
+     }
+    }
+   ],
+   "name": "wine-gecko",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "SHA-256+size match FreeBSD ports distinfo"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "wine_addons/wine-gecko-2.47.4-x86_64.msi"
+    }
+   ],
+   "type": "library",
+   "version": "2.47.4"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "c88c2431890bc32cacec8d7ea70e53a5ae4b95c8c55ca6e75ef8db0e4ccf1070"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "mixed MIT/LGPL-2.1-or-later/GPL-2.0-or-later/Ms-PL/Apache-2.0/BSD (exact expression NOT VERIFIED)"
+     }
+    }
+   ],
+   "name": "wine-mono",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "MSI SHA-256 identical to file downloaded from dl.winehq.org 2026-12-30"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "wine_addons/wine-mono-10.1.0-x86.msi"
+    }
+   ],
+   "type": "library",
+   "version": "10.1.0"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "79f6c43100675566c112f4199b9ea7b944d338164b34bd91fa11b0b0a414e1c4"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "mixed MIT/LGPL-2.1-or-later/GPL-2.0-or-later/Ms-PL/Apache-2.0/BSD (exact expression NOT VERIFIED)"
+     }
+    }
+   ],
+   "name": "wine-mono",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "MSI SHA-256 identical to file downloaded from dl.winehq.org 2026-12-30"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "wine_addons/wine-mono-9.0.0-x86.msi"
+    }
+   ],
+   "type": "library",
+   "version": "9.0.0"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "97f813d3f3b8aaf3ca1b8721db2bb5149a03171b1593b47d69862f03b4dd39c0"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "name": "box64",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "old version dropped; rebuilt 0.4.5 is the shipped one"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/box64/box64-0.3.5.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "0.3.5"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "2f78d547fac9d5c01a4d935c51c24a035d63236d0c739b44b59f2da2ae30de74"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "name": "box64",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "old version dropped; rebuilt 0.4.5 is the shipped one"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/box64/box64-0.3.7.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "0.3.7"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "ba9e8acb06b9d8a33b8c8fadda6b2790b313ee38659232b59c0752ae00209911"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "name": "box64",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "tag v0.4.5-2 commit 76a690cf67ccdfd45900751873d972954001b12c MIT; box64-0.4.5.tzst sha256 cd1fbf05a5a5cce8084c2e9df45c439ad73d8fa78c498ebb19329f144ba33cf6"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/box64/box64-0.4.5.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "0.4.5"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "d9131ce35b39d775fcac627c0a8093896091e99247be5354cf351e449fd7cbce"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Zlib"
+     }
+    }
+   ],
+   "name": "dxvk",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "every DLL SHA-256 identical to upstream release tarball (x64->system32, x32->syswow64)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/dxvk/dxvk-0.96.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "0.96"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "14988a4be1581a1bf43571b164d619efbe927d9e15ad2174c256a2cff42a4311"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Zlib"
+     }
+    }
+   ],
+   "name": "dxvk",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "every DLL SHA-256 identical to upstream release tarball (x64->system32, x32->syswow64)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/dxvk/dxvk-1.4.2.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "1.4.2"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "a5d72f5b108faf8476f76d8fedd790bf9cabe361bb26b44286fed62d86a31f00"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Zlib"
+     }
+    }
+   ],
+   "name": "dxvk",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "every DLL SHA-256 identical to upstream release tarball (x64->system32, x32->syswow64)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/dxvk/dxvk-1.7.2.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "1.7.2"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "4fb3616bf9d2d89a42edf1045339b84a24e149fea5dc69635f6bc8cf7c0ad718"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Zlib"
+     }
+    }
+   ],
+   "name": "dxvk",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "every DLL SHA-256 identical to upstream release tarball (x64->system32, x32->syswow64)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/dxvk/dxvk-2.2.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "2.2"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "0e1104e1ebf34c0fd4d8f5e7d016ff6abcd6a5c6379120e022e5388983e47423"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Zlib"
+     }
+    }
+   ],
+   "name": "dxvk",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "every DLL SHA-256 identical to upstream release tarball (x64->system32, x32->syswow64)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/dxvk/dxvk-2.3.1.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "2.3.1"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "c311f79528456eb6e8be728ff8618c132e54f66eddffd43a86dfa46b030877ba"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Zlib"
+     }
+    }
+   ],
+   "name": "dxvk",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "every DLL SHA-256 identical to upstream release tarball (x64->system32, x32->syswow64)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/dxvk/dxvk-2.5.2.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "2.5.2"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "29a198dbc4a9e58519d4942a3725850ed23ccac36ee92d73415d5c0528a3e4b8"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Zlib"
+     }
+    }
+   ],
+   "name": "dxvk",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "every DLL SHA-256 identical to upstream release tarball (x64->system32, x32->syswow64)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/dxvk/dxvk-2.6.1.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "2.6.1"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "96989279ac6e440f1c2ae73dbf7bee05b754345fa45dee905822e2a5e97576a4"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT (most of Mesa; per-file exceptions)"
+     }
+    }
+   ],
+   "name": "mesa-turnip",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "not shipped; stock/Vortek fallback; Mesa rebuild named as follow-up"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/turnip/turnip-24.1.0.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "24.1.0"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "4a57d0fe980b3685a0e36326de8bf9d30de86075fa4e934213b8b8cfde8f492e"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT (most of Mesa; per-file exceptions)"
+     }
+    }
+   ],
+   "name": "mesa-turnip",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "not shipped; stock/Vortek fallback"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/turnip/turnip-25.0.0.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "25.0.0"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "085e05496ccf5056249d96f59f51d1ec3521fe52106e7926ad08c00dbe75c9c1"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT (most of Mesa; per-file exceptions)"
+     }
+    }
+   ],
+   "name": "mesa-turnip",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "not shipped; stock/Vortek fallback"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/turnip/turnip-26.0.3.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "26.0.3"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "9929ee5a3347c927b6becf635761bf3c47227ad96c3e4048b0ad1573d054bf09"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1 (only/or-later NOT VERIFIED)"
+     }
+    }
+   ],
+   "name": "vkd3d-proton",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "replaced"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "d3d12core.dll matches upstream; bundled d3d12.dll is an older monolithic build -> replace with upstream d3d12.dll stub (as APK asset already does)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/vkd3d/vkd3d-2.12.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "2.12"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "3d37bc37845268238201a98b749a99fb6376575efd58f3530270998a95f3a5e2"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1 (only/or-later NOT VERIFIED)"
+     }
+    }
+   ],
+   "name": "vkd3d-proton",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "replaced"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "d3d12core.dll matches upstream; bundled d3d12.dll is an older monolithic build -> replace with upstream d3d12.dll stub (as APK asset already does)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/vkd3d/vkd3d-2.14.1.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "2.14.1"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "37bc0549e4c6f7eb291391c4e2894cbdb6346e3d4c4db547fba8b0df77a2344b"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1 (only/or-later NOT VERIFIED)"
+     }
+    }
+   ],
+   "name": "vkd3d-proton",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "4/4 DLL SHA-256 identical to upstream release"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/vkd3d/vkd3d-3.0b.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "3.0b"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "6b85af76c76ac11ca08fd96b4547eae3b4fbf11825a93f918fcd9b360b3bdb9e"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "name": "wined3d",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "pack dropped; WineD3D from rebuilt Wine rootfs"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/wined3d/wined3d-10.0.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "10.0"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "48f2479432faf7b92de35816e007cd5dc0592c4dd2a507872023b0925cf830f3"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "name": "wined3d",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "old pack dropped"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/wined3d/wined3d-4.21.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "4.21"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "7cef3d0d1c348a2b63fa4be8013d8905ddbe9e098528eda2a82e7c5811b5fbc7"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "name": "wined3d",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "old pack dropped"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "installable_components/wined3d/wined3d-7.8.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "7.8"
+  },
+  {
+   "hashes": [],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1 (only/or-later NOT VERIFIED; ship as LGPL-2.1 as-is)"
+     }
+    }
+   ],
+   "name": "winlator-app",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "gitlink pin recorded in repo HEAD tree; submodule populated; LICENSE text present in tree"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": ""
+    }
+   ],
+   "type": "library",
+   "version": "dafab4c0add907adea0d56cf41aa7f7946d3511c"
+  },
+  {
+   "hashes": [],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1 (only/or-later NOT VERIFIED; ship as LGPL-2.1 as-is)"
+     }
+    }
+   ],
+   "name": "vortek",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "gitlink pin recorded in repo HEAD tree; submodule populated; LICENSE text present in tree"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": ""
+    }
+   ],
+   "type": "library",
+   "version": "b1730c5def9b575672e671aee11d79ae7adc63d1"
+  },
+  {
+   "hashes": [],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1 (only/or-later NOT VERIFIED; ship as LGPL-2.1 as-is)"
+     }
+    }
+   ],
+   "name": "gladio",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "gitlink pin recorded in repo HEAD tree; submodule populated; LICENSE text present in tree"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": ""
+    }
+   ],
+   "type": "library",
+   "version": "116c0d14dedbea3bd057f98f1db138bb1efe225e"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "e1a34fed50bb38ef7fbf51ad5e5b9a76ec4c8178f9cfb4b9f6def0497f2f446c"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "name": "box64",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "superseded by rebuilt 0.4.5"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/box64/box64-0.4.4.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "0.4.4"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "18ed7c263e0d52c4bbd0e7345b4f22908c10966f37d7d6d80c639ec45123075a"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Zlib"
+     }
+    }
+   ],
+   "name": "dxvk",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "12/12 DLL SHA-256 identical to upstream release"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/dxwrapper/dxvk-1.10.3.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "1.10.3"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "897cc48500241006c15c62f200e9a6e1ea8a674bd285da25df6f68fdcdbfe42e"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Zlib"
+     }
+    }
+   ],
+   "name": "dxvk",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "10/10 DLL SHA-256 identical to upstream release"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/dxwrapper/dxvk-2.4.1.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "2.4.1"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "354b43b84df136683c7ad9cb80e125b4a357de7459fab9ac8b56d5fe4a617687"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1 (only/or-later NOT VERIFIED)"
+     }
+    }
+   ],
+   "name": "vkd3d-proton",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "4/4 DLL SHA-256 identical to upstream release"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/dxwrapper/vkd3d-2.14.1.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "2.14.1"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "c737c5ec4c6d4bbbad4e9eafdcc22efda34ae4c274713b40246b3a5fb472c05d"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Zlib (fork; NOT VERIFIED this run)"
+     }
+    }
+   ],
+   "name": "d7vk",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "unverified (GitHub API 403); not shipped until hash-matched/rebuilt; WineD3D fallback"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/dxwrapper/d7vk-1.11.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "1.11"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "da30a104f83f619214a3bc67c971434837e1a11ca30703d0f79041a93f2be246"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Zlib (fork; NOT VERIFIED this run)"
+     }
+    }
+   ],
+   "name": "d8vk",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "unverified (GitHub API 403); not shipped until hash-matched/rebuilt; WineD3D fallback"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/dxwrapper/d8vk-1.0.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "1.0"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "eabb2d59ce7060767996d0c9597ee8772059126a3af01698e59a5e7905e49867"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT (NOT VERIFIED this run)"
+     }
+    }
+   ],
+   "name": "cnc-ddraw",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "resolved"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "ddraw.dll sha256 8dd2b898605307060f03819d111a7b43c0b1154e2f079bc07e8ab60e8d0947ef identical to upstream v6.6.0.0 cnc-ddraw.zip sha256 9a0ec05d5cb648496f6603faa31abc47ee2e0fc901d1932a581daf5add6420e8"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/dxwrapper/cnc-ddraw-6.6/ddraw.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "6.6"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "1e5bd643d64b450960ea3208cc96599a4de577f178e9ba0843b1c37083ce50d2"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT (most of Mesa; fork patches NOT VERIFIED)"
+     }
+    }
+   ],
+   "name": "mesa-turnip",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "community fork build dropped"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/graphics_driver/turnip-26.2.0.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "26.2.0-whitebelyash"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "b9fc365f894a4b837cfd97861972e95c680b5e744691b508f49b9a06d9e3153c"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT (most of Mesa; per-file exceptions)"
+     }
+    }
+   ],
+   "name": "mesa-zink",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "not shipped; Gladio/DXVK fallback"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/graphics_driver/zink-22.2.5.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "22.2.5"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "614b1edc8e47c57b2cbb2d96f9c7ab5f5b1a89038de618a58b2faf9c64380e09"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT (most of Mesa; per-file exceptions)"
+     }
+    }
+   ],
+   "name": "mesa-virgl",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "not shipped; Gladio fallback"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/graphics_driver/virgl-23.1.9.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "23.1.9"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "505e5089371d8698184a3722d8672628b8ef1aa0a201efa6bf1f8d6163cc08cf"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1 (only/or-later NOT VERIFIED)"
+     }
+    }
+   ],
+   "name": "vortek-driver",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "from pinned submodule b1730c5d LGPL-2.1; vortek-rebuilt.tzst sha256 e05016d258cf21f5b0fadabee18225e9108630dfb4b241060d109f098a2d0b1a"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/graphics_driver/vortek-2.1.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "2.1"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "925a492ca58d4670271aabe6c6aaeef0df1e22932955025afb3fe23f26442ac3"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1 (only/or-later NOT VERIFIED)"
+     }
+    }
+   ],
+   "name": "gladio-driver",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "from pinned submodule 116c0d14 LGPL-2.1; gladio-rebuilt.tzst sha256 2d8a4415e19e46984d88a2cc242c26217600f2f2ff08254ba850c9af9cce0c0e"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/graphics_driver/gladio-1.1.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "1.1"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "aeea2938cc63b0708cb2da999b5a0e3915229b6ab4eac13de061c87f34ffc1dc"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1-or-later (Wine) + mixed (exact set NOT VERIFIED)"
+     }
+    }
+   ],
+   "name": "rootfs (Wine 10.10 + glibc + gstreamer + libs)",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "excluded"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "2899 files, 412624766 bytes uncompressed, 0 licence files inside; builder/patches unproven; rebuild rootfs from pinned sources with licence bundle"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/rootfs.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "wine-10.10"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "49ab7a5158ef7ccff5ae96dfd539df48483454ed11c0d6788a4f95e0104c864a"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "mixed; contains proprietary Microsoft/Monotype files"
+     }
+    }
+   ],
+   "name": "rootfs_patches (7-Zip, MS fonts, mfc42.dll, TestD3D)",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "replaced"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "rootfs_patches-clean.tzst sha256 ad03f921bfdd5aca62117d06d2f155bec6220d9f743b5be65c735673d6b6672c; Liberation OFL-1.1, mfc42 removed; remaining files still unverified"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/rootfs_patches.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "8ae3a4fee33e86da26826395650bb07c6f49ce94629ea4b9442bc633b6b8ca33"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1-or-later (Wine-built DLLs sampled) + NOT VERIFIED remainder"
+     }
+    }
+   ],
+   "name": "container_pattern (Wine prefix template)",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "regenerated by wineboot from rebuilt Wine in rootfs lane; NOT merged in L (rootfs is another path)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/container_pattern.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "a31d331e1f1ec514d8287b830c1668c1d65a9b34c21010bd918eca43d2f4947f"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1-or-later (core)"
+     }
+    }
+   ],
+   "name": "pulseaudio-modules",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "PulseAudio 13.0 modules dropped lane J; pulseaudio.tzst deleted in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/pulseaudio.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "13.0"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "149d55436e050bfa3fe8caf650cb97ddb2bc9fa99cd96869bd2bc4977b708fb5"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Proprietary (Microsoft redistributable; no redistribution right established for DreamPlay)"
+     }
+    }
+   ],
+   "name": "microsoft-direct3d-redist",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "removed"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "deleted; Wine builtin + user download from Microsoft"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/wincomponents/direct3d.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "6ae9f3c22fecbc5dc2cee99354ff52587523663275f02bdfbf4ed36b91d2d90a"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Proprietary (Microsoft redistributable; no redistribution right established for DreamPlay)"
+     }
+    }
+   ],
+   "name": "microsoft-vcrun2005",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "removed"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "deleted; Wine builtin / user download"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/wincomponents/vcrun2005.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "9def7b4b5c31c839d155f05e372e0e9ce4968b57f815c1abf93b7735e7d0ceb7"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Proprietary (Microsoft redistributable; no redistribution right established for DreamPlay)"
+     }
+    }
+   ],
+   "name": "microsoft-vcrun2010",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "removed"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "deleted; Wine builtin / user download"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/wincomponents/vcrun2010.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "128ab3f25a74ff371d381cc0e028e8e2101f72e434ff46b85f629921ee0e2683"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Proprietary (Microsoft redistributable; no redistribution right established for DreamPlay)"
+     }
+    }
+   ],
+   "name": "microsoft-xaudio",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "removed"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "deleted; Wine builtin xaudio2"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/wincomponents/xaudio.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "aa682b7ee6e5903e4571bfe5a8dc9b05d0a9f05cd860cfdc810f2ddd3745e9b4"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Proprietary (Microsoft redistributable; no redistribution right established for DreamPlay)"
+     }
+    }
+   ],
+   "name": "microsoft-directshow",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "removed"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "deleted; Wine builtin + winegstreamer"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/wincomponents/directshow.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "eb906732d14766641edfae0b2d722c36f4632de7fa321a5844037115b513b77e"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Proprietary (Microsoft redistributable; no redistribution right established for DreamPlay)"
+     }
+    }
+   ],
+   "name": "microsoft-directmusic",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "removed"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "deleted; Wine builtin + FluidSynth/TimGM6mb"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/wincomponents/directmusic.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "70eb81449230af66286f5b4d5922dca13057600c35d4cdfe91930e966c2386d9"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Proprietary (Microsoft redistributable; no redistribution right established for DreamPlay)"
+     }
+    }
+   ],
+   "name": "microsoft-directplay",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "removed"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "deleted; Wine builtin (partial)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/wincomponents/directplay.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "72f0e880eef1387a55602ac02b07ef26778d23c2f70d931bd2d13e92f8dc99d4"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Proprietary (Microsoft redistributable; no redistribution right established for DreamPlay)"
+     }
+    }
+   ],
+   "name": "microsoft-directsound",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "removed"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "deleted; Wine builtin dsound"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/wincomponents/directsound.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "a2ca365cc43265680ee71a7b13a4626ed02368feec135571fb841c7b4abf62d1"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Proprietary (Microsoft redistributable; no redistribution right established for DreamPlay)"
+     }
+    }
+   ],
+   "name": "microsoft-wmdecoder",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "removed"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "deleted; winegstreamer"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/wincomponents/wmdecoder.tzst"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "4978cf37e7164206f2d22dc4fdf4020ffe040787210bf781e31bdc79961f59ef"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "Proprietary/NOT VERIFIED"
+     }
+    }
+   ],
+   "name": "sonivox-soundfont",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "replaced"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "TimGM6mb.sf2 GPL-2 sha256 c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/assets/soundfont/SONiVOX-EAS-GM-Wavetable.sf2"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "029daf547f4d8914887753cb067f8c3a184d9098dacd811eca15ff03a1734535"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libFLAC.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "NDK 24.0.8215888 arm64-v8a android-26; flac 1.4.3 commit 28e4f052 sha256 66334133bb8e3481d5303cafeb0d0a32e0d3ddd81253a8373a7be739202107c7"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libFLAC.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "df2767fb3f2fdb44a871cb9a694fa5d849f86b69fb996008bd5bf732ece7f3cc"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libc++_shared.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "replaced"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "from pinned NDK 24.0.8215888 sysroot; merged in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libc++_shared.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "01f10ba852da027f24d35fb6d2aa587199c8cd2547a484799c11ec9c9542bb04"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libfluidsynth-assetloader.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "original source on public sfloader API; merged in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libfluidsynth-assetloader.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "686104b19f2571d7674dcc155e4385e2b75a9cc5537712a356750e01e57202f9"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libfluidsynth.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "FluidSynth v2.4.5 tag archive 2d2a5ca3; oboe+OpenSLES; merged in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libfluidsynth.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "9515ab32df670f3261feee7a987467681792c3d050cdc193855233646949eff8"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libgio-2.0.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "glib 2.82.5 same build; merged in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libgio-2.0.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "7f905fcffc568884653e8652af51dd1a69013f7eb6dbb39a8c8719503dc4ec0f"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libglib-2.0.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "glib 2.82.5 official tar.xz sha256 05c2031f matched upstream; meson cross NDK24 android-26; merged in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libglib-2.0.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "da0b26f148b0b406136d0afa9032be1ed7a946b86cd601d19d7886166b66f5da"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libgmodule-2.0.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "glib 2.82.5 same build; merged in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libgmodule-2.0.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "e9d65c3f65167269dd8392cde27eaa24ca18ac47b8979fa6f2294e5dc7190ef9"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libgobject-2.0.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "glib 2.82.5 same build; merged in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libgobject-2.0.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "3551751014caf5cd15c352c39f4914b798663bbc7441cde50d2f0bf0b19261db"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libgthread-2.0.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "glib 2.82.5 same build; merged in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libgthread-2.0.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "2da0eabc3c8a85b1fbfe0749fb6bdc47e09a0905ff231dbe3c90151793823ae1"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libinstpatch-1.0.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "libinstpatch v1.1.6 tag archive 8e9861b0; merged in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libinstpatch-1.0.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "e6c7a402a53b78bacf7312cd5c7e7d9aef5f15cd6e0bc847912522ca09a250c4"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libltdl.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "PulseAudio-only dependency; deleted in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libltdl.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "777940c6d8f95b15749592224d91eebcc951cee37f3866e65eeec3b9a596eb3e"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:liboboe.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "NDK 24.0.8215888 arm64-v8a android-26; oboe 1.9.0 commit 03242e9e sha256 15c2499227e95ea25d5b4e036c3b40deb8b30c36934d4992a7335368d3d925eb"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/liboboe.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "24d51cf112ec335c112d8e753abf4346800ad31ab0742f6d75c16082a6b7f5b8"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libogg.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "NDK 24.0.8215888 arm64-v8a android-26; ogg v1.3.5 commit e1774cd7 sha256 c34f581a8df9290eda3f54daa06a37bdcb669d10655df0a10178100d015c7a83"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libogg.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "54b64261a3dd521a34bc9b879321c92885f4b33aad1f5e1d3aafe3afb6b06842"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libopus.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "NDK 24.0.8215888 arm64-v8a android-26; opus v1.5.2 commit ddbe4838 sha256 d39b934aff68af5e20f168c90c8b38c4aa6d6d95fc25fb453821677bdf3dedff"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libopus.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "b94c6ab513b6c628cd4f5e5c644c82a9505dcddcdb99c7970e4492851d92c983"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libpcre.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "PCRE1 end-of-life; glib uses pcre2 static; deleted in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libpcre.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "c496d8515bba479de61a8f2cd479470989b2d84d069ec71958b498b9420b95d7"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libpcreposix.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "PCRE1 dropped; deleted in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libpcreposix.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "db4dbb786d613ff0496a5c104eba85afb7fa67a890c91cfe6b2b5a7ea385a8cd"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libpulse.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "PulseAudio Android server dropped lane J; deleted in L; ALSA default"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libpulse.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "2f5dd7e2c828e570787182eb85b21350b7ac9dbc1da0e1988d0cb48de7ed4ef6"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libpulseaudio.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "PulseAudio dropped lane J; deleted in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libpulseaudio.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "96abf45e5981723d855b69d63d72ddc2033898128ee6d6df036f518349681014"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libpulsecommon-13.0.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "PulseAudio dropped lane J; deleted in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libpulsecommon-13.0.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "364d57e94cd9dbd7a52fe6182d64321cded3efd88c1c3dbd07a2d2b11cd487ed"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libpulsecore-13.0.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "dropped"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "PulseAudio dropped lane J; deleted in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libpulsecore-13.0.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "a499fbaadb35b594e831183f21109b0b9b279ffeedb25ef7badc7da936809f0b"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libsndfile.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "libsndfile 1.2.2 release 3799ca99 (upgrade from 1.0.28); merged in L"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libsndfile.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "3a726f2c1e06a42b45bbf321694612f266bde2ed47c9214507183b44256b337c"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libvorbis.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "NDK 24.0.8215888 arm64-v8a android-26; vorbis v1.3.7 commit 0657aee6 sha256 e34552c6116b9fc967aa9f318fe46b0fa55e5e6588b9823a8a76026aa4f71de6"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libvorbis.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "7207f7b9bd0a29be4bde76f511eb6a8689779d57772e98a68ed936fb7752a24e"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libvorbisenc.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "NDK 24.0.8215888 arm64-v8a android-26; vorbis v1.3.7 sha256 c8375d25d4a47d5f76e973eb99981fb17e0fa662e41e001f18936f1dbbd5b446"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libvorbisenc.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "fedcc9a3fd560ee5b0d987b4e8d380360e2f51edd215a55298c4d8e614c2f7ab"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "NOT VERIFIED (per-library licence audit pending)"
+     }
+    }
+   ],
+   "name": "jnilib:libvorbisfile.so",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "rebuilt"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "NDK 24.0.8215888 arm64-v8a android-26; vorbis v1.3.7 sha256 6044cbf16b404d6a53d98c89dab3d2da8c7dc5dfbb42f74d67289bc46da372ee"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": "app/app/src/main/jniLibs/arm64-v8a/libvorbisfile.so"
+    }
+   ],
+   "type": "library",
+   "version": "-"
+  },
+  {
+   "hashes": [],
+   "licenses": [
+    {
+     "license": {
+      "name": "Apache-2.0"
+     }
+    }
+   ],
+   "name": "androidx.appcompat:appcompat",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "unverified"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "declared in app/app/build.gradle; transitive set + AAR hashes not locked (no gradle.lockfile / verification-metadata)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": ""
+    }
+   ],
+   "type": "library",
+   "version": "1.4.0"
+  },
+  {
+   "hashes": [],
+   "licenses": [
+    {
+     "license": {
+      "name": "Apache-2.0"
+     }
+    }
+   ],
+   "name": "androidx.preference:preference",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "unverified"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "declared in app/app/build.gradle; transitive set + AAR hashes not locked (no gradle.lockfile / verification-metadata)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": ""
+    }
+   ],
+   "type": "library",
+   "version": "1.2.1"
+  },
+  {
+   "hashes": [],
+   "licenses": [
+    {
+     "license": {
+      "name": "Apache-2.0"
+     }
+    }
+   ],
+   "name": "com.google.android.material:material",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "unverified"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "declared in app/app/build.gradle; transitive set + AAR hashes not locked (no gradle.lockfile / verification-metadata)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": ""
+    }
+   ],
+   "type": "library",
+   "version": "1.4.0"
+  },
+  {
+   "hashes": [],
+   "licenses": [
+    {
+     "license": {
+      "name": "Apache-2.0"
+     }
+    }
+   ],
+   "name": "androidx.lifecycle:lifecycle-process",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "unverified"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "declared in app/app/build.gradle; transitive set + AAR hashes not locked (no gradle.lockfile / verification-metadata)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": ""
+    }
+   ],
+   "type": "library",
+   "version": "2.5.1"
+  },
+  {
+   "hashes": [],
+   "licenses": [
+    {
+     "license": {
+      "name": "BSD-2-Clause (declared upstream; NOT re-verified this run)"
+     }
+    }
+   ],
+   "name": "com.github.luben:zstd-jni",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "unverified"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "declared in app/app/build.gradle; transitive set + AAR hashes not locked (no gradle.lockfile / verification-metadata)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": ""
+    }
+   ],
+   "type": "library",
+   "version": "1.5.2-3"
+  },
+  {
+   "hashes": [],
+   "licenses": [
+    {
+     "license": {
+      "name": "0BSD (declared upstream; NOT re-verified this run)"
+     }
+    }
+   ],
+   "name": "org.tukaani:xz",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "unverified"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "declared in app/app/build.gradle; transitive set + AAR hashes not locked (no gradle.lockfile / verification-metadata)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": ""
+    }
+   ],
+   "type": "library",
+   "version": "1.7"
+  },
+  {
+   "hashes": [],
+   "licenses": [
+    {
+     "license": {
+      "name": "Apache-2.0"
+     }
+    }
+   ],
+   "name": "org.apache.commons:commons-compress",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "unverified"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "declared in app/app/build.gradle; transitive set + AAR hashes not locked (no gradle.lockfile / verification-metadata)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": ""
+    }
+   ],
+   "type": "library",
+   "version": "1.20"
+  },
+  {
+   "hashes": [],
+   "licenses": [
+    {
+     "license": {
+      "name": "Apache-2.0 / GPL-2.0-only WITH Classpath-exception-2.0 (NOT VERIFIED exact)"
+     }
+    }
+   ],
+   "name": "com.android.tools:desugar_jdk_libs",
+   "properties": [
+    {
+     "name": "dreamplay:verdict",
+     "value": "unverified"
+    },
+    {
+     "name": "dreamplay:evidence",
+     "value": "declared in app/app/build.gradle; transitive set + AAR hashes not locked (no gradle.lockfile / verification-metadata)"
+    },
+    {
+     "name": "dreamplay:path",
+     "value": ""
+    }
+   ],
+   "type": "library",
+   "version": "2.1.5"
+  }
+ ],
+ "metadata": {
+  "component": {
+   "name": "DreamPlay",
+   "type": "application"
+  },
+  "properties": [
+   {
+    "name": "dreamplay:verdict-counts",
+    "value": "{\"dropped\": 22, \"excluded\": 1, \"rebuilt\": 20, \"removed\": 9, \"replaced\": 5, \"resolved\": 19, \"unverified\": 8}"
+   },
+   {
+    "name": "dreamplay:merge",
+    "value": "L 2026-12-30: rebuild deletions/assets + H Java + store sign-in; rootfs and gradle-lock are other paths, not merged here"
+   },
+   {
+    "name": "dreamplay:unverified-note",
+    "value": "remaining unverified = 8 Gradle/Maven deps pending gradle-lock lane; excluded = rootfs pending its lane"
+   }
+  ]
+ },
+ "specVersion": "1.5",
+ "version": 2
+}

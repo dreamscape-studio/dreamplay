@@ -1,0 +1,1634 @@
+[
+ {
+  "path": "docs/assets/dreamplay-readme-banner.png",
+  "sha256": "91edbb0b0e89805c9da9db5e8bab21de651874b8227dcd69b99c09f527d6f65c",
+  "bytes": 110843,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "new"
+ },
+ {
+  "path": "docs/assets/dreamplay-social-preview.png",
+  "sha256": "339ce169f32b15e230ec69329854703f9135cf114e902e02a6be41c878f39fa3",
+  "bytes": 139200,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "new"
+ },
+ {
+  "path": "docs/ui-home.png",
+  "sha256": "9e6bac9080c1dab58286db3fffdb731ad9d94e96c323aaf2215d84464ea3d47c",
+  "bytes": 197793,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "new"
+ },
+ {
+  "path": "installable_components/box64/box64-0.4.5.tzst",
+  "sha256": "ba9e8acb06b9d8a33b8c8fadda6b2790b313ee38659232b59c0752ae00209911",
+  "bytes": 4589488,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "installable_components/dxvk/dxvk-0.96.tzst",
+  "sha256": "d9131ce35b39d775fcac627c0a8093896091e99247be5354cf351e449fd7cbce",
+  "bytes": 1918701,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "installable_components/dxvk/dxvk-1.4.2.tzst",
+  "sha256": "14988a4be1581a1bf43571b164d619efbe927d9e15ad2174c256a2cff42a4311",
+  "bytes": 2226685,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "installable_components/dxvk/dxvk-1.7.2.tzst",
+  "sha256": "a5d72f5b108faf8476f76d8fedd790bf9cabe361bb26b44286fed62d86a31f00",
+  "bytes": 3235100,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "installable_components/dxvk/dxvk-2.2.tzst",
+  "sha256": "4fb3616bf9d2d89a42edf1045339b84a24e149fea5dc69635f6bc8cf7c0ad718",
+  "bytes": 3795012,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "installable_components/dxvk/dxvk-2.3.1.tzst",
+  "sha256": "0e1104e1ebf34c0fd4d8f5e7d016ff6abcd6a5c6379120e022e5388983e47423",
+  "bytes": 3899860,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "installable_components/dxvk/dxvk-2.5.2.tzst",
+  "sha256": "c311f79528456eb6e8be728ff8618c132e54f66eddffd43a86dfa46b030877ba",
+  "bytes": 4448086,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "installable_components/dxvk/dxvk-2.6.1.tzst",
+  "sha256": "29a198dbc4a9e58519d4942a3725850ed23ccac36ee92d73415d5c0528a3e4b8",
+  "bytes": 4659590,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "installable_components/vkd3d/vkd3d-2.12.tzst",
+  "sha256": "9929ee5a3347c927b6becf635761bf3c47227ad96c3e4048b0ad1573d054bf09",
+  "bytes": 3649467,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "installable_components/vkd3d/vkd3d-2.14.1.tzst",
+  "sha256": "3d37bc37845268238201a98b749a99fb6376575efd58f3530270998a95f3a5e2",
+  "bytes": 4001811,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "installable_components/vkd3d/vkd3d-3.0b.tzst",
+  "sha256": "37bc0549e4c6f7eb291391c4e2894cbdb6346e3d4c4db547fba8b0df77a2344b",
+  "bytes": 3991584,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "logo.png",
+  "sha256": "a7c5fd2eaeabacb3af2df7f6fef1f20a982f55b52642c28b00bd46b255f7e5af",
+  "bytes": 3338,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "wine_addons/wine-gecko-2.47.4-x86.msi",
+  "sha256": "26cecc47706b091908f7f814bddb074c61beb8063318e9efc5a7f789857793d6",
+  "bytes": 55187968,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "wine_addons/wine-gecko-2.47.4-x86_64.msi",
+  "sha256": "e590b7d988a32d6aa4cf1d8aa3aa3d33766fdd4cf4c89c2dcc2095ecb28d066f",
+  "bytes": 53898752,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "wine_addons/wine-mono-10.1.0-x86.msi",
+  "sha256": "c88c2431890bc32cacec8d7ea70e53a5ae4b95c8c55ca6e75ef8db0e4ccf1070",
+  "bytes": 85491712,
+  "source_repo": "https://github.com/brunodev85/winlator",
+  "source_commit": "30aafbdb9eea47b92669201621e03cd2cf04540d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/box64/box64-0.4.5.tzst",
+  "sha256": "cd1fbf05a5a5cce8084c2e9df45c439ad73d8fa78c498ebb19329f144ba33cf6",
+  "bytes": 5995946,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "new"
+ },
+ {
+  "path": "app/app/src/main/assets/container_pattern.tzst",
+  "sha256": "8ae3a4fee33e86da26826395650bb07c6f49ce94629ea4b9442bc633b6b8ca33",
+  "bytes": 7399363,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/dxwrapper/cnc-ddraw-6.6/ddraw.tzst",
+  "sha256": "eabb2d59ce7060767996d0c9597ee8772059126a3af01698e59a5e7905e49867",
+  "bytes": 166133,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/dxwrapper/dxvk-1.10.3.tzst",
+  "sha256": "18ed7c263e0d52c4bbd0e7345b4f22908c10966f37d7d6d80c639ec45123075a",
+  "bytes": 3554248,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/dxwrapper/dxvk-2.4.1.tzst",
+  "sha256": "897cc48500241006c15c62f200e9a6e1ea8a674bd285da25df6f68fdcdbfe42e",
+  "bytes": 4322727,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/dxwrapper/vkd3d-2.14.1.tzst",
+  "sha256": "354b43b84df136683c7ad9cb80e125b4a357de7459fab9ac8b56d5fe4a617687",
+  "bytes": 2359119,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/graphics_driver/gladio-1.1.tzst",
+  "sha256": "2d8a4415e19e46984d88a2cc242c26217600f2f2ff08254ba850c9af9cce0c0e",
+  "bytes": 149221,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/graphics_driver/vortek-2.1.tzst",
+  "sha256": "e05016d258cf21f5b0fadabee18225e9108630dfb4b241060d109f098a2d0b1a",
+  "bytes": 171418,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/0.png",
+  "sha256": "9c8aca55ecfa0a49b1a9c807c444acdd107bfb8aea1f784494b42ff839488fd2",
+  "bytes": 1210,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/1.png",
+  "sha256": "94a569a5f6f3dfb7b29bf0ff5ec6eaeabc437df0dab65715e5882278cbbf03b7",
+  "bytes": 367,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/10.png",
+  "sha256": "3405ff392c16ff3d31d295410d7d034306485f9cf5ab31713db3dc865cecc860",
+  "bytes": 558,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/11.png",
+  "sha256": "503a4bd33b5ecb9d8ab71d626519437974d83ccd993c1406989a4c5f5bde70c6",
+  "bytes": 755,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/12.png",
+  "sha256": "14ea4d74b1a0dd7584d9aa0ba173e9e9df4e0f9547fba3b1768594744def85f9",
+  "bytes": 879,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/13.png",
+  "sha256": "6ced208c92ecf95809a95d8630f36b157a8fe96d8b1f8ea838936cf0b80a158a",
+  "bytes": 874,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/14.png",
+  "sha256": "7358e303bbddcfc54ba78de06a82cee2eaa212973a15dfcabcd732b3b1cf8b59",
+  "bytes": 785,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/15.png",
+  "sha256": "830838b157f65420610c90c013c1d6d31856da5c51730ed8178cc08903ee0097",
+  "bytes": 295,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/16.png",
+  "sha256": "94a0ed824a5178139f53df660d3c3d295541bebff98aa6f2cfb44110c2f800c1",
+  "bytes": 354,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/17.png",
+  "sha256": "08c2443c4bd228bbed7e5055de72a3f66960169ffc35d988772aefe39784364c",
+  "bytes": 842,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/2.png",
+  "sha256": "f520d24496763f19b84797a7545ea8904496f3ad60146c91ad321676118fd892",
+  "bytes": 465,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/3.png",
+  "sha256": "d0a965615c5537b7d3db51066f5a18127d927590298ebfedaffa7d6a9f03c012",
+  "bytes": 418,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/4.png",
+  "sha256": "c8f86f2a3989f020a3098cb7dc22cfc54a2879af47fd81719e5bfe5a96d57792",
+  "bytes": 396,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/5.png",
+  "sha256": "2f88741c6b661cdc4b0341ae5dc0cd0b025b357eb5703593a592542ec7b71e2b",
+  "bytes": 411,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/6.png",
+  "sha256": "6767af56257d491e616f9ae3aa3f16338192158b6769916983c4c7325c4f093c",
+  "bytes": 1004,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/7.png",
+  "sha256": "1d748635ff481779aeebba373d188166b874c3888aab2495228f691a6b3fdcd0",
+  "bytes": 961,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/8.png",
+  "sha256": "02aeb7fae7228282a517acb8c7de8945cb20e88cfd5a5a7b959b0c3a5c7e8aa2",
+  "bytes": 639,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/inputcontrols/icons/9.png",
+  "sha256": "c40e586c416b9e96f8d476ac369f10353a4de7d8f4d3228cdbc35819012c49a9",
+  "bytes": 761,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/rootfs.tzst",
+  "sha256": "aeea2938cc63b0708cb2da999b5a0e3915229b6ab4eac13de061c87f34ffc1dc",
+  "bytes": 65254618,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/rootfs_patches.tzst",
+  "sha256": "ad03f921bfdd5aca62117d06d2f155bec6220d9f743b5be65c735673d6b6672c",
+  "bytes": 3314553,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/soundfont/TimGM6mb.sf2",
+  "sha256": "c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854",
+  "bytes": 5969788,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "new"
+ },
+ {
+  "path": "app/app/src/main/assets/wallpapers/wallpaper-1/image.png",
+  "sha256": "2d55627cbf99a72d86be1c10af844b4ef6e670b80a39c057daff7a69847c3c9b",
+  "bytes": 17885,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/wallpapers/wallpaper-2/image.png",
+  "sha256": "346b65fbd08575cd2d8b19d0fd1acf74b3369a56f3f7764180c339081bef1e37",
+  "bytes": 24759,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/assets/wallpapers/wallpaper-3/image.png",
+  "sha256": "c39a537b4f008207b95d6005233c6270984eded851a1fee20e5910ce2dd3b2d1",
+  "bytes": 14622,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/cpp/virglrenderer/src/gallium/auxiliary/util/__pycache__/u_format_parse.cpython-310.pyc",
+  "sha256": "ffa0de4da88dc117169939b716360e357d7960bdbbb378ca8729d01e386fcd28",
+  "bytes": 10352,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/cpp/virglrenderer/src/gallium/auxiliary/util/__pycache__/u_format_parse.cpython-36.pyc",
+  "sha256": "0f42ac19a848fc37d9e1f75f15fe6935e364d124d0d77f9bac32f02bc50bc79c",
+  "bytes": 10452,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libFLAC.so",
+  "sha256": "66334133bb8e3481d5303cafeb0d0a32e0d3ddd81253a8373a7be739202107c7",
+  "bytes": 303152,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libc++_shared.so",
+  "sha256": "019b17aee5e6ea584a27d50529dccea21b13c8297e8e3708d1dbc182f1a4b805",
+  "bytes": 6761584,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libfluidsynth.so",
+  "sha256": "68db5b6f6c0460a1733d68d02154904c09c3e651a8ed7ce7b8b0d8f793596873",
+  "bytes": 617800,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libgio-2.0.so",
+  "sha256": "131df5068e846517887e66f8ed24847c76ea83249d910538ee2e2c5db5b8f630",
+  "bytes": 2533280,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libglib-2.0.so",
+  "sha256": "b5fdd04700531bd882d6e9a3de15a034539ccf536e212a25ca5469e47f882ccc",
+  "bytes": 3136616,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libgmodule-2.0.so",
+  "sha256": "5bb81a74fa7c3a60b481a4582de6734590b6d44c88a5a72b50db35c2ceaca7f5",
+  "bytes": 16752,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libgobject-2.0.so",
+  "sha256": "2d732f25ef2e794c4aaaf47c3e9d1fd9bf428bbb4a3f607d323800ddd7cdf3e8",
+  "bytes": 460448,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libgthread-2.0.so",
+  "sha256": "740187fdfff0f4b1de0d3c759c7d45535b5987f5f95bd549d036fe01a988f6d3",
+  "bytes": 5888,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libinstpatch-1.0.so",
+  "sha256": "00902c92faae5e87dbb7748a2a0d6107a46e99c77b84ed4c332ad99ced0bf200",
+  "bytes": 990920,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/liboboe.so",
+  "sha256": "15c2499227e95ea25d5b4e036c3b40deb8b30c36934d4992a7335368d3d925eb",
+  "bytes": 5400584,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libogg.so",
+  "sha256": "c34f581a8df9290eda3f54daa06a37bdcb669d10655df0a10178100d015c7a83",
+  "bytes": 36200,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libopus.so",
+  "sha256": "d39b934aff68af5e20f168c90c8b38c4aa6d6d95fc25fb453821677bdf3dedff",
+  "bytes": 475416,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libsndfile.so",
+  "sha256": "b86e499b5877e920bb720c14126d673597dcc9d4350080e04688e846b5832e8b",
+  "bytes": 532536,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libvorbis.so",
+  "sha256": "e34552c6116b9fc967aa9f318fe46b0fa55e5e6588b9823a8a76026aa4f71de6",
+  "bytes": 203648,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libvorbisenc.so",
+  "sha256": "c8375d25d4a47d5f76e973eb99981fb17e0fa662e41e001f18936f1dbbd5b446",
+  "bytes": 848952,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/jniLibs/arm64-v8a/libvorbisfile.so",
+  "sha256": "6044cbf16b404d6a53d98c89dab3d2da8c7dc5dfbb42f74d67289bc46da372ee",
+  "bytes": 38936,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "diff-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/button_neutral_normal.9.png",
+  "sha256": "eb0968cd181d00ad0c3d3783f89850d045ba1cfbc35c8580cb534f1e24a8cc1f",
+  "bytes": 1526,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/button_neutral_pressed.9.png",
+  "sha256": "2bda709b3afcfb527cac8a8037230e02d330c8946e406e1c80f70c5f22aeb836",
+  "bytes": 1534,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/button_positive_normal.9.png",
+  "sha256": "b6710ecdd03ab64a6e0f42959765fda64935ed925fa10a0bb1155a459b14dc22",
+  "bytes": 1515,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/button_positive_pressed.9.png",
+  "sha256": "c67cfece5e700ca01783ab03e81ebaff126afcd6d982d9b2e551dac3f3394de8",
+  "bytes": 1512,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/color_frame.png",
+  "sha256": "6a826de01c88c0c07a97656a46199f0e45f0683891fa9efa0774af667be9021b",
+  "bytes": 136,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/color_frame_selected.png",
+  "sha256": "31bdc2fb1864a00a45aad15795aeaa39ad6eb6b664e1b5603bd3d19827683840",
+  "bytes": 275,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/combo_box_normal.9.png",
+  "sha256": "9f4b12d3163056dcbb560d2f076d604a7a81ed4a7c8ef02e399ea880ac9f3a64",
+  "bytes": 1652,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/combo_box_pressed.9.png",
+  "sha256": "6635cdad72d0c1aa33594929d7f3c9eee23b27f3da79f34a5b90fa2c986ea61e",
+  "bytes": 1650,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/container_drive.png",
+  "sha256": "fe2aa787d69e2403ca8a27b03c6a4b4b3c421ca140054535eef6d0ac713137a5",
+  "bytes": 835,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/container_file.png",
+  "sha256": "b02493d92ddaa0aad2558034cc63cf5165845134df5a4befc49527efef551a70",
+  "bytes": 517,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/container_file_library.png",
+  "sha256": "601ddedb4e759f18c13d130b3d75e8a9a30cedfcfe10c98a20cc3cbd25673c06",
+  "bytes": 1523,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/container_file_link.png",
+  "sha256": "77cb261150cd0830f4e367b3be9e8b524043740ee7444e4f288d56d8e64f3826",
+  "bytes": 802,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/container_file_window.png",
+  "sha256": "a0a6fa7bf920e1b00d3e67f6fa9fa986825abb7f7d33bd1032ad149fffd2709f",
+  "bytes": 494,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/container_folder.png",
+  "sha256": "1229d0f728c11c71108f08d523356ebe7b0a38a955897e247336fe06d1cc5bad",
+  "bytes": 497,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/container_folder_documents.png",
+  "sha256": "0ecf9b32323345f7c512fb9923a5082bbc5131b4744d27900a37b927a53825c4",
+  "bytes": 997,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/container_folder_favorites.png",
+  "sha256": "0378e2cb9b165d90faddcb2abb908945397c03f21da07994236c1e2905077854",
+  "bytes": 1472,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/content_dialog_background_dark.9.png",
+  "sha256": "52cf83e16b64e3bc459fe381d03ea9557d9d3fb0f90fe7d65587c7b972f28c1c",
+  "bytes": 1434,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/content_dialog_background_light.9.png",
+  "sha256": "66d1bbc293cd7bb2a943fc7d1ebed5b7257bde4fdc7e3d5e87f135b91b831d67",
+  "bytes": 1517,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/content_dialog_type_alert.png",
+  "sha256": "d4548b27cc58070795531920885afb504b0b7818e5418ace4341d72a0560ce9c",
+  "bytes": 3758,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/content_dialog_type_confirm.png",
+  "sha256": "a6b0596d80b9ebfe8e9028c365224e674239b9c09f209d7e6914214aa4e5edd1",
+  "bytes": 3998,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/cursor.png",
+  "sha256": "bdd26930e96407a9dc6315a1c7413da09bbe74ab1a93f0692b17883cef6c96a3",
+  "bytes": 173,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/dashed_frame.png",
+  "sha256": "d5ce9989e535e0aa0c6e934e314e5af710060cbc2ef90ae9beacae427058e9d3",
+  "bytes": 393,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/edit_text_focused.9.png",
+  "sha256": "ef38c343d5a7a86fd13b046c2072e4b419f6290aa06bf56f830141813f98bbdb",
+  "bytes": 1650,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/edit_text_normal.9.png",
+  "sha256": "4658c50857a5ccf05b26cba33195f3cb7fb3afa9d4de617756b893389f361d10",
+  "bytes": 1636,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/edit_text_pressed.9.png",
+  "sha256": "372534966d5302f4b792143f9fc2b0c753bb9644638f6d2699c8fdc7c7240604",
+  "bytes": 1646,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/gamepad_player_1.png",
+  "sha256": "66e5adea7d56aa7c7581c0e6a2787727a5bba5d1ad47c2fd5545194d553b958b",
+  "bytes": 712,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/gamepad_player_2.png",
+  "sha256": "87e0845e6c55f10dd5d8469f0005fbf78b60cb508a75045be9f5b0da9430d619",
+  "bytes": 709,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/gamepad_player_3.png",
+  "sha256": "ac2b2dd89e23bb208f2826c024c871e02f52e6be6e443efeb71588a98e8002b8",
+  "bytes": 734,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/gamepad_player_4.png",
+  "sha256": "9dfcaf78dea5f08256fd13842c60f6b45e7e2092ac1c25d1eddeeddd60b43113",
+  "bytes": 717,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_about.png",
+  "sha256": "4ad7a6629c9257bdbf8b85ab0afea3c2addaf28b9fd101b89888e1b6283e121e",
+  "bytes": 1334,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_active_windows.png",
+  "sha256": "9baf80f722638d735e9093aad07bf01dc33aa284f30a6ad0fa8b66c3b289c1e7",
+  "bytes": 877,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_add.png",
+  "sha256": "a02941ce405ee37376a9ab9ea27fe9dbada83d2ee609ab509f2752842d6a52f5",
+  "bytes": 489,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_audio_settings.png",
+  "sha256": "dea0fff70a64ca0d4ede75d3bac0b523b9857032bca04e588b91187edee88113",
+  "bytes": 779,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_confirm.png",
+  "sha256": "743c7383d213b27e4b3be2df2b295624d4bbcf406311289922c19717bfb59b02",
+  "bytes": 624,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_container.png",
+  "sha256": "bc4e656e38bdd5c61748c13d76e9eff4703a641c507be91da71df1b0198eeac8",
+  "bytes": 972,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_cpu.png",
+  "sha256": "bd7dbe01bedf6258430b8e0e765e5cc8c9ece2f98cbd2a0756c82aff802c045a",
+  "bytes": 735,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_debug.png",
+  "sha256": "d23de62fcadd0b6adbc69ecdd376b801c9188a5f2f557eec088d3fb953050210",
+  "bytes": 1021,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_display_settings.png",
+  "sha256": "ab6a80b3504864932e66efacbe18af1d83c1adcf803566301f561b9ffc6a311e",
+  "bytes": 937,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_duplicate.png",
+  "sha256": "e1dd7a4a3d4fcd5bcd47860a50006fd85a03eaafa62a9cff51d7487748dd5740",
+  "bytes": 890,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_edit.png",
+  "sha256": "ec94c644c882e35568b78fdf0441cbf4de7d68a2a40634deeaabea1239c68bfc",
+  "bytes": 843,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_env_var.png",
+  "sha256": "44642b407f409e0784579afa769bccfbde4482391be4359eae569e567a221382",
+  "bytes": 737,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_exit.png",
+  "sha256": "d1c0d7a33987e8211461fc483b60dac25dc44e6651753317ca9431a97e400496",
+  "bytes": 520,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_export.png",
+  "sha256": "ef9f5d48ae1fa2f1ad0def89c833ef4478f447bbc4d1976a6d414f908f45602f",
+  "bytes": 678,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_folder_search.png",
+  "sha256": "8752510035038e9699cae06ac4c706d5af38a04d649712ae886ae8d78557e6ce",
+  "bytes": 673,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_fullscreen.png",
+  "sha256": "d2fb4a219483e152e163af7db5da18914b9fac32aa138df02bed6aaf3f703162",
+  "bytes": 535,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_gamepad.png",
+  "sha256": "eb84216936828ba209cb25f24ebf1608b8a956cc1f0301e0de6f6226850100e3",
+  "bytes": 683,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_help.png",
+  "sha256": "55e64f876bf220d1e128edf20c9701416e85f448032e6a9cb8027ff186364250",
+  "bytes": 1189,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_hide.png",
+  "sha256": "c0507068ccfcbab04c6f817ecf8b91db39cf5391c1cc1c1ee778f3c8f8ba72aa",
+  "bytes": 1301,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_image_picker.png",
+  "sha256": "7d4a296c964b5648a29e3b19e3dc2bc43e45114de282387f636e10730227d97d",
+  "bytes": 1350,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_info.png",
+  "sha256": "1422006842af7608d671272ef8d640341b6676b0d2244731a539f95c638f3aa4",
+  "bytes": 931,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_input_controls.png",
+  "sha256": "855393074c7e8a13c895b333e198c2c482160b08f4eb6ba11d343b270c1f1564",
+  "bytes": 900,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_install.png",
+  "sha256": "da8265106880d65747eab2eb5c7124c172a04f52f5b7a9edb1fbfba1034505ff",
+  "bytes": 481,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_keyboard.png",
+  "sha256": "d3cd68a43455798a4ea34864e9cc78b347ce0e94420c21b764229aef8126c850",
+  "bytes": 565,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_list_item_menu.png",
+  "sha256": "a88edd335591de86e6859b98160e6db53934b565f7f6d9ba065f6a1cb4ef96f2",
+  "bytes": 436,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_magnifier.png",
+  "sha256": "d41224a1dbbb66276af6611a43909fea917085330e469ed294ebb0cf7e0580ec",
+  "bytes": 1000,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_memory.png",
+  "sha256": "4d99d173a2579392c3126ecdc9b0e415b73ade315c07c823617788425e239fdb",
+  "bytes": 671,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_menu.png",
+  "sha256": "d31ed72d7d341315f7d39ef66664d8a760104addf370d7fc0463bedf5f92288d",
+  "bytes": 424,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_move.png",
+  "sha256": "79632d1ffffc9fddde937e987e84a12ed48dc29092a7cea8b5be22342daca8ff",
+  "bytes": 587,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_open.png",
+  "sha256": "5d80225ca5b29429ced1a1d81ad59c4dd7aab1c2bd20a71784d06d89b1f1e6a7",
+  "bytes": 728,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_paste.png",
+  "sha256": "f82ff9d2de9870e55be8e89411790619d592d61efe964a25082fd89e0ca55fa1",
+  "bytes": 678,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_pause.png",
+  "sha256": "40f2bc5bd6283489af25fd337b4a355ca106772920ebecb0bc50539420cba09d",
+  "bytes": 838,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_piano.png",
+  "sha256": "5379f818a4bfaf9b250a3e343580f305691f5106b0470b51ee4b81f837695d5b",
+  "bytes": 620,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_pip_mode.png",
+  "sha256": "27c91ced04fb107947472866ae62d218ddd2daf66f37f139649a2698f5735fa1",
+  "bytes": 454,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_play.png",
+  "sha256": "a307b2dea71465771a872e72c085e89e111719d8e7bf0a8f6e86024c8ab352cf",
+  "bytes": 924,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_power.png",
+  "sha256": "ab7cfec408ab1f38c162cc7d86122ece36730c5b4c45009405edd5cc3867939f",
+  "bytes": 843,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_remove.png",
+  "sha256": "03f7a5fd5800c8d6527a32b1b3b31f6b726f5506ac92566ac7ef6b8d30dfd568",
+  "bytes": 707,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_remove2.png",
+  "sha256": "0e339284a89dc8932129f9b4e2b25b565131dea7ce5689f72389b19f111e3d73",
+  "bytes": 826,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_reset.png",
+  "sha256": "8a91c538c653100d108dcddf0fc2e4c9f06aeee6bb2f2c279e1b292976609158",
+  "bytes": 1081,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_run.png",
+  "sha256": "c37d8c98e5378cb03617bfd85ac958f06da538c722abb96714a3808c3c1f0ab0",
+  "bytes": 616,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_screen_effect.png",
+  "sha256": "492be91e24ce4adc5b9e1815e902fd1153e98c123d7fa9c10a2efb743a02a4b9",
+  "bytes": 718,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_settings.png",
+  "sha256": "e3b17adfd2edd3a79d5a8e2ef107dcb6fcb8a6cfbdc8a05fe96e5414c8be4f7f",
+  "bytes": 1144,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_shortcut.png",
+  "sha256": "44b48f6b030b4cb2e708a4007e6ef0103c046ccc313927022f12d7f8d85788a5",
+  "bytes": 1135,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_task_manager.png",
+  "sha256": "2c1606a0c4e240dce211a0cf8488d9886999ebbc8733c1c56bc25bfabfc40b78",
+  "bytes": 902,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_temperature.png",
+  "sha256": "7e7218ab99d37335d2574362d3b362e4f274a84bc5777be309bafcf6cfd0c7bb",
+  "bytes": 1089,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_wine.png",
+  "sha256": "0d1e8ff4451caa63202e8fb8b3ecc156e96698a607bb9242b710554c01ff4d33",
+  "bytes": 1238,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_zoom_minus.png",
+  "sha256": "0fb0df5f424c149b2fe4b144a1cba840c5ab113279411b280ff19c43ed923908",
+  "bytes": 1163,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/icon_zoom_plus.png",
+  "sha256": "5a4f9b97a3266d702e4587d2248098ae29a2ec03c572ed084b173bff75c0bfcf",
+  "bytes": 839,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/logo.png",
+  "sha256": "d7cc12a076afc7eedf6421035995c3b571e0ea65b09b5ce6e17fb28faef91966",
+  "bytes": 3529,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/number_picker_decrement.png",
+  "sha256": "3ce4334fbd8399583e95a23db4e1a9a88c41b8f00c6c49af91441333de14bead",
+  "bytes": 245,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/number_picker_increment.png",
+  "sha256": "1bb909f77c91e2569b9b05d9e5b7070b609794ac7f6e2132b2f8469ed7803183",
+  "bytes": 366,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/panel_background_dark.9.png",
+  "sha256": "f02ca22d8a31ad29b7c473c2e2aac350adc44435844535ce4f73274e6ddb097c",
+  "bytes": 711,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/panel_background_light.9.png",
+  "sha256": "4d14cea1b0c3bf1c468d50a9dcc35d2e3837aceab50b74c114f0c9416cf21668",
+  "bytes": 698,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/panel_corner_arrow.png",
+  "sha256": "f1c3f3d8b1cfb8db83568b7650818e7c6bb188f46853a6380b956f30589b146c",
+  "bytes": 424,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/preloader_background_dark.9.png",
+  "sha256": "6a31b54d5c67fb8091de60808323139dcd4ead5ac29f1c98b5a9ad3fcdbf1d91",
+  "bytes": 1239,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/preloader_background_light.9.png",
+  "sha256": "24cba06678395f964b715869badf51ae0b1175719f48da85a6963986ea9d90e6",
+  "bytes": 1245,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/preloader_spinner_dark.png",
+  "sha256": "ee7c8791f71eee758914973736e822c666599419b7e9e06022d6598a363ac102",
+  "bytes": 5191,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/preloader_spinner_light.png",
+  "sha256": "c15db90c1fe9f845ac844ce976653d8fd35b74d9abef2eb4dad334130e552e9a",
+  "bytes": 5252,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/remove_button.png",
+  "sha256": "c823cb3bfdf44e9a6be9e45efb89e50215885512f013724fb5bf430b2a152b8a",
+  "bytes": 2211,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/taskmgr_process.png",
+  "sha256": "cc7ea279036f3efb6c9a6b3e1f419b5a7e81a74b72a22a5063c6a4493a57185f",
+  "bytes": 196,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/toggle_button_off.png",
+  "sha256": "28cf180f2e89dceae87fef9a368b65e3f0328f1033c858b1e1f088f4d00bb3d1",
+  "bytes": 1452,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/toggle_button_on.png",
+  "sha256": "feff378df3e9aeb0a86f32951326bbc554e4cd9784decce7a21d82fa60062ba7",
+  "bytes": 1596,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/touchpad_help_main_menu.png",
+  "sha256": "79003369433d5d0d96751f4bcb765d0b3a07c404870197f45b86f728e7c65b8b",
+  "bytes": 2600,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/touchpad_help_mouse_left_click.png",
+  "sha256": "87b80b65890ea6956ada30b706d96cd3649044116b5af8b78ea6801bcd7d48b4",
+  "bytes": 4648,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/touchpad_help_mouse_right_click.png",
+  "sha256": "a674e6597c6608dcea266d837cba0bd6e4f35276609c427710ceb868c463b42c",
+  "bytes": 5353,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-hdpi/touchpad_help_mouse_scroll_wheel.png",
+  "sha256": "99d63f7d8b1fcdbef2aa89d8d0f441d64bed58537c1e695cb082104bbbd056e7",
+  "bytes": 3615,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_action_bar_add.png",
+  "sha256": "d73f03bba10a2279e18dcd61ac382b8bfb25a908ed5629266c629ef8e345b857",
+  "bytes": 633,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_action_bar_back.png",
+  "sha256": "4748a357fea32b8a4b875cf2658874a4bd300f2011b6dedc2f48f05464415f85",
+  "bytes": 695,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_action_bar_grid.png",
+  "sha256": "9f4045d7a485c878ebcf60229d2cc4ae5227bf4d999a8af5c4d15a2a2d0bc049",
+  "bytes": 1167,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_action_bar_home.png",
+  "sha256": "1edc85140d9bb9a81550d0abd4c983aa2e07346d8e596e63ed86193c617e3373",
+  "bytes": 689,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_action_bar_list.png",
+  "sha256": "a7afec711b70c643a57c882be832e387e839ad89994b46f20b4a0916b963268f",
+  "bytes": 961,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_action_bar_menu.png",
+  "sha256": "f6a2f1ee65579af29c76adf776e70a1573dbfcb07f00f193c0a5a496a707d33c",
+  "bytes": 637,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_action_bar_new_folder.png",
+  "sha256": "46752b12bbcd98f393bb5676f708d785db82d3dd8be556aa7c7ea551b68b1e36",
+  "bytes": 1189,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_add_favorite.png",
+  "sha256": "606ecb3466b848cb8a16fc0fda651b8c625c8222be6f1205a6479ab400aed480",
+  "bytes": 1704,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_bring_to_front.png",
+  "sha256": "0161153cc4e9657a5de2437d2e8aba3551aeae31cb6571e56bd3847bdfa3fec5",
+  "bytes": 640,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_copy.png",
+  "sha256": "ccfd0caf7217f6540a775569d7c15b48defa882d5a5ff8df71031256b29efd9e",
+  "bytes": 1066,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_cpu.png",
+  "sha256": "185c24931d7eda10c187b9603fe9f891087efa28fb12bb6edd2e8232c12ce706",
+  "bytes": 967,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_cut.png",
+  "sha256": "916cf60958cafb9fbfcc1b7a779084d503f824751252cb52a2a8c0ea0110c322",
+  "bytes": 1357,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_download.png",
+  "sha256": "fe8c3d0b25fbf769b4a0665c059001193feed5962718835ae89a10d6638f5709",
+  "bytes": 1165,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_duplicate.png",
+  "sha256": "966a4510dfc743ba282498b5c7d8ac399eaa45284a7f6965e8e8a5c18b37a51a",
+  "bytes": 1125,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_edit.png",
+  "sha256": "4ec530aefa9c8167410bc39720da2c73195757febcc1896c9f3a1c65bfb3a5fb",
+  "bytes": 1009,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_file_manager.png",
+  "sha256": "d9e3f40b69180405a6bcdb10776036d467a6ff5e05d3791be91a0d8faa03068e",
+  "bytes": 965,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_folder_list.png",
+  "sha256": "e591a699b91bb59dae3acccab081b9c48900b08e66b21b6415fda26449f55c0c",
+  "bytes": 495,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_folder_open.png",
+  "sha256": "1db9070d8dce133d7c2dee4f0bd4a2994b87d6453077c1550cbe7393228e1f9d",
+  "bytes": 1002,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_info.png",
+  "sha256": "56632d9995b1d1993a7a8d352a34a0a05d7b2650815a0ea4c895629b65f8279a",
+  "bytes": 1328,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_remove.png",
+  "sha256": "87ba49ebb80f5f17fe9b560eb0ccbc643cfde3cfe30ea9853424452ff6ddf87a",
+  "bytes": 943,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/icon_popup_menu_settings.png",
+  "sha256": "c2b4847ef4e0c4ebf608a60c4ca622a06e2ab3278927637bd793f8067d8288a5",
+  "bytes": 1434,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/toolbox_dark.9.png",
+  "sha256": "c797711d735d01c5fcf7f2321e5144c5fcf7a66eb22132553b5c41b7df2ad2eb",
+  "bytes": 2494,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable-xxhdpi/toolbox_light.9.png",
+  "sha256": "62dcc6c5a3edb143bb7cb7c3d33c3ff5e62593eb73bc166f1f99d77679831f26",
+  "bytes": 2463,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/drawable/icon_notification.png",
+  "sha256": "46e7d058675671c81ef6d158501501cfd98f02a6c28497fc52ba81ab8aeb8b29",
+  "bytes": 771,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+  "sha256": "c0728d8265532539824ebca5f83813be3194cc2cd7cf1b5e6c747245fc0f1740",
+  "bytes": 10398,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png",
+  "sha256": "4d2bb8cc3db023104798b0e9d3d4fad5deaf6143cd5f1b7090858e5d477bf9ff",
+  "bytes": 24834,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+  "sha256": "7a07cda87b5fbf3a5de9aa93a9c48357e066c4823e5ba4646b9971590ccf3cf5",
+  "bytes": 9694,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+  "sha256": "aa67a5f7901c3e809162796122043a81a6b2cc95164b30cd2a2c17e673afbed7",
+  "bytes": 5304,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png",
+  "sha256": "644178da5bede7f16a907f180a1f038a26b5316b264a1bffda1968cf084ac5f2",
+  "bytes": 12707,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+  "sha256": "8855ab04fecaacea8ee5659b52f1cbba490804da3648ae99fdb7377a2175eb78",
+  "bytes": 5137,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+  "sha256": "6b573173bb2912bd8a57d56dbae92ea2cb92d71f53c35076c8a363e985b87786",
+  "bytes": 16576,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png",
+  "sha256": "2a0c465a7c453f2b490603dc7da75bd3f506d8f684bff548f6fd9af9157601aa",
+  "bytes": 40087,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+  "sha256": "cd9b4a3317a503aafe37cd298cd7e40ab9ee5fe760bd383a7a79d5958c1bdf94",
+  "bytes": 15350,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+  "sha256": "c855eb759eb9b02c27b85a43997652347fd82caadfd7ff60884b41109997e0f4",
+  "bytes": 32799,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+  "sha256": "602252216342478b38e4bd65d4c793aa46c666e11ba4aaf793eb666a46b9b29e",
+  "bytes": 79763,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+  "sha256": "98eb9c9a078b6eb24bfea293e313a3d889b7e25c2b234510f814fa8ddc5c8147",
+  "bytes": 29512,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+  "sha256": "5dd072383f62e9d45c2355c04c913b7c5c16d1ca1211b5e7c40a76c70dc9df42",
+  "bytes": 53299,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+  "sha256": "816caf331d926a984b16cc7a6a23a296249d0a44c0b100735abfc2bc4d111b3b",
+  "bytes": 128009,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+  "sha256": "19052fd64420fe8045a48066f786faa70e873a625899eefeebea12b56c2843ad",
+  "bytes": 46918,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "icon-b64"
+ },
+ {
+  "path": "app/gradle/wrapper/gradle-wrapper.jar",
+  "sha256": "575098db54a998ff1c6770b352c3b16766c09848bee7555dab09afc34e8cf590",
+  "bytes": 59821,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ },
+ {
+  "path": "app/logo.png",
+  "sha256": "a7c5fd2eaeabacb3af2df7f6fef1f20a982f55b52642c28b00bd46b255f7e5af",
+  "bytes": 3338,
+  "source_repo": "https://github.com/brunodev85/winlator-app",
+  "source_commit": "a030f552f452158a2db64fdb32b490fa19c0b48d",
+  "status": "same-upstream"
+ }
+]
