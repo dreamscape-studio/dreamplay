@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#050F26"/><stop offset="1" stop-color="#0D2452"/>
+  </linearGradient></defs>
+  <rect width="1280" height="400" fill="url(#bg)"/>
+  <circle cx="1400" cy="40" r="340" fill="none" stroke="#C9A227" stroke-opacity="0.18" stroke-width="2"/>
+  <circle cx="1400" cy="40" r="260" fill="none" stroke="#C9A227" stroke-opacity="0.24" stroke-width="2"/>
+  <circle cx="1400" cy="40" r="180" fill="none" stroke="#C9A227" stroke-opacity="0.31" stroke-width="2"/>
+  <rect x="18" y="18" width="1244" height="364" rx="22" fill="none" stroke="#C9A227" stroke-opacity="0.67" stroke-width="2"/>
+
+  <circle cx="116" cy="112" r="44" fill="none" stroke="#E8C766" stroke-width="4"/>
+  <circle cx="116" cy="112" r="34" fill="none" stroke="#C9A227" stroke-opacity="0.43" stroke-width="2"/>
+  <polygon points="101,92 101,132 139,112" fill="#E8C766"/>
+  <rect x="188" y="52" width="268" height="38" rx="19" fill="none" stroke="#E8C766" stroke-width="2"/>
+  <text x="206" y="77" font-size="19" font-weight="bold" fill="#E8C766">MEASURED NUMBERS</text>
+  <text x="184" y="154" font-size="76" font-weight="bold" fill="#F5F7FC">DreamPlay</text>
+  <text x="188" y="200" font-size="24" fill="#A8B6D2">Android build  •  APK size omitted until rebuild verified</text>
+  <rect x="72" y="228" width="270" height="118" rx="16" fill="#0A1C3E" stroke="#C9A227" stroke-width="2"/><rect x="90" y="244" width="40" height="4" fill="#E8C766"/><text x="90" y="286" font-size="32" font-weight="bold" fill="#F5F7FC">992</text><text x="90" y="308" font-size="16" font-weight="bold" fill="#E8C766">JOINT TESTS</text><text x="90" y="328" font-size="16" fill="#A8B6D2">joint test count</text><rect x="360" y="228" width="270" height="118" rx="16" fill="#0A1C3E" stroke="#C9A227" stroke-width="2"/><rect x="378" y="244" width="40" height="4" fill="#E8C766"/><text x="378" y="286" font-size="32" font-weight="bold" fill="#F5F7FC">PASS</text><text x="378" y="308" font-size="16" font-weight="bold" fill="#E8C766">PRE-PUSH GATE</text><text x="378" y="328" font-size="16" fill="#A8B6D2">0 fail  /  34 warn</text><rect x="649" y="228" width="270" height="118" rx="16" fill="#0A1C3E" stroke="#C9A227" stroke-width="2"/><rect x="667" y="244" width="40" height="4" fill="#E8C766"/><text x="667" y="286" font-size="32" font-weight="bold" fill="#F5F7FC">18</text><text x="667" y="308" font-size="16" font-weight="bold" fill="#E8C766">SCREENS</text><text x="667" y="328" font-size="16" fill="#A8B6D2">in this build</text><rect x="938" y="228" width="270" height="118" rx="16" fill="#0A1C3E" stroke="#F0B429" stroke-width="2"/><rect x="956" y="244" width="40" height="4" fill="#F0B429"/><text x="956" y="281" font-size="27" font-weight="bold" fill="#F0B429">NOT TESTED</text><text x="956" y="308" font-size="16" font-weight="bold" fill="#E8C766">DEVICE STATUS</text><text x="956" y="328" font-size="16" fill="#A8B6D2">no device claim</text>
+</svg>

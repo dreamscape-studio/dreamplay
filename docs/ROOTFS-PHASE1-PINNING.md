@@ -1,0 +1,123 @@
+# DreamPlay rootfs Phase 1 — pinning, payload evidence, media licence
+
+Date: 2026-12-31. No publishing, device NOT TESTED (phone test last).
+
+## Source/licence pinning (18 known-version components)
+
+Merged into `tools/rootfs/rootfs-manifest.json` from upstream/distro
+evidence (staging: `lane-rootfs-pin-a/`): 18/18 official archive URL +
+SPDX expression with scope; 15/18 SHA-256 recorded; 3 hashes explicitly
+unresolved (GStreamer 1.25.1 monorepo, Vulkan-Loader 1.3.301,
+libjpeg-turbo 3.0.4) — none fabricated. Only 1/18 hash is
+upstream-published (fontconfig); 6 are signature-only-upstream +
+distro-corroborated, 8 secondary-only. Fetch gate must verify PGP
+signatures where they exist, not just compare secondary hashes.
+Risks: GnuTLS OpenSSL-compat lib is GPL-3.0-or-later; GStreamer
+`gpl=enabled` bad/ugly may include GPL-2.0-or-later plugins (per-plugin
+audit required); mpg123 LGPL-2.1-only; glibc Android SysV-shm patches
+unpinned; expat 2.2.6 CVE-old (pin ≠ endorsement).
+
+## rootfs_patches payload evidence (staging: lane-payload-evidence/)
+
+None ship as-is. winhandler.exe: keep function, clean-room rebuild from
+Java protocol (load-bearing launch agent). winpreexec: trivial clean-room
+rewrite (~60 lines). winaddons.exe: remove (unpinned Steam download,
+no hash) unless Nero product call. libcdio 2.2.0 GPL-3.0-or-later:
+pinned rebuild + source bundle or remove after runtime test. ALSA
+module: source in-tree, keep + rebuild, licence header owed.
+
+## gst-libav / fdk-aac (staging: lane-gstlibav/)
+
+Fail closed: do not ship current libgstlibav.so + libfdk_aac.so.
+Rebuild clean: `-Dgpl=disabled`, no fdkaac/mpeg2dec/faad/x264-class,
+pinned FFmpeg without `--enable-gpl`/`--enable-nonfree`, native
+avdec_aac/avdec_mpeg2video, decoder allow-list, corresponding source,
+CI gate on configure line. FDK-AAC grants no patent licence and is
+GPL-incompatible. Dropping instead kills WMV/WMA/VC-1 + most MP4
+cutscenes. Copyright-clean ≠ patent-clean (H.264/AAC/WMV), recorded.
+
+## Remaining Phase 1
+
+Pin remaining components (Wine patch set, gcc-runtime, x11, mesa,
+libdrm, freetype, libogg, bzip2, brotli, libffi, ffmpeg, fdk-aac
+replacement), vendor licence files, per-plugin GStreamer audit,
+payload rebuilds above, then rootfs rebuild + bundle.
+
+## Update 2026-12-31 (pin-b + clean-room + gst-clean landed)
+
+11 more components pinned into manifest (wine esync fingerprint, gcc
+13.2.0, libX11 1.8.10, freetype 2.13.3, libdrm 2.4.123, libogg/bzip2/
+brotli/libffi; mesa-glapi unresolved; FFmpeg 7.1 GPL-2.0-or-later as
+shipped). Payload clean-room in `tools/payload-cleanroom/` (winpreexec
+63 lines, winhandler core+Win32, tests 62+8 pass, device NOT TESTED).
+Gst clean tooling in `tools/gst-clean/` (allow-list 30 decoders,
+configure gate planted 26, tests 11 OK; real rebuild NOT RUN).
+
+## Update 2026-12-31 (licence vendoring + fetch gate + plugin audit)
+
+Licence files vendored for all 21 pinned-source components: 29 files
+under `tools/rootfs/licences/` extracted only from fetch-gate-verified
+archives, with `licences/PROVENANCE.json` (archive/member/file hashes,
+verification level). Fetch gate `tools/rootfs/fetch_gate.py`: SHA-256
+pin for every component, plus PGP VALIDSIG against pinned fingerprints
+(`tools/rootfs/fetch-keys.json`, vendored keys in `tools/rootfs/keys/`)
+where upstream signs — signed upstream with no pinned key fails closed,
+never downgrades to hash-only. Measured run: 21/21 pass, 7 PGP-verified
+(glibc, gcc-runtime, gnutls, nettle, alsa, freetype, expat), 14 hash-only
+(no signature pinned in manifest). Key trust is TOFU: fingerprint from
+signature issuer + keyserver key + maintainer UID; corroborate each
+fingerprint via an independent upstream channel before first release.
+Planted tests `tools/rootfs/test_fetch_gate.py` 9/9 (tamper, wrong
+fingerprint, missing key, UNPINNED, http all fail).
+
+Two pin defects found by actually fetching and corrected in the
+manifest: gcc-runtime and brotli hashes were Ubuntu `.orig` repack
+hashes paired with upstream URLs (gcc upstream tarball PGP-verified,
+hash re-measured; brotli GitHub archive hash re-measured, drift fails
+closed). Licence bundle still correctly fails closed: 17 missing files,
+all from unpinned components plus `glibc/PATCHES.txt` (Android SysV-shm
+patches unpinned). `--require-pinned` reports 69 problems: 48 real
+unpinned fields + 21 commit-field-only for tarball-pinned components
+(gate semantics decision owed: pin git commits or amend gate with
+rationale + planted test; not weakened silently).
+
+Per-plugin GStreamer audit landed: `docs/GSTREAMER-PLUGIN-AUDIT.md`,
+`tools/gst-clean/plugin-audit.json`, tool
+`tools/gst-clean/tools/audit_plugins.py`. 34 plugins measured:
+KEEP 30, DROP 2 (fdkaac, mpeg2dec), REBUILD-CLEAN 1 (libav),
+UNVERIFIED 1 (mpegpsdemux licence field `unknown`). FFmpeg verdict
+corrected GPL -> LGPL-2.1-or-later on measured binary evidence
+(`-Dgpl=enabled` gates GPL plugins, not FFmpeg); rebuild-clean stands
+because corresponding source is unpinned. Device NOT TESTED.
+
+## Refill 2026-12-31 (5 more pinned: 26/37)
+
+libdrm 2.4.123 (SHA-512 matches Arch record, PGP VALIDSIG Matt Turner,
+8th pinned key), libjpeg-turbo 3.0.4 and Vulkan-Loader 1.3.301
+(measured upstream hashes), com-err/verto (krb5 tree, same pinned
+archive) moved to pinned-source. Fetch gate 26/26 (8 PGP, 18 hash-only),
+34 licence files vendored, bundle missing down 17 -> 12 (wine x3,
+gstreamer, ffmpeg-gstlibav, fdk-aac, mpeg2dec, mesa-glapi, x11,
+android-bionic-bits, dreamplay-config, glibc/PATCHES.txt).
+
+## Refill 2026-12-31 (gst per-module + ffmpeg + wine hash + x11 split: 34/51)
+
+GStreamer split into 6 per-module components (core/base/good/bad/ugly/
+libav), each 1.25.1 tarball SHA-256 matching upstream `.sha256sum`;
+shared-lib ownership from tarball gst-libs layout, plugins from audit.
+mpegpsdemux resolved: dual MPL-1.1 OR LGPL-2.0-or-later in pinned
+bad source (`GST_LICENSE_UNKNOWN` explains binary field) — KEEP.
+FFmpeg: monorepo 1.25.1 wrap = meson-ports branch meson-7.1 (moved);
+embedded `09b7285` is meson-ports commit
+09b72853350894a490466b8809e3ab8713357024, RELEASE 7.1.1 (version
+corrected); pinned as `gst-libav` source.additional_pins[ffmpeg]
+(fetch gate verifies additional pins fail-closed, planted tamper test).
+Wine 10.10 base hash pinned: SHA-512 matches WineHQ clearsigned
+sha512sums.asc (its PGP not verified, no key pinned); custom patch
+set still NOT recovered — PATCHES.txt missing, bundle fails closed.
+x11 split into 11 per-library components; libX11 1.8.10 pinned +
+PGP VALIDSIG Alan Coopersmith (9th key), other 10 versions unresolved.
+Fetch gate 34/34 (9 PGP, 25 hash-only incl. additional pin), 44 licence
+files vendored, coverage 3309/3309 exact, bundle missing 17,
+--require-pinned 108 problems (split exposes per-lib unknowns +
+commit-field-only tarball pins). Device NOT TESTED.
