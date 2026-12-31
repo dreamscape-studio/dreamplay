@@ -106,6 +106,14 @@ if [ "${DP_X11_ACTIONS:-}" != "1" ]; then
 fi
 
 WORK="${1:-$PWD/build/x11}"
+# Absolutize: the build loop cd's into $WORK/src/<lib> and redirects
+# configure/make/install logs to $WORK/fetch/*.log; a relative WORK
+# (workflow passes build/x11) would resolve inside the source tree,
+# where build/x11/fetch does not exist, and the redirect fails.
+case "$WORK" in
+  /*) ;;
+  *) WORK="$PWD/$WORK" ;;
+esac
 mkdir -p "$WORK/fetch" "$WORK/gnupg" "$WORK/stage" "$WORK/src"
 chmod 700 "$WORK/gnupg"
 export GNUPGHOME="$WORK/gnupg"
