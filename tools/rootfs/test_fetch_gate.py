@@ -127,7 +127,7 @@ class FetchGateTests(unittest.TestCase):
     def test_shipped_keys_match_pinned_fingerprints(self):
         # Every vendored key must actually be the pinned fingerprint.
         keys = fetch_gate.load_json(HERE / "fetch-keys.json")["keys"]
-        self.assertEqual(len(keys), 9)
+        self.assertEqual(len(keys), 10)
         for cid, entry in keys.items():
             out = subprocess.run(
                 ["gpg", "--batch", "--with-colons", "--show-keys",

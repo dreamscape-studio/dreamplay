@@ -54,6 +54,12 @@
       "key_file": "keys/nettle.asc",
       "key_source": "https://keys.openpgp.org/vks/v1/by-fingerprint/343C2FF0FBEE5EC2EDBEF399F3599FF828C67298",
       "uid": "Niels M\u00f6ller <nisse@lysator.liu.se>"
+    },
+    "wine": {
+      "fingerprint": "DA23579A74D4AD9AF9D3F945CEFAC8EAAF17519D",
+      "key_file": "keys/wine.asc",
+      "key_source": "https://gitlab.winehq.org/julliard.gpg (official WineHQ GitLab; fingerprint matches sha512sums.asc signature issuer subpacket exactly; NOT the dl.winehq.org/wine-builds/winehq.key packages key D43F640145369C51D786DDEA76F1A20FF987672F, which cannot verify source releases)",
+      "uid": "Alexandre Julliard <julliard@winehq.org>"
     }
   },
   "pinned_date": "2026-12-31"

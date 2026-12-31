@@ -264,14 +264,20 @@ BADSIG, exit 1. The verified sums entry for wine-10.10.tar.xz is the
 SHA-512 already recorded in the manifest, so the upstream 10.10 base
 hash is now PGP-authenticated, not just hash-matched.
 
-Still owed (outside this lane's exclusive paths): fetch-gate wiring --
-a `wine` entry in `tools/rootfs/fetch-keys.json` plus manifest
-`signature_url` set to the detached
-`https://dl.winehq.org/wine/source/10.x/wine-10.10.tar.xz.sign`
-(same issuer fingerprint, measured) so the gate PGP-verifies the
-tarball itself at fetch; `signature_url` deliberately stays null
-until then, since the gate fails closed on a signature_url with no
-pinned key entry. This authenticates the upstream base only: the
+Fetch-gate wiring landed 2026-12-31 (Q02): `wine` entry in
+`tools/rootfs/fetch-keys.json` (fingerprint above, key_file
+`keys/wine.asc`) plus manifest `signature_url` set to the detached
+`https://dl.winehq.org/wine/source/10.x/wine-10.10.tar.xz.sign`, so
+the gate PGP-verifies the tarball itself at fetch. Measured:
+`fetch_gate.py --only wine` = sha256=ok, pgp=ok VALIDSIG
+`DA23579A74D4AD9AF9D3F945CEFAC8EAAF17519D`, 1/1 pass; planted
+wrong-fingerprint pin fails closed (exit 3, named). Shipped-keys
+test count 9 -> 10. Esync candidate full SHA-256 pinned the same
+day (see `docs/WINE-ROUTE.md`): `3e76e6009b30e2c4af17134672f332e7ae29b6e6861628da98868df621132269`
+at wine-tkg-git `1213b9c9c81f2fd7e66cc2c47f879fc7e54ea2ae`, path
+`wine-tkg-git/wine-tkg-patches/proton/esync/legacy/esync-unix-mainline-991bf42f.patch`
+(276,355 bytes, 57 patches; path without the leading
+`wine-tkg-git/` 404s). This authenticates the upstream base only: the
 custom patch set is still NOT recovered, `wine/PATCHES.txt` stays
 missing, bundle still fails closed missing 11, stock 10.10 is not
 claimed equal to the shipped custom build. Device NOT TESTED.

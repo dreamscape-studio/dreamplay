@@ -70,9 +70,12 @@ file; nothing is written).
 - 34/51 components pinned-source (GStreamer split per-module x6, x11
   split per-library x11 with libX11 pinned, Wine base + FFmpeg
   meson-ports commit pinned 2026-12-31); licence files vendored for
-  all 34 (46 files). Fetch gate measured 34/34 pass: 9 PGP-verified
-  (glibc/gcc-runtime/gnutls/nettle/alsa/freetype/expat/libdrm/libx11,
-  TOFU-pinned fingerprints), 25 hash-only incl. the FFmpeg additional
+  all 34 (46 files). Fetch gate measured 34/34 pass: 10 PGP-verified
+  (glibc/gcc-runtime/gnutls/nettle/alsa/freetype/expat/libdrm/libx11
+  TOFU-pinned, plus wine Alexandre Julliard
+  DA23579A74D4AD9AF9D3F945CEFAC8EAAF17519D from official
+  gitlab.winehq.org/julliard.gpg, wired 2026-12-31 Q02), 24 hash-only
+  incl. the FFmpeg additional
   pin. Two repack-hash pin defects (gcc, brotli) found by fetching
   and corrected.
 - Bundle still fails closed (11 missing licence files: 10 unpinned X
@@ -88,6 +91,10 @@ file; nothing is written).
   fdk-aac/mpeg2dec/mesa-glapi/android-bionic-bits are
   `drop-in-rebuild`: no bundle licence owed, but the gate fails
   while they are present in the checked archive (planted test).
+  Wine esync apply packet: `wine-esync-apply.yml` (paste source;
+  esync SHA-256 3e76e6009b30e2c4af17134672f332e7ae29b6e6861628da98868df621132269
+  at wine-tkg-git 1213b9c9, 57 patches, PGP step included) — see
+  `docs/WINE-ROUTE.md`; apply/build/device NOT TESTED.
   X11 candidates fetch-verified 10/10 hash+PGP in staging, manifest
   pinning waits for the rebuild. Coverage is not a licence;
   device NOT TESTED.

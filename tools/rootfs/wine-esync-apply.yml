@@ -1,0 +1,98 @@
+# DreamPlay Wine esync apply-evidence workflow (paste source, NOT active here)
+# Paste target: .github/workflows/wine-esync-apply.yml (workflow_dispatch ONLY).
+# Workflow files cannot be pushed with the current App permission (403
+# precedent, X11 lane), so Leader pastes this tracked copy via the GitHub
+# web UI. Evidence only: no build claim, no release, no archive swap, no
+# manifest pin. Q02 pins (2026-12-31): esync full SHA-256 measured at the
+# pinned commit; WineHQ release key pinned in tools/rootfs/fetch-keys.json
+# (wine entry) + keys/wine.asc. See docs/WINE-ROUTE.md.
+name: DreamPlay Wine esync apply evidence (no release)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wine-esync-apply
+  cancel-in-progress: false
+env:
+  WINE_VERSION: "10.10"
+  WINE_URL: "https://dl.winehq.org/wine/source/10.x/wine-10.10.tar.xz"
+  WINE_SIGN_URL: "https://dl.winehq.org/wine/source/10.x/wine-10.10.tar.xz.sign"
+  WINE_SHA256: "e76466a5ca3197f399ddf8069b0a79e5eb2dffe5b3b7db9eb7272288330c8596"
+  WINE_SHA512: "1910f5b8e54f295e005c522fc055d35148659d9ff8927503f812393332cf1d52dc25274e24dc18b67c7cf0720801a27ab683dec2a5a1f582c2401683993bd1bf"
+  WINE_KEY_FPR: "DA23579A74D4AD9AF9D3F945CEFAC8EAAF17519D"
+  ESYNC_REPO_COMMIT: "1213b9c9c81f2fd7e66cc2c47f879fc7e54ea2ae"
+  # Leading wine-tkg-git/ is required; without it the raw URL 404s (Q02).
+  ESYNC_PATH: "wine-tkg-git/wine-tkg-patches/proton/esync/legacy/esync-unix-mainline-991bf42f.patch"
+  ESYNC_BYTES: "276355"
+  ESYNC_PATCH_COUNT: "57"
+  ESYNC_SHA256: "3e76e6009b30e2c4af17134672f332e7ae29b6e6861628da98868df621132269"
+jobs:
+  apply-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Fetch and verify Wine 10.10 (hash + PGP) and esync series (hash)
+        run: |
+          mkdir -p evidence work && cd work
+          curl -fsSL -o wine.tar.xz "$WINE_URL"
+          echo "$WINE_SHA256  wine.tar.xz" | sha256sum -c -
+          echo "$WINE_SHA512  wine.tar.xz" | sha512sum -c -
+          curl -fsSL -o wine.tar.xz.sign "$WINE_SIGN_URL"
+          gpg --batch --yes --dearmor -o wine-keyring.gpg \
+            ../tools/rootfs/keys/wine.asc
+          gpgv --keyring ./wine-keyring.gpg --status-fd 1 \
+            wine.tar.xz.sign wine.tar.xz | tee ../evidence/pgp.txt
+          grep -q "VALIDSIG $WINE_KEY_FPR" ../evidence/pgp.txt
+          curl -fsSL -o esync.patch \
+            "https://raw.githubusercontent.com/Frogging-Family/wine-tkg-git/$ESYNC_REPO_COMMIT/$ESYNC_PATH"
+          test "$(stat -c%s esync.patch)" = "$ESYNC_BYTES"
+          echo "$ESYNC_SHA256  esync.patch" | sha256sum -c -
+          sha256sum wine.tar.xz esync.patch > ../evidence/hashes.txt
+          cat ../evidence/hashes.txt
+      - name: Split mbox, emit ordered patch-by-patch list
+        run: |
+          cd work
+          git init -q split && cd split
+          git mailsplit -o. ../esync.patch > ../count.txt
+          test "$(cat ../count.txt)" = "$ESYNC_PATCH_COUNT"
+          : > ../../evidence/patch-list.tsv
+          i=0
+          for f in $(ls [0-9]* | sort -n); do
+            i=$((i+1))
+            subj=$(git mailinfo /dev/null /dev/null < "$f" | sed -n 's/^Subject: //p')
+            auth=$(git mailinfo /dev/null /dev/null < "$f" | sed -n 's/^Author: //p')
+            printf '%s\t%s\t%s\n' "$i" "$auth" "$subj" >> ../../evidence/patch-list.tsv
+          done
+          cat ../../evidence/patch-list.tsv
+      - name: Sequential git am on stock Wine 10.10 (stop at first failure)
+        run: |
+          cd work
+          tar -xf wine.tar.xz && cd "wine-$WINE_VERSION"
+          git init -q && git add -A && git -c user.email=ci@dreamplay.invalid \
+            -c user.name=dreamplay-ci commit -qm "stock wine $WINE_VERSION"
+          if git -c user.email=ci@dreamplay.invalid -c user.name=dreamplay-ci \
+               am ../esync.patch > ../../evidence/apply-log.txt 2>&1; then
+            echo "APPLY: $ESYNC_PATCH_COUNT/$ESYNC_PATCH_COUNT clean" >> ../../evidence/apply-log.txt
+          else
+            echo "APPLY: FAILED, first failing patch named above" >> ../../evidence/apply-log.txt
+            cat ../../evidence/apply-log.txt; exit 1
+          fi
+          git log --oneline | head -n "$ESYNC_PATCH_COUNT" >> ../../evidence/apply-log.txt
+          cat ../../evidence/apply-log.txt
+      - name: Autoconf regeneration check (evidence only, no build)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq autoconf
+          cd "work/wine-$WINE_VERSION"
+          autoreconf -fi > ../../evidence/autoreconf-log.txt 2>&1 || \
+            { cat ../../evidence/autoreconf-log.txt; exit 1; }
+      - name: Upload evidence artifact (not a release)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: wine-esync-apply-evidence
+          path: evidence/
+          if-no-files-found: error
