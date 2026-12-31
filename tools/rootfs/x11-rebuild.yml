@@ -29,6 +29,8 @@ jobs:
           mkdir -p build/x11
           dpkg-query -W -f='${Package} ${Version}\n' x11proto-dev libx11-dev libxcb1-dev xtrans-dev | tee build/x11/apt-deps.txt
           gcc --version | head -1 | tee -a build/x11/apt-deps.txt
+      - name: Check x11-stack.env vs pins (fail closed, light)
+        run: sh tools/rootfs/build_x11.sh --check-env
       - name: Fetch-verify + build 10 libs + symbol-superset gate (fail closed)
         env:
           DP_X11_ACTIONS: "1"
@@ -41,6 +43,8 @@ jobs:
           if-no-files-found: warn
           path: |
             build/x11/pins.txt
+            tools/rootfs/x11-stack.env
+            tools/rootfs/x11-rebuild-pins.json
             build/x11/apt-deps.txt
             build/x11/built-libs.txt
             build/x11/symbol-gate.txt

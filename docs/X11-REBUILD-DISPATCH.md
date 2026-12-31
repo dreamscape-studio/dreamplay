@@ -1,6 +1,7 @@
 # X11 rebuild — exact Actions dispatch packet (2026-12-31)
 
-State measured this lane: repo HEAD `fa6b429`; licence bundle fails
+State measured this lane: repo HEAD `fa6b429` (packet `e6cbd3d`);
+`x11-stack.env` lane re-measured at HEAD `d98f3eb` (see below); licence bundle fails
 closed exit 4 with exactly **11 missing** (10 X11 `COPYING` +
 `wine/PATCHES.txt`), nothing written. Q01 inventory: 10/10 COPYING
 inventoried/PGP-verified in staging, exact SPDX expressions recorded,
@@ -13,9 +14,10 @@ Device NOT TESTED. No release.
 | File | Role |
 |---|---|
 | `tools/rootfs/x11-rebuild-pins.json` | Manifest fragment: 10 candidates (version/url/size/SHA-256/signer/COPYING bytes+SHA-256/`licence_files`) merged with Q01 exact SPDX candidate expressions; cross-checked COPYING bytes+SHA-256 vs Q01 inventory 10/10, 30,389 COPYING bytes, 3,063,728 tarball bytes, 3 signers. Status `candidate-not-pinned`, verified SPDX `UNPINNED` 10/10. |
-| `tools/rootfs/build_x11.sh` | Fetch-verify (size/SHA-256/PGP VALIDSIG/COPYING SHA-256, fail closed) + build 10 libs in dependency order + symbol gate. Heavy: refuses to run without `DP_X11_ACTIONS=1`; `--pins` is the light local mode. |
+| `tools/rootfs/build_x11.sh` | Fetch-verify (size/SHA-256/PGP VALIDSIG/COPYING SHA-256, fail closed) + build 10 libs in dependency order + symbol gate. Heavy: refuses to run without `DP_X11_ACTIONS=1`; `--pins`/`--check-env` are the light local modes, both env-validating. |
 | `tools/rootfs/symbol_gate.py` | Symbol-superset + SONAME gate vs shipped rootfs libs; `--self-test` planted-missing check. |
-| `tools/rootfs/x11-rebuild.yml` | Paste-source workflow (not active at this path). |
+| `tools/rootfs/x11-stack.env` | Shell-sourceable mirror of the pins JSON (10 libs, 146 fields: version/url/size/SHA-256/signer/COPYING bytes+SHA-256/exact Q01 SPDX candidate, verified SPDX `UNPINNED`). **Was missing**: the `e6cbd3d` packet never created or referenced it (signers were hardcoded in `build_x11.sh`), so nothing consumed it and its absence failed nothing. Now generated from the pins; `build_x11.sh` validates it field-by-field on every run (`--check-env` light mode) and fails closed (exit 3) on missing/mismatched/extra fields before any fetch/build; signer set is sourced from it. |
+| `tools/rootfs/x11-rebuild.yml` | Paste-source workflow (not active at this path); now runs `--check-env` first and uploads `x11-stack.env` + pins as evidence. Browser paste of the updated contents to `.github/workflows/x11-rebuild.yml` still owed. |
 | `.github/workflows/x11-rebuild.yml` | **Absent on purpose**: workflow push is 403 with the current App permission; do not push it. |
 
 Exact Q01 SPDX candidates (manifest candidate `MIT` is wrong as a sole

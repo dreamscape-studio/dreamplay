@@ -8,12 +8,80 @@
 # Blockers (docs/X11-REBUILD-DISPATCH.md): apt proto/dev headers are
 # UNPINNED (B1), COPYING/signer-key vendoring owed (B2), repack owed (B3).
 #
+# tools/rootfs/x11-stack.env is the shell-sourceable mirror of the pins
+# JSON (10 libs: version/url/size/SHA-256/signer/COPYING hash+bytes/exact
+# Q01 SPDX candidate, verified SPDX UNPINNED). It was missing from the
+# e6cbd3d packet (nothing referenced it; signers were hardcoded below),
+# so it is now created from the pins and validated field-by-field
+# against them on every run: missing/mismatched env fails closed
+# before any fetch/build. Override path for tests: DP_X11_STACK_ENV.
+#
 # Usage:
-#   sh tools/rootfs/build_x11.sh --pins   # light: print pin lines only
+#   sh tools/rootfs/build_x11.sh --pins       # light: check env, print pins
+#   sh tools/rootfs/build_x11.sh --check-env  # light: env vs pins only
 #   DP_X11_ACTIONS=1 sh tools/rootfs/build_x11.sh [workdir]
 set -eu
 cd "$(dirname "$0")/../.."
 PINS_JSON=tools/rootfs/x11-rebuild-pins.json
+STACK_ENV="${DP_X11_STACK_ENV:-tools/rootfs/x11-stack.env}"
+
+check_env() {
+  if [ ! -f "$STACK_ENV" ]; then
+    echo "FAIL: x11-stack.env missing: $STACK_ENV (fail closed, no fetch/build)" >&2
+    return 3
+  fi
+  python3 - "$PINS_JSON" "$STACK_ENV" <<'PYEOF'
+import json, shlex, sys
+pins = json.load(open(sys.argv[1]))
+env = {}
+for line in open(sys.argv[2]):
+    line = line.strip()
+    if not line or line.startswith('#'):
+        continue
+    if '=' not in line:
+        print(f"FAIL x11-stack.env: unparsable line {line!r}", file=sys.stderr); sys.exit(3)
+    k, v = line.split('=', 1)
+    if k in env:
+        print(f"FAIL x11-stack.env: duplicate {k}", file=sys.stderr); sys.exit(3)
+    env[k] = ' '.join(shlex.split(v)) if v.startswith("'") else v
+comps = sorted(pins["components"], key=lambda c: c["build_order"])
+want = {
+    "X11_STACK_STATUS": pins["status"],
+    "X11_STACK_COUNT": str(len(comps)),
+    "X11_STACK_IDS": ' '.join(c["id"] for c in comps),
+    "X11_STACK_SIGNERS": ' '.join(sorted({c["signer_primary_fingerprint"] for c in comps})),
+    "X11_STACK_TARBALL_BYTES": str(sum(c["size"] for c in comps)),
+    "X11_STACK_COPYING_BYTES": str(sum(c["copying"]["bytes"] for c in comps)),
+}
+for c in comps:
+    p = c["id"].upper()
+    want.update({
+        f"{p}_NAME": c["name"],
+        f"{p}_VERSION_CANDIDATE": c["version_candidate"],
+        f"{p}_URL": c["url"],
+        f"{p}_SIGNATURE_URL": c["signature_url"],
+        f"{p}_SIZE": str(c["size"]),
+        f"{p}_SHA256": c["sha256"],
+        f"{p}_SIGNER_PRIMARY_FINGERPRINT": c["signer_primary_fingerprint"],
+        f"{p}_COPYING_MEMBER": c["copying"]["member"],
+        f"{p}_COPYING_BYTES": str(c["copying"]["bytes"]),
+        f"{p}_COPYING_SHA256": c["copying"]["sha256"],
+        f"{p}_LICENCE_FILE": c["licence_files"][0],
+        f"{p}_LICENCE_SPDX_CANDIDATE_EXACT_Q01": c["licence_spdx_candidate_exact_q01"],
+        f"{p}_LICENCE_SPDX_VERIFIED": c["licence_spdx_verified"],
+        f"{p}_MANIFEST_STATUS": c["manifest_status"],
+    })
+bad = [k for k in sorted(set(want) | set(env)) if env.get(k) != want.get(k)]
+if bad or len(comps) != 10:
+    for k in bad:
+        print(f"FAIL x11-stack.env {k}: env={env.get(k)!r} pins={want.get(k)!r}", file=sys.stderr)
+    if len(comps) != 10:
+        print(f"FAIL pins: {len(comps)} components, want 10", file=sys.stderr)
+    sys.exit(3)
+print(f"x11-stack.env OK: {len(comps)}/10 libs, {len(want)} fields match pins, "
+      f"status={pins['status']}, SPDX verified UNPINNED 10/10")
+PYEOF
+}
 
 pins() {
   python3 - "$PINS_JSON" <<'PYEOF'
@@ -24,6 +92,10 @@ for c in json.load(open(sys.argv[1]))["components"]:
 PYEOF
 }
 
+check_env
+if [ "${1:-}" = "--check-env" ]; then
+  exit 0
+fi
 if [ "${1:-}" = "--pins" ]; then
   pins
   exit 0
@@ -39,9 +111,9 @@ chmod 700 "$WORK/gnupg"
 export GNUPGHOME="$WORK/gnupg"
 # TOFU: keys fetched by fingerprint, not yet corroborated via an
 # upstream-published fingerprint page (checklist item, B2).
-for fpr in 4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E \
-           3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2 \
-           19882D92DDA4C400C22C0D56CC2AF4472167BE03; do
+# Signer set comes from the validated x11-stack.env (== pins JSON).
+. "$STACK_ENV"
+for fpr in $X11_STACK_SIGNERS; do
   curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x$fpr" -o "$WORK/fetch/$fpr.asc"
   gpg --batch --import "$WORK/fetch/$fpr.asc"
   gpg --batch --with-colons --fingerprint "$fpr" | grep -q "^fpr:::::::::$fpr:"

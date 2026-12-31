@@ -81,7 +81,10 @@ file; nothing is written).
   93 problems. X11 rebuild packet in-repo: `build_x11.sh`,
   `x11-rebuild-pins.json`, `symbol_gate.py`, `x11-rebuild.yml`
   (paste source; workflow push 403) — see
-  `docs/X11-REBUILD-DISPATCH.md`.
+  `docs/X11-REBUILD-DISPATCH.md`. `x11-stack.env` (shell mirror of the
+  pins, 10 libs/146 fields) was missing from that packet — nothing
+  referenced it; now created from the pins and validated fail-closed
+  by `build_x11.sh --check-env` on every run.
   fdk-aac/mpeg2dec/mesa-glapi/android-bionic-bits are
   `drop-in-rebuild`: no bundle licence owed, but the gate fails
   while they are present in the checked archive (planted test).
