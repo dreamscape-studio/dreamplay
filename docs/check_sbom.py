@@ -35,7 +35,21 @@ Pin/inventory gate (2026-12-31, SBOM strict-15 closure next step):
   and byte-pinned until then).
 - A source pin that cannot be read (no .git / no gitlink) FAILs; the
   gate never silently skips pin verification.
+
+Snapshot/CI mode (--binary-manifest tools/ci/binary-manifest.json
+[--source-pins tools/ci/source-pins.json]): the GitHub snapshot tree
+excludes binary payloads (UTF-8 push; CI restores approximations from
+pinned upstream), so shipped paths are absent on disk and submodules
+are vendored without gitlinks. A missing shipped path then verifies
+against the pinned binary manifest instead: SBOM hash and size must
+equal the manifest record exactly, else FAIL; entries whose CI restore
+is an upstream approximation (status diff-upstream/new) are reported
+as INFO, never claimed byte-equal to the shipped file. A missing path
+with no manifest record still FAILs. Source pins verify against the
+recorded source-pins file (INFO: not git-verified in snapshot mode).
+On-disk bytes, when present, always win over the manifest record.
 Usage: check_sbom.py [sbom.json] [--strict] [--repo PATH]
+       [--binary-manifest PATH] [--source-pins PATH]
 """
 import hashlib, json, os, subprocess, sys
 
@@ -93,7 +107,15 @@ def gitlink(repo, path):
     return parts[2]
 
 
-def check(sbom_path, repo):
+def load_binary_manifest(path):
+    """tools/ci/binary-manifest.json (list) -> {path: entry} or None."""
+    if not path:
+        return None
+    with open(path) as f:
+        return {m["path"]: m for m in json.load(f)}
+
+
+def check(sbom_path, repo, binary_manifest=None, source_pins=None):
     fails, warns, infos = [], [], []
     try:
         d = json.load(open(sbom_path))
@@ -145,7 +167,36 @@ def check(sbom_path, repo):
             listed_paths.append(path)
             full = os.path.join(repo, path)
             if not os.path.isfile(full):
-                fails.append("%s: shipped path missing %s" % (name, path))
+                entry = (binary_manifest or {}).get(path)
+                if entry is None:
+                    fails.append("%s: shipped path missing %s"
+                                 % (name, path))
+                    continue
+                hashes = c.get("hashes", [])
+                if len(hashes) != 1 or hashes[0].get("alg") != "SHA-256":
+                    fails.append("%s: expected exactly one SHA-256 hash"
+                                 % name)
+                elif hashes[0]["content"] != entry.get("sha256"):
+                    fails.append(
+                        "%s: SBOM hash != binary-manifest record for %s"
+                        % (name, path))
+                try:
+                    recorded = int(p.get("dreamplay:size-bytes", ""))
+                except ValueError:
+                    recorded = None
+                if recorded != entry.get("bytes"):
+                    fails.append(
+                        "%s: size-bytes %r != binary-manifest %r for %s"
+                        % (name, p.get("dreamplay:size-bytes"),
+                           entry.get("bytes"), path))
+                infos.append(
+                    "%s: bytes absent from snapshot tree; verified "
+                    "against binary manifest (status=%s%s)"
+                    % (path, entry.get("status"),
+                       "; CI restore is an upstream approximation, "
+                       "not byte-equal to shipped file"
+                       if entry.get("status") != "same-upstream"
+                       else ""))
                 continue
             hashes = c.get("hashes", [])
             if len(hashes) != 1 or hashes[0].get("alg") != "SHA-256":
@@ -172,6 +223,12 @@ def check(sbom_path, repo):
                              % name)
             else:
                 pin = gitlink(repo, pin_path)
+                if pin is None and source_pins and pin_path in source_pins:
+                    pin = source_pins[pin_path]
+                    infos.append(
+                        "%s: pin verified against recorded source-pins "
+                        "(snapshot tree has no gitlink; not git-verified)"
+                        % name)
                 if pin is None:
                     fails.append("%s: cannot read HEAD gitlink for %s"
                                  % (name, pin_path))
@@ -197,10 +254,19 @@ def check(sbom_path, repo):
                     full = os.path.join(dirpath, fn)
                     if (os.path.getsize(full) != want_size
                             or sha256_file(full) != want_hash):
-                        fails.append(
-                            "known unlisted binary changed bytes: %s "
-                            "(pinned sha256=%s size=%d)" % (
-                                rel, want_hash, want_size))
+                        entry = (binary_manifest or {}).get(rel)
+                        if (entry and entry.get("sha256") == want_hash
+                                and entry.get("bytes") == want_size):
+                            infos.append(
+                                "known unlisted binary %s: on-disk bytes "
+                                "are the CI upstream approximation; "
+                                "pinned identity verified against binary "
+                                "manifest: %s" % (rel, why))
+                        else:
+                            fails.append(
+                                "known unlisted binary changed bytes: %s "
+                                "(pinned sha256=%s size=%d)" % (
+                                    rel, want_hash, want_size))
                     else:
                         infos.append("known unlisted binary %s: %s"
                                      % (rel, why))
@@ -228,13 +294,21 @@ def main(argv):
     strict = "--strict" in argv
     repo = os.path.expanduser("~/workspace/dreamplay-repo")
     args = [a for a in argv if not a.startswith("--")]
-    if "--repo" in argv:
-        repo = argv[argv.index("--repo") + 1]
-        args = [a for a in args if a != repo]
+    opts = {}
+    for flag in ("--repo", "--binary-manifest", "--source-pins"):
+        if flag in argv:
+            opts[flag] = argv[argv.index(flag) + 1]
+            args = [a for a in args if a != opts[flag]]
+    repo = opts.get("--repo", repo)
     sbom = args[0] if args else os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
         "sbom-dreamplay-1.2.0.cdx.json")
-    fails, warns, infos = check(sbom, repo)
+    manifest = load_binary_manifest(opts.get("--binary-manifest"))
+    pins = None
+    if opts.get("--source-pins"):
+        with open(opts["--source-pins"]) as f:
+            pins = json.load(f)
+    fails, warns, infos = check(sbom, repo, manifest, pins)
     for i in infos:
         print("INFO", i)
     for w in warns:

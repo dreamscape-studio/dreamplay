@@ -15,6 +15,8 @@
  */
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
+#define _WIN32_WINNT 0x0601
+#define WINVER 0x0601
 #include <winsock2.h>
 #include <windows.h>
 #include <psapi.h>
@@ -25,6 +27,22 @@
 #include "winhandler_core.h"
 
 static SOCKET g_socket = INVALID_SOCKET;
+
+/* _stricmp/_strdup are hidden by mingw headers under -std=c11. */
+static int ascii_stricmp(const char *a, const char *b) {
+    for (;; a++, b++) {
+        int ca = *a >= 'A' && *a <= 'Z' ? *a + ('a' - 'A') : *a;
+        int cb = *b >= 'A' && *b <= 'Z' ? *b + ('a' - 'A') : *b;
+        if (ca != cb || ca == '\0') return ca - cb;
+    }
+}
+
+static char *dup_string(const char *text) {
+    size_t length = strlen(text) + 1;
+    char *copy = (char *)malloc(length);
+    if (copy) memcpy(copy, text, length);
+    return copy;
+}
 
 static void send_to_java(void *ctx, const uint8_t *data, size_t length) {
     (void)ctx;
@@ -40,11 +58,11 @@ static void send_to_java(void *ctx, const uint8_t *data, size_t length) {
 static DWORD find_pid_by_name(const char *name) {
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (snap == INVALID_HANDLE_VALUE) return 0;
-    PROCESSENTRY32 entry = {sizeof(entry)};
+    PROCESSENTRY32 entry = {.dwSize = sizeof(entry)};
     DWORD pid = 0;
     if (Process32First(snap, &entry)) {
         do {
-            if (_stricmp(entry.szExeFile, name) == 0) {
+            if (ascii_stricmp(entry.szExeFile, name) == 0) {
                 pid = entry.th32ProcessID;
                 break;
             }
@@ -55,10 +73,10 @@ static DWORD find_pid_by_name(const char *name) {
 }
 
 static void launch(const char *command_line, const char *directory) {
-    STARTUPINFOA si = {sizeof(si)};
+    STARTUPINFOA si = {.cb = sizeof(si)};
     PROCESS_INFORMATION pi;
-    char *copy = _strdup(command_line);
-    if (CreateProcessA(NULL, copy, NULL, NULL, FALSE, 0, NULL,
+    char *copy = dup_string(command_line);
+    if (copy && CreateProcessA(NULL, copy, NULL, NULL, FALSE, 0, NULL,
                        directory && directory[0] ? directory : NULL,
                        &si, &pi)) {
         CloseHandle(pi.hThread);
@@ -92,7 +110,7 @@ static int be_list(void *ctx, wh_process *out, int max) {
     (void)ctx;
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (snap == INVALID_HANDLE_VALUE) return 0;
-    PROCESSENTRY32 entry = {sizeof(entry)};
+    PROCESSENTRY32 entry = {.dwSize = sizeof(entry)};
     int count = 0;
     if (Process32First(snap, &entry)) {
         do {
@@ -100,12 +118,15 @@ static int be_list(void *ctx, wh_process *out, int max) {
             wh_process *proc = &out[count];
             memset(proc, 0, sizeof(*proc));
             proc->pid = (int32_t)entry.th32ProcessID;
-            strncpy(proc->name, entry.szExeFile, sizeof(proc->name) - 1);
+            size_t name_len = strlen(entry.szExeFile);
+            if (name_len > sizeof(proc->name) - 1)
+                name_len = sizeof(proc->name) - 1;
+            memcpy(proc->name, entry.szExeFile, name_len);
             HANDLE process = OpenProcess(
                 PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE,
                 entry.th32ProcessID);
             if (process) {
-                PROCESS_MEMORY_COUNTERS counters;
+                PROCESS_MEMORY_COUNTERS counters = {.cb = sizeof(counters)};
                 if (GetProcessMemoryInfo(process, &counters,
                                          sizeof(counters)))
                     proc->memory_usage = (int64_t)counters.WorkingSetSize;

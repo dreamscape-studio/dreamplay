@@ -21,7 +21,9 @@ for tool in x86_64-w64-mingw32-gcc aarch64-linux-gnu-gcc; do
 done
 
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1767225600}"
-CFLAGS="-std=c11 -Wall -Wextra -Werror -O2 -Wno-builtin-macro-redefined -D__DATE__=\"Jan  1 2026\" -D__TIME__=\"00:00:00\""
+# SOURCE_DATE_EPOCH above pins __DATE__/__TIME__; do not add -D__DATE__
+# here: unquoted $CFLAGS word-splits inside the quoted date string.
+CFLAGS="-std=c11 -Wall -Wextra -Werror -O2"
 
 # shellcheck disable=SC2086
 x86_64-w64-mingw32-gcc $CFLAGS \

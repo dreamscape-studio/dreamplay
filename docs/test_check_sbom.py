@@ -111,6 +111,52 @@ class PinInventoryGate(unittest.TestCase):
         self.assertTrue(any("cannot read HEAD gitlink" in f
                             for f in fails), fails)
 
+    def _manifest(self, d):
+        man = {}
+        for c in d["components"]:
+            p = {x["name"]: x["value"] for x in c.get("properties", [])}
+            if p.get("dreamplay:path") and c.get("hashes"):
+                man[p["dreamplay:path"]] = {
+                    "sha256": c["hashes"][0]["content"],
+                    "bytes": int(p["dreamplay:size-bytes"]),
+                    "status": "diff-upstream"}
+        pins = {check_sbom.SOURCE_PINS[c["name"]]: c["version"]
+                for c in d["components"]
+                if c["name"] in check_sbom.SOURCE_PINS}
+        return man, pins
+
+    def test_snapshot_manifest_mode_passes_without_binaries(self):
+        # GitHub snapshot tree: no binaries, no gitlinks (fails=42
+        # without manifest mode). Manifest + recorded pins must pass
+        # with the same strict-15 warns, approximations as INFO.
+        d = json.load(open(SBOM))
+        man, pins = self._manifest(d)
+        with tempfile.TemporaryDirectory() as repo:
+            fails, warns, infos = check_sbom.check(SBOM, repo, man, pins)
+        self.assertEqual(fails, [])
+        self.assertEqual(len(warns), 15)
+        self.assertTrue(any("upstream approximation" in i
+                            for i in infos), infos)
+
+    def test_snapshot_manifest_hash_mismatch_fails(self):
+        d = json.load(open(SBOM))
+        man, pins = self._manifest(d)
+        key = next(k for k in man if "jniLibs" in k)
+        man[key]["sha256"] = "0" * 64
+        with tempfile.TemporaryDirectory() as repo:
+            fails, _, _ = check_sbom.check(SBOM, repo, man, pins)
+        self.assertTrue(any("binary-manifest" in f for f in fails),
+                        fails)
+
+    def test_snapshot_missing_manifest_entry_still_fails(self):
+        d = json.load(open(SBOM))
+        man, pins = self._manifest(d)
+        del man[next(k for k in man if "jniLibs" in k)]
+        with tempfile.TemporaryDirectory() as repo:
+            fails, _, _ = check_sbom.check(SBOM, repo, man, pins)
+        self.assertTrue(any("shipped path missing" in f
+                            for f in fails), fails)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -215,3 +215,26 @@ exactly 11 missing (10 X11 COPYING + wine/PATCHES.txt),
 test_build_rootfs 10/10, SBOM strict unchanged FAIL 15,
 --require-pinned unchanged (manifest pins untouched; config SPDX
 still UNPINNED). Device NOT TESTED.
+
+## Q01 X11 COPYING inventory 2026-12-31 (10/10 inventoried, not vendored)
+
+Staging packet `lane-q01-x11-copying/INVENTORY.md`: all 10 candidate
+COPYING files measured (path/bytes/SHA-256 match fetch-results 10/10,
+30,389 bytes total, 28 licence blocks, 8 distinct SPDX ids) and read
+block-by-block. Exact candidate expressions: libxau `MIT-open-group`;
+libxcomposite `HPND-sell-variant AND MIT`; libxcursor
+`HPND-sell-variant`; libxdmcp `MIT-open-group`; libxext
+`MIT-open-group AND HPND AND HPND-sell-variant AND X11 AND MIT AND
+HPND-doc AND HPND-doc-sell AND ISC` (plus 1 DEC X11-form variant block,
+no exact template claimed); libxfixes `HPND-sell-variant AND MIT`;
+libxi `MIT-open-group AND HPND AND MIT`; libxrandr
+`HPND-sell-variant`; libxrender `HPND-sell-variant`; libxxf86vm `X11`.
+Pure MIT-only 0/10 (MIT block in 4/10, always one conjunct), so the
+manifest candidate `MIT` is wrong as a sole expression for 10/10.
+Manifest cross-check 10/10: rows present, `licence_files`
+`<id>/COPYING` matches staging layout, version/verified SPDX still
+UNPINNED. Deliberately NOT vendored into `tools/rootfs/licences/` and
+manifest untouched: candidate pins become provenance only with the
+rebuild + symbol-superset gate, vendoring early would falsely claim
+coverage. Bundle missing stays 11 (10 X11 COPYING + wine/PATCHES.txt)
+until that rebuild. Device NOT TESTED.
