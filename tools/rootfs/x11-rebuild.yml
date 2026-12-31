@@ -18,8 +18,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           submodules: false
       - name: Install build deps (UNPINNED apt headers - blocker B1, recorded)
         run: |
@@ -31,13 +32,15 @@ jobs:
           gcc --version | head -1 | tee -a build/x11/apt-deps.txt
       - name: Check x11-stack.env vs pins (fail closed, light)
         run: sh tools/rootfs/build_x11.sh --check-env
+      - name: Restore rootfs archive from pinned upstream (snapshot excludes binaries)
+        run: bash tools/ci/restore-binaries.sh
       - name: Fetch-verify + build 10 libs + symbol-superset gate (fail closed)
         env:
           DP_X11_ACTIONS: "1"
         run: sh tools/rootfs/build_x11.sh build/x11
       - name: Upload evidence only (no release)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: x11-rebuild-evidence
           if-no-files-found: warn

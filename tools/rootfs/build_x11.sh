@@ -164,11 +164,21 @@ find "$WORK/stage/usr/lib" -maxdepth 1 -name 'libX*.so*' -printf '%f %s\n' | sor
 test "$(find "$WORK/stage/usr/lib" -maxdepth 1 -name 'libX*.so.*.*' | wc -l)" -ge 10
 
 mkdir -p "$WORK/shipped"
-tar --zstd -xf app/app/src/main/assets/rootfs.tzst -C "$WORK/shipped" \
-  usr/lib/libXext.so.6.4.0 usr/lib/libXrender.so.1.3.0 usr/lib/libXrandr.so.2.2.0 \
-  usr/lib/libXi.so.6.1.0 usr/lib/libXfixes.so.3.1.0 usr/lib/libXcursor.so.1.0.2 \
-  usr/lib/libXcomposite.so.1.0.0 usr/lib/libXdmcp.so.6.0.0 usr/lib/libXau.so.6.0.0 \
-  usr/lib/libXxf86vm.so.1.0.0
+# Archive members carry a ./ prefix (measured: tar -tf rootfs.tzst shows
+# ./usr/lib/...); requesting usr/lib/... fails "Not found in archive".
+# The archive itself is excluded from the GitHub snapshot, so the
+# workflow restores it first via tools/ci/restore-binaries.sh
+# (same-upstream pinned, hash-verified); fail closed if absent.
+ROOTFS_ARCHIVE="${DP_X11_ROOTFS:-app/app/src/main/assets/rootfs.tzst}"
+if [ ! -f "$ROOTFS_ARCHIVE" ]; then
+  echo "FAIL: rootfs archive missing: $ROOTFS_ARCHIVE (restore via tools/ci/restore-binaries.sh)" >&2
+  exit 1
+fi
+tar --zstd -xf "$ROOTFS_ARCHIVE" -C "$WORK/shipped" \
+  ./usr/lib/libXext.so.6.4.0 ./usr/lib/libXrender.so.1.3.0 ./usr/lib/libXrandr.so.2.2.0 \
+  ./usr/lib/libXi.so.6.1.0 ./usr/lib/libXfixes.so.3.1.0 ./usr/lib/libXcursor.so.1.0.2 \
+  ./usr/lib/libXcomposite.so.1.0.0 ./usr/lib/libXdmcp.so.6.0.0 ./usr/lib/libXau.so.6.0.0 \
+  ./usr/lib/libXxf86vm.so.1.0.0
 python3 tools/rootfs/symbol_gate.py --self-test
 python3 tools/rootfs/symbol_gate.py "$WORK/shipped/usr/lib" "$WORK/stage/usr/lib" | tee "$WORK/symbol-gate.txt"
 echo "X11 rebuild evidence complete (artifact only; no repack, no pin, no release)"
