@@ -165,3 +165,35 @@ Strict order unchanged: G1 LGPL grants -> G4 -> G3 -> G5 swaps
 (rootfs_patches payload swap needs mingw clean-room build on
 Actions/heavy lane; winaddons/Steam removed 2026-12-31; container_pattern
 regeneration needs rebuilt Wine) -> strict 0. Device NOT TESTED.
+
+## Rebuild packet 2026-12-31 (Actions payload lane, light local)
+
+Winaddons removal re-verified at HEAD `1d2caad` / app `bcd40a6f`:
+`rootfs_patches.tzst` 3,289,229 bytes, SHA-256
+`7080c4582726fbed5131093d78a3fd316ec60e6612821ea626ba102e0fd07905`,
+59 entries, no winaddons/Steam member, no startmenu reference.
+SBOM re-measured: PASS fails=0 warns=15; `--strict` FAIL 15
+(12 partial licences + 3 source-only no-hash). Rootfs bundle still
+fails closed, 13 missing: 10 X11 COPYING (fetch-verified candidates,
+provenance only at rebuild swap), `wine/PATCHES.txt` +
+`glibc/PATCHES.txt` (patch sets unrecovered), `dreamplay-config/LICENSE`
+(owner licence statement owed for 2 hand-written config files,
+434 bytes -- smallest honest closure, 13 -> 12, once stated; not
+invented here).
+
+Payload swap packet landed as tooling, not as a swap:
+`tools/payload-cleanroom/build_payload.sh` (fail-closed mingw-w64
+x86_64 `winhandler.exe` PE32+ + aarch64 static `winpreexec`, format
+assertions, measured `SHA256SUMS`) and
+`.github/workflows/payload-rootfs.yml` (workflow_dispatch + path-scoped
+push; host clean-room tests, cross-build, artifact upload only, plus
+SBOM/rootfs coverage/bundle-fail-closed/gate-test job). No release, no
+archive edit: the swap commit must carry the Actions-measured hashes,
+repack `rootfs_patches.tzst` dropping only the two replaced members,
+and update the SBOM component hash/size in the same commit; the
+component stays partial until wfm/7-Zip/GPUInfo/TestD3D/libcdio/ALSA/dmz
+are evidenced or de-wired. Local evidence this lane: YAML parses,
+shell syntax OK; cross-build itself NOT RUN locally (RAM gate, no
+mingw) -- first Actions run is the evidence. Push is batched-approval
+only (origin here is upstream winlator; DreamPlay remote is
+dreamscape-studio/dreamplay via snapshot). Device NOT TESTED, last.
