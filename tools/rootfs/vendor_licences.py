@@ -84,6 +84,53 @@ MEMBERS = {
     "libx11": [("libX11-1.8.10/COPYING", "libx11/COPYING")],
 }
 
+# Licence packets authored in-repo from audited provenance, not extracted
+# from a pinned archive (lane-cd-rootfs-licences audit, 2026-12-31).
+# Regeneration must preserve these entries; a missing file fails closed
+# instead of silently dropping the packet from PROVENANCE.json.
+MANUAL = [
+    {"component": "glibc", "version": "2.39",
+     "archive": "in-repo glibc_patches/ (verbatim Winlator "
+                "brunodev85/winlator main "
+                "@21fb449e9792825dfbaa220c307c0da7f18d074d)",
+     "archive_sha256": "UNPINNED",
+     "verification": "manual-audit 2026-12-31: 6 files git-blob-identical "
+                     "to Winlator; LGPL-2.1 as-is + BSD-3-Clause "
+                     "(pelya/android-shmem) attribution; shipped-binary "
+                     "equivalence NOT proven until rebuild",
+     "member": "glibc_patches/sysdeps/unix/sysv/linux/{android_sysvshm.c,"
+               "android_sysvshm.h,shmat.c,shmctl.c,shmdt.c,shmget.c}",
+     "vendored_as": "glibc/PATCHES.txt"},
+    {"component": "dreamplay-config", "version": "UNPINNED",
+     "archive": "in-repo android_alsa/ (verbatim Winlator "
+                "brunodev85/winlator main "
+                "@21fb449e9792825dfbaa220c307c0da7f18d074d) + "
+                "DreamPlay-generated etc/resolv.conf",
+     "archive_sha256": "UNPINNED",
+     "verification": "manual-audit 2026-12-31: alsa conf LGPL-2.1 as-is; "
+                     "resolv.conf generated config, DNS values pending "
+                     "owner decision",
+     "member": "android_alsa/{alsa.conf,android_aserver.conf} + "
+               "etc/resolv.conf",
+     "vendored_as": "dreamplay-config/LICENSE"},
+]
+
+
+def manual_provenance(out: Path) -> tuple[list[dict], list[str]]:
+    """Provenance rows for MANUAL packets; missing file is a failure."""
+    rows, failures = [], []
+    for entry in MANUAL:
+        target = out / entry["vendored_as"]
+        if not target.is_file():
+            failures.append(
+                f"{entry['component']}: manual licence packet "
+                f"{entry['vendored_as']} missing from {out}")
+            continue
+        data = target.read_bytes()
+        rows.append({**entry, "bytes": len(data),
+                     "sha256": hashlib.sha256(data).hexdigest()})
+    return rows, failures
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -152,6 +199,9 @@ def main(argv=None) -> int:
                 "bytes": len(data),
                 "sha256": hashlib.sha256(data).hexdigest(),
             })
+    manual_rows, manual_failures = manual_provenance(out)
+    provenance.extend(manual_rows)
+    failures.extend(manual_failures)
     if failures:
         for f in failures:
             print(f"FAIL: {f}", file=sys.stderr)

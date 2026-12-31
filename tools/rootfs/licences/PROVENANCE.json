@@ -45,6 +45,17 @@
       "version": "1.21.3"
     },
     {
+      "archive": "in-repo android_alsa/ (verbatim Winlator brunodev85/winlator main @21fb449e9792825dfbaa220c307c0da7f18d074d) + DreamPlay-generated etc/resolv.conf",
+      "archive_sha256": "UNPINNED",
+      "bytes": 459,
+      "component": "dreamplay-config",
+      "member": "android_alsa/{alsa.conf,android_aserver.conf} + etc/resolv.conf",
+      "sha256": "94056eeebcc1d7c0200d69bcc4b64e096a24edd23c564b4b4caa61601cc5a284",
+      "vendored_as": "dreamplay-config/LICENSE",
+      "verification": "manual-audit 2026-12-31: alsa conf LGPL-2.1 as-is; resolv.conf generated config, DNS values pending owner decision",
+      "version": "UNPINNED"
+    },
+    {
       "archive": "expat-2.2.6.tar.bz2",
       "archive_sha256": "17b43c2716d521369f82fc2dc70f359860e90fa440bea65b3b85f0b246ea81f2",
       "bytes": 1144,
@@ -141,6 +152,17 @@
       "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
       "vendored_as": "glibc/COPYING.LIB",
       "verification": "sha256+pgp",
+      "version": "2.39"
+    },
+    {
+      "archive": "in-repo glibc_patches/ (verbatim Winlator brunodev85/winlator main @21fb449e9792825dfbaa220c307c0da7f18d074d)",
+      "archive_sha256": "UNPINNED",
+      "bytes": 3085,
+      "component": "glibc",
+      "member": "glibc_patches/sysdeps/unix/sysv/linux/{android_sysvshm.c,android_sysvshm.h,shmat.c,shmctl.c,shmdt.c,shmget.c}",
+      "sha256": "31de9f8b7d4fc2fe94bb53a0c6e8e2e569a8db5b22ae026b65e5187548533539",
+      "vendored_as": "glibc/PATCHES.txt",
+      "verification": "manual-audit 2026-12-31: 6 files git-blob-identical to Winlator; LGPL-2.1 as-is + BSD-3-Clause (pelya/android-shmem) attribution; shipped-binary equivalence NOT proven until rebuild",
       "version": "2.39"
     },
     {

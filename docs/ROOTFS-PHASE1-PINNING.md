@@ -197,3 +197,21 @@ shell syntax OK; cross-build itself NOT RUN locally (RAM gate, no
 mingw) -- first Actions run is the evidence. Push is batched-approval
 only (origin here is upstream winlator; DreamPlay remote is
 dreamscape-studio/dreamplay via snapshot). Device NOT TESTED, last.
+
+## C+D licence packets landed 2026-12-31 (bundle missing 13 -> 11)
+
+From staging audit `lane-cd-rootfs-licences/AUDIT-C-D.md`:
+`tools/rootfs/licences/glibc/PATCHES.txt` (6 Android SysV-shm files
+verbatim Winlator main @21fb449e, LGPL-2.1 as-is + BSD-3-Clause
+pelya/android-shmem attribution with full text and verbatim
+{organization} placeholder; shipped-binary equivalence NOT proven
+until the glibc 2.39 rebuild) and
+`tools/rootfs/licences/dreamplay-config/LICENSE` (alsa conf verbatim
+Winlator, LGPL-2.1 as-is; resolv.conf DreamPlay-generated config,
+DNS values still owner decision). `vendor_licences.py` MANUAL
+provenance preserves both on regeneration (missing packet fails
+closed); PROVENANCE 44 -> 46 entries. Measured: bundle exit 4 with
+exactly 11 missing (10 X11 COPYING + wine/PATCHES.txt),
+test_build_rootfs 10/10, SBOM strict unchanged FAIL 15,
+--require-pinned unchanged (manifest pins untouched; config SPDX
+still UNPINNED). Device NOT TESTED.

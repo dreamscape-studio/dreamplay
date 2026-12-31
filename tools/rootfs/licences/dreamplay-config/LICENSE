@@ -1,0 +1,11 @@
+dreamplay-config
+
+alsa.conf, android_aserver.conf: vendored verbatim from Winlator
+(brunodev85/winlator, android_alsa/, main
+@21fb449e9792825dfbaa220c307c0da7f18d074d), GNU Lesser General
+Public License version 2.1 (see LICENSE; upstream does not state
+"or later").
+
+resolv.conf: generated configuration file (nameserver entries)
+produced by DreamPlay packaging; no third-party licence applies
+to the file format. DNS server values: product decision pending.

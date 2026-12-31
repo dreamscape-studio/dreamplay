@@ -90,6 +90,18 @@
       "upstream_digest": "33ea1f003081e9f2422299a434e6040c89085bd9f102b08f3fe30393720d5d4a",
       "member": "difft",
       "binary": "difft"
+    },
+    {
+      "name": "betterleaks",
+      "version": "2.0.3",
+      "licence": "MIT",
+      "url": "https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_linux_x64.tar.gz",
+      "archive": "betterleaks_2.0.3_linux_x64.tar.gz",
+      "sha256": "08300905d9c526a19712779ba05084a734ed9fdcc633da72a8ec4a708a6ba2ac",
+      "upstream_digest": "08300905d9c526a19712779ba05084a734ed9fdcc633da72a8ec4a708a6ba2ac",
+      "member": "betterleaks",
+      "binary": "betterleaks",
+      "use": "secret-content scan of DreamPlay + Majlis before push; ALWAYS --redact, NEVER -v/--validate or -a/--analyze (sends credentials to providers), never revoke"
     }
   ],
   "rejected_after_trial": [

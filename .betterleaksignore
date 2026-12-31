@@ -1,0 +1,9 @@
+# Betterleaks value-fingerprint allowlist (one exact value per line).
+# Passed explicitly via --ignore-file in .github/workflows/secret-scan.yml;
+# never auto-loaded. Add entries only for triaged false positives, with
+# the path/rule/reason recorded here. Never allowlist a real credential.
+#
+# tools/rootfs/fetch-keys.json line 5: public PGP key fingerprint for
+# alsa, flagged LOW by generic-api-key (measured 2026-12-31, Betterleaks
+# 2.0.3). Public fingerprint, not a secret.
+452ce07aa4fa840eae545c84aa5ccc57ece645738bee1cd58c7324f110697d8b

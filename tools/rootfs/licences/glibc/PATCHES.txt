@@ -1,0 +1,62 @@
+glibc patches — Android SysV shared memory (6 files)
+sysdeps/unix/sysv/linux/{android_sysvshm.c,android_sysvshm.h,
+shmat.c,shmctl.c,shmdt.c,shmget.c}
+
+Vendored verbatim from Winlator (brunodev85/winlator,
+glibc_patches/, main @21fb449e9792825dfbaa220c307c0da7f18d074d),
+licensed under the GNU Lesser General Public License version 2.1
+(see LICENSE; upstream does not state "or later").
+
+Based on android-shmem by Sergii Pylypenko
+(https://github.com/pelya/android-shmem), Copyright (c) 2013,
+Sergii Pylypenko, BSD 3-Clause License — full text must accompany
+distribution; clause 3 reproduced verbatim including its
+{organization} placeholder.
+
+These files replace glibc's SysV shm implementation with a client
+of the Android SysV-shm server ($ANDROID_SYSVSHM_SERVER).
+
+Equivalence note (2026-12-31): the 6 in-tree files above are verbatim
+Winlator (git blob hashes identical to brunodev85/winlator main
+@21fb449e9792825dfbaa220c307c0da7f18d074d). That the shipped rootfs
+glibc binary was built from exactly this patch set is NOT yet proven;
+it is proven only by the rebuild that compiles glibc 2.39 with these
+files and re-evidences the result. This file enumerates the patch set
+to be used for that rebuild and its licences; it does not claim the
+currently shipped binary's provenance.
+
+--------------------------------------------------------------------
+BSD 3-Clause License (android-shmem, reproduced verbatim including
+the unfilled {organization} placeholder in clause 3)
+
+Copyright (c) 2013, Sergii Pylypenko
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the {organization} nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+[The {organization} placeholder is upstream's, audited 2026-12-31;
+it is reproduced verbatim and not filled in here.]
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
