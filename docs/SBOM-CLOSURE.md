@@ -538,3 +538,31 @@ wiring; `app/LICENSE` SHA-256 unchanged
 Checker PASS fails=0 warns=13; `--strict` FAIL 13 honest
 (10 partial + 3 source-only); planted tests 11/11.
 Device NOT TESTED.
+
+## 18. Q78 wmwpfdwhelper pinned (2026-12-31, strict 13 → 13)
+
+Last named wine-mono native dep. `wpf.make` at tag
+wine-mono-10.1.0 lines 80-98 builds `wpf/wmwpfdwhelper/`
+(MINGW_ENV, gated ENABLE_DOTNET_CORE_WPF=1) and installs
+`lib/$(arch)/wmwpfdwhelper.dll` x86+x86_64. At wpf
+`796ed725...` the Makefile (304 bytes, SHA-256 `8d395149...`)
+compiles exactly one source `main.c` (5133 bytes, SHA-256
+`c56881c3...`, no per-file licence header), links uuid/gdi32
+only, no static runtime. Licence rests on wpf tree
+`LICENSE.TXT` MIT (`ae48df11...`, already vendored) +
+COPYING "winforms and wpf libraries are MIT".
+Residual: included `wine/dwrite.h` (226912 bytes, SHA-256
+`bdb79b99...`) is WIDL-5.0-generated interface declarations
+with no licence header in-tree; exact SPDX not claimed.
+No upstream version; wpf gitlink is the pin. Detail:
+`docs/licences/Q78-WMWPFDWHELPER.md`.
+
+Remaining wine-mono: residuals only (Code Project snippet
+Q65, Unicode UCD Q68, static unwind/libstdc++ Q68, WIDL
+dwrite.h above), then combine into one SPDX expression;
+wine-gecko other-14-DLL assortment unchanged. SBOM
+`version` 16 → 17, counts unchanged: 42 components,
+32 verified-spdx / 10 partial-not-verified, strict FAIL 13
+honest (10 partial + 3 source-only). Checker PASS
+fails=0 warns=13; planted tests re-measured at merge;
+device NOT TESTED.
