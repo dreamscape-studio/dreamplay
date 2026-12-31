@@ -1,0 +1,142 @@
+DreamPlay Wine 10.10 patch set (rebuild scope, Route 2)
+========================================================
+
+Scope: this file enumerates the patch set for the DreamPlay Wine
+REBUILD (Route 2: stock Wine 10.10 + vendored pinned esync series,
+labelled as new DreamPlay Wine; see docs/WINE-ROUTE.md). It does NOT
+claim the currently shipped wine-10.10-custom binary was built from
+exactly this set: that binary's custom patch set (esync + hardcoded
+Winlator prefix fingerprints, any further patches unknown) was not
+recovered, and shipped-binary equivalence is NOT proven. Equivalence
+is proven only by the rebuild that compiles this set and
+re-evidences the result. Build/compile of patched Wine, Android
+runtime behaviour and device are NOT TESTED.
+
+Base: Wine 10.10 (stock, WineHQ)
+  URL: https://dl.winehq.org/wine/source/10.x/wine-10.10.tar.xz
+  SHA-256: e76466a5ca3197f399ddf8069b0a79e5eb2dffe5b3b7db9eb7272288330c8596
+  Licence: LGPL-2.1-or-later (see LICENSE, COPYING.LIB in this directory)
+  PGP: release key Alexandre Julliard
+    DA23579A74D4AD9AF9D3F945CEFAC8EAAF17519D pinned
+    (tools/rootfs/fetch-keys.json wine entry, tools/rootfs/keys/wine.asc);
+    detached wine-10.10.tar.xz.sign VALIDSIG verified by the fetch
+    gate 2026-12-31. The WineHQ packages key is not a source signer
+    and is not pinned for this component. This authenticates the
+    upstream 10.10 base only, not any custom build.
+
+Series 1 (apply first, in order 0001-0057): esync
+  Source: Frogging-Family/wine-tkg-git commit
+    1213b9c9c81f2fd7e66cc2c47f879fc7e54ea2ae
+    wine-tkg-git/wine-tkg-patches/proton/esync/legacy/esync-unix-mainline-991bf42f.patch
+    (the leading wine-tkg-git/ is required; without it the path 404s
+    at the pinned commit)
+  Size: 276355 bytes, 57 patches, single mbox series
+  SHA-256: 3e76e6009b30e2c4af17134672f332e7ae29b6e6861628da98868df621132269
+    (fetched at the pinned commit, measured 2026-12-31)
+  Authors: Zebediah Figura (55), Mathieu Comandon (1, #0048),
+    Elizabeth Figura (1, #0057)
+  Licence basis, per patch: LGPL-2.1-or-later for the whole series,
+    but only 2 of the 57 patches carry LGPL licence text inside the
+    patch itself (#0002 and #0003, the new esync.c/esync.h files).
+    The other 55 patches -- including #0048 (Mathieu Comandon,
+    README note) and #0057 (Elizabeth Figura, warning fixes) -- have
+    no licence header in the patch; their LGPL-2.1-or-later basis is
+    the Wine tree licence (LICENSE, COPYING.LIB in this directory)
+    together with the esync in-file headers in #0002/#0003. No
+    per-patch header is claimed for those 55.
+    Only the patch series is taken; no wine-tkg scripts (that
+    repository has no top-level licence).
+  Apply order: sequential mbox order onto stock 10.10, no reordering,
+    with the single 0018 substitution below.
+  Apply evidence in hand: local sequential git am 57/57 clean on
+    stock Wine 10.10 with the refreshed 0018 (2026-12-31). No GitHub
+    Actions run is cited here: the Actions evidence artifact is not
+    in local staging, so no run id or artifact hash is recorded
+    until the artifact is downloaded and hashed.
+
+Patch 0018 substitution (position 18 of 57):
+  The pinned 0018 (original patch
+  f72b878cf5dcf8f20d485f7b3e75d86e303393e7) does not apply to Wine
+  10.10: upstream removed thread->exit_poll. It is replaced, after
+  the pinned mbox hash check above, by the vendored context-only
+  refresh tools/rootfs/patches/esync-0018-thread-eventfd-wine10.10.patch
+  (4295 bytes, SHA-256
+  889c3c295bf47fea4c5649d6f58df6d98d645efe042eabc32f8834b9888952cf).
+  Same author, date and subject; every added/removed line identical
+  to the original (17 insertions, 1 deletion, server/thread.c and
+  server/thread.h); only 2 context blocks refreshed. Licence
+  unchanged: LGPL-2.1-or-later on the same basis as the series.
+  The original pinned mbox is unchanged.
+
+Series 2 (apply after Series 1, if decided): DreamPlay prefix re-point
+  Status: DECISION OPEN. Shipped Winlator Wine hardcodes
+    /data/data/com.winlator/...; keep-and-record versus a new
+    DreamPlay-authored re-point patch is not yet decided. Until
+    decided this stays recorded as open, not omitted; a new patch
+    would get its own numbered entry and licence line here. This
+    open decision blocks any release claim, not this rebuild-scoped
+    provenance file.
+
+Not part of this patch set: glibc Android SysV-shm
+(see ../glibc/PATCHES.txt), WineD3D/Gecko/Mono components (own
+SBOM/licence rows).
+
+Ordered patch list 0001-0057 (author -- subject; 0018 applied as the
+vendored refresh above, author/subject unchanged):
+  0001  Zebediah Figura -- configure: Check for sys/eventfd.h, ppoll(), and shm_open().
+  0002  Zebediah Figura -- server: Create server objects for eventfd-based synchronization objects.
+  0003  Zebediah Figura -- ntdll: Create eventfd-based objects for semaphores.
+  0004  Zebediah Figura -- ntdll: Implement NtReleaseSemaphore().
+  0005  Zebediah Figura -- ntdll: Implement NtClose().
+  0006  Zebediah Figura -- ntdll: Implement NtWaitForMultipleObjects().
+  0007  Zebediah Figura -- ntdll, server: Implement NtCreateEvent().
+  0008  Zebediah Figura -- ntdll: Implement NtSetEvent().
+  0009  Zebediah Figura -- ntdll: Implement NtResetEvent().
+  0010  Zebediah Figura -- ntdll: Implement waiting on manual-reset events.
+  0011  Zebediah Figura -- server: Add an object operation to grab the esync file descriptor.
+  0012  Zebediah Figura -- server: Add a request to get the eventfd file descriptor associated with a waitable handle.
+  0013  Zebediah Figura -- server: Create eventfd file descriptors for process objects.
+  0014  Zebediah Figura -- ntdll, server: Implement waiting on server-bound objects.
+  0015  Zebediah Figura -- server: Create eventfd file descriptors for event objects.
+  0016  Zebediah Figura -- server: Allow (re)setting esync events on the server side.
+  0017  Zebediah Figura -- ntdll: Try again if poll() returns EINTR.
+  0018  Zebediah Figura -- server: Create eventfd file descriptors for thread objects.
+  0019  Zebediah Figura -- rpcrt4: Avoid closing the server thread handle while it is being waited on.
+  0020  Zebediah Figura -- server: Create eventfd file descriptors for message queues.
+  0021  Zebediah Figura -- server, ntdll: Implement message waits.
+  0022  Zebediah Figura -- server: Create eventfd descriptors for device manager objects.
+  0023  Zebediah Figura -- ntdll, server: Implement NtCreateMutant().
+  0024  Zebediah Figura -- ntdll: Implement NtReleaseMutant().
+  0025  Zebediah Figura -- ntdll: Implement waiting on mutexes.
+  0026  Zebediah Figura -- ntdll: Implement wait-all.
+  0027  Zebediah Figura -- esync: Add a README.
+  0028  Zebediah Figura -- ntdll: Implement NtSignalAndWaitForSingleObject().
+  0029  Zebediah Figura -- ntdll: Implement NtOpenSemaphore().
+  0030  Zebediah Figura -- ntdll: Implement NtOpenEvent().
+  0031  Zebediah Figura -- ntdll: Implement NtOpenMutant().
+  0032  Zebediah Figura -- server: Implement esync_map_access().
+  0033  Zebediah Figura -- server: Implement NtDuplicateObject().
+  0034  Zebediah Figura -- server: Create eventfd descriptors for timers.
+  0035  Zebediah Figura -- ntdll, server: Implement alertable waits.
+  0036  Zebediah Figura -- esync: Update README.
+  0037  Zebediah Figura -- kernel32/tests: Mark some existing tests as failing under esync.
+  0038  Zebediah Figura -- kernel32/tests: Add some semaphore tests.
+  0039  Zebediah Figura -- kernel32/tests: Add some event tests.
+  0040  Zebediah Figura -- kernel32/tests: Add some mutex tests.
+  0041  Zebediah Figura -- kernel32/tests: Add some tests for wait timeouts.
+  0042  Zebediah Figura -- kernel32/tests: Zigzag test.
+  0043  Zebediah Figura -- ntdll: Implement NtQuerySemaphore().
+  0044  Zebediah Figura -- ntdll: Implement NtQueryEvent().
+  0045  Zebediah Figura -- ntdll: Implement NtQueryMutant().
+  0046  Zebediah Figura -- server: Create eventfd descriptors for pseudo-fd objects and use them for named pipes.
+  0047  Zebediah Figura -- esync: Update README.
+  0048  Mathieu Comandon -- esync: Add note about file limits not being raised when using systemd.
+  0049  Zebediah Figura -- ntdll: Try to avoid poll() for uncontended objects.
+  0050  Zebediah Figura -- ntdll, server: Try to avoid poll() for signaled events.
+  0051  Zebediah Figura -- esync: Update README.
+  0052  Zebediah Figura -- ntdll: Implement NtPulseEvent().
+  0053  Zebediah Figura -- esync: Update README.
+  0054  Zebediah Figura -- server: Create esync file descriptors for true file objects and use them for directory change notifications.
+  0055  Zebediah Figura -- ntdll, server: Abandon esync mutexes on thread exit.
+  0056  Zebediah Figura -- server: Create esync file descriptors for console servers.
+  0057  Elizabeth Figura -- ntdll: Compile warning fixes for esync.
