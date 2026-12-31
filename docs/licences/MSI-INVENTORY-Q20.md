@@ -159,3 +159,13 @@ wmwpfdwhelper = MIT AND LGPL-2.1-or-later. See
 `docs/licences/Q91-WIDL-DWRITE.md`. Inventory numbers
 unchanged; wine-mono residuals now Code Project snippet,
 static unwind/libstdc++.
+
+Q94 addendum (2026-12-31): Code Project TLS snippet residual
+refined, not resolved — attributed `thread_win.c` lines
+138-148 comment-only (7622 bytes, SHA-256 `2c37c866...`),
+MSVC pragma block inert under mingw both arches (measured),
+notices cite EULA page with no licence name/version,
+CPOL-1.02 explicitly not claimed. See
+`docs/licences/Q94-CODEPROJECT-TLS.md`. Inventory numbers
+unchanged; wine-mono residuals now Code Project snippet
+(refined), static unwind/libstdc++.

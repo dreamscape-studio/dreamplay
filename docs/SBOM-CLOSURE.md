@@ -634,3 +634,33 @@ expression; wine-gecko assortment unchanged. SBOM
 32 verified-spdx / 10 partial-not-verified, strict FAIL 13
 honest (10 partial + 3 source-only). Checker + planted tests
 re-measured at merge; device NOT TESTED.
+
+## 21. Q94 Code Project TLS snippet refined, CPOL-1.02 not claimed (2026-12-31, strict 13 → 13)
+
+Q65 residual narrowed, not resolved; no component resolved.
+Detail: `docs/licences/Q94-CODEPROJECT-TLS.md`. The vendored
+notices' attributed lines 138-148 in `crypto/thread_win.c`
+(reference `eec2ca7e...`; file 7622 bytes, SHA-256
+`2c37c866...`, identical to the `2153da68` pin) are
+comment-only; the functional MSVC pragma block (149-191,
+`/INCLUDE:_tls_used`, `.CRT$XLC` via `const_seg`/`data_seg`)
+is inert under the mingw build — measured this lane with
+mingw GCC 13-win32 both arches: pragmas ignored
+(`-Wunknown-pragmas`), no `.CRT` section in either object.
+The notices cite `codeproject.com/info/EULA.aspx` with no
+licence name or version; SPDX `CPOL-1.02` exists (Code
+Project Open License 1.02, 2008, `info/cpol10.aspx`) but no
+evidence was found that this article's code was offered
+under it, so it is explicitly **not claimed** — claiming it
+would invent a grant. Closing needs the article's own
+licence statement, an upstream exact-licence statement, or
+shipped-DLL section/symbol extraction proving nothing of
+the block survives the mingw link.
+
+Remaining wine-mono residuals: Code Project snippet
+(Q65/Q94), static unwind/libstdc++ Q68, then combine into
+one SPDX expression; wine-gecko assortment unchanged. SBOM
+`version` 19 → 20, counts unchanged: 42 components,
+32 verified-spdx / 10 partial-not-verified, strict FAIL 13
+honest (10 partial + 3 source-only). Checker + planted tests
+re-measured at merge; device NOT TESTED.
