@@ -139,7 +139,7 @@ class FetchGateTests(unittest.TestCase):
 
     def test_vendored_licences_match_provenance(self):
         prov = fetch_gate.load_json(HERE / "licences" / "PROVENANCE.json")
-        self.assertEqual(len(prov["files"]), 44)
+        self.assertEqual(len(prov["files"]), 46)
         for rec in prov["files"]:
             data = (HERE / "licences" / rec["vendored_as"]).read_bytes()
             self.assertEqual(hashlib.sha256(data).hexdigest(),
