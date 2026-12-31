@@ -121,3 +121,45 @@ Fetch gate 34/34 (9 PGP, 25 hash-only incl. additional pin), 44 licence
 files vendored, coverage 3309/3309 exact, bundle missing 17,
 --require-pinned 108 problems (split exposes per-lib unknowns +
 commit-field-only tarball pins). Device NOT TESTED.
+
+## Next batch 2026-12-31 (drop gate + X11 fetch-verify; light, no build)
+
+Drop-in-rebuild disposition landed in manifest + gate
+(`tools/rootfs/build_rootfs.py`, planted test): fdk-aac, mpeg2dec,
+mesa-glapi (libGL.so.1 symlink reclassified to skeleton),
+android-bionic-bits. A drop component owes no licence file in the
+bundle, but `check --require-pinned` FAILS while it is still present
+in the checked archive -- drop is not a pin exemption for shipping.
+Measured this batch: coverage 3,309/3,309, tests 10/10,
+`--require-pinned` problems 108 -> 93 (4 drop-present lines),
+bundle missing licence files 17 -> 13 (wine/PATCHES.txt,
+glibc/PATCHES.txt, dreamplay-config, 10 X11 COPYING). SBOM strict
+unchanged FAIL 15; rootfs still absent from SBOM and present in APK.
+
+X11 fetch-verify (staging `lane-rootfs-nextbatch-x11-fetch/`): all 10
+rebuild-replace candidate tarballs downloaded, size+SHA-256 measured
+locally 10/10 match the secondary FreshPorts pins, detached `.sig`
+present 10/10, PGP VALIDSIG 10/10 (Alan Coopersmith old key
+4A193C06...2D130E: libXau, libXdmcp; Coopersmith new key
+3AB28523...E2D2: libXext, libXrender, libXrandr, libXi, libXfixes,
+libXcomposite, libXxf86vm; Thomas E. Dickey 19882D92...BE03:
+libXcursor; keys fetched by full fingerprint, TOFU class as existing
+fetch keys, corroborate upstream before release). COPYING extracted
+10/10 in staging. Manifest fields deliberately NOT written yet:
+candidate pins become provenance only with the rebuild that replaces
+the shipped binaries + symbol-superset gate (prior lane rule).
+Exact per-library SPDX from COPYING still owed at landing (X11/HPND
+variants; do not copy candidate MIT).
+
+SBOM row plan (not landed, would be false today): at rootfs swap,
+add rootfs as 43rd SBOM component (42 -> 43, checker count updated
+in same commit) with rebuilt archive SHA-256/size, path
+`app/app/src/main/assets/rootfs.tzst`, licence expression = verified
+conjunction of manifest rows (drop components absent, X11 exact
+SPDX, wine/glibc PATCHES.txt present), evidence = manifest +
+fetch-gate + bundle-inside-archive listing; remove
+`dreamplay:sbom-closure-rootfs` blocker metadata only then.
+Strict order unchanged: G1 LGPL grants -> G4 -> G3 -> G5 swaps
+(rootfs_patches payload swap needs mingw clean-room build on
+Actions/heavy lane + winaddons/Steam product call; container_pattern
+regeneration needs rebuilt Wine) -> strict 0. Device NOT TESTED.

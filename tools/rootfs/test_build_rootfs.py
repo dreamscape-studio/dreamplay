@@ -154,6 +154,37 @@ class RootfsToolTest(unittest.TestCase):
         self.assertIn("missing licence file: wine/LICENSE", proc.stderr)
         self.assertFalse(out.exists(), "failed bundle must write nothing")
 
+    def test_drop_component_present_fails_absent_passes(self):
+        drop = component("dropme", ["usr/lib/libdrop.so*"])
+        drop["disposition"] = "drop-in-rebuild"
+        # Present in archive: require-pinned must fail naming it present,
+        # even though its pin fields are UNPINNED (drop != ship unpinned).
+        make_tzst(self.archive, {"./usr/lib/libfoo.so.1": b"foo",
+                                 "./usr/lib/libdrop.so.1": b"drop"})
+        self.write_manifest([component("foo", ["usr/lib/libfoo.so*"],
+                                       pinned=True), drop])
+        proc = run_tool("check", "--require-pinned",
+                        "--manifest", str(self.manifest_path),
+                        "--archive", str(self.archive))
+        self.assertEqual(proc.returncode, 3, proc.stdout + proc.stderr)
+        self.assertIn("dropme: drop-in-rebuild component still present",
+                      proc.stdout)
+        # Absent from archive: no pin problem, no licence file owed.
+        make_tzst(self.archive, {"./usr/lib/libfoo.so.1": b"foo"})
+        proc = run_tool("check", "--require-pinned",
+                        "--manifest", str(self.manifest_path),
+                        "--archive", str(self.archive))
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        licence_dir = self.dir / "licences"
+        (licence_dir / "foo").mkdir(parents=True)
+        (licence_dir / "foo" / "LICENSE").write_text("x\n", encoding="utf-8")
+        out = self.dir / "bundle-drop"
+        proc = run_tool("bundle", "--manifest", str(self.manifest_path),
+                        "--licence-dir", str(licence_dir), "--out", str(out))
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("drop-in-rebuild",
+                      (out / "ROOTFS-NOTICES.txt").read_text())
+
     def test_inventory_counts_without_extracting(self):
         proc = run_tool("inventory", "--json", str(self.archive))
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)

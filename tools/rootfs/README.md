@@ -75,11 +75,14 @@ file; nothing is written).
   TOFU-pinned fingerprints), 25 hash-only incl. the FFmpeg additional
   pin. Two repack-hash pin defects (gcc, brotli) found by fetching
   and corrected.
-- Bundle still fails closed (17 missing licence files: 10 unpinned X
-  libraries, fdk-aac/mpeg2dec/mesa-glapi/android-bionic-bits/
-  dreamplay-config, `wine/PATCHES.txt`, `glibc/PATCHES.txt`);
-  `--require-pinned` reports 108 problems (per-library unknowns +
-  commit-field-only tarball pins). Coverage is not a licence;
+- Bundle still fails closed (13 missing licence files: 10 unpinned X
+  libraries, dreamplay-config, `wine/PATCHES.txt`,
+  `glibc/PATCHES.txt`); `--require-pinned` reports 93 problems.
+  fdk-aac/mpeg2dec/mesa-glapi/android-bionic-bits are
+  `drop-in-rebuild`: no bundle licence owed, but the gate fails
+  while they are present in the checked archive (planted test).
+  X11 candidates fetch-verified 10/10 hash+PGP in staging, manifest
+  pinning waits for the rebuild. Coverage is not a licence;
   device NOT TESTED.
 
 ## Landing / next steps

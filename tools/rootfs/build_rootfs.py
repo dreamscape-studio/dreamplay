@@ -174,11 +174,33 @@ def check_coverage(manifest: dict, entries: list[dict]) -> dict:
     }
 
 
-def pin_problems(manifest: dict) -> list[str]:
-    """Every reason the manifest is not yet release-grade. Never guesses."""
+def is_drop(comp: dict) -> bool:
+    """Component decided drop-in-rebuild: must be ABSENT from the archive
+    being checked, never merely unpinned-but-shipped."""
+    return comp.get("disposition") == "drop-in-rebuild"
+
+
+def pin_problems(manifest: dict, per_component: dict | None = None) -> list[str]:
+    """Every reason the manifest is not yet release-grade. Never guesses.
+
+    A drop-in-rebuild component is exempt from pinning only when coverage
+    proves it absent from the checked archive; while it is still present
+    it is a release problem (one line, not a pile of UNPINNED fields).
+    Without coverage, absence is unproven and it still counts.
+    """
     problems: list[str] = []
     for comp in manifest["components"]:
         cid = comp["id"]
+        if is_drop(comp):
+            entries = (per_component or {}).get(cid, {}).get("entries")
+            if entries is None:
+                problems.append(
+                    f"{cid}: drop-in-rebuild, absence from archive not proven")
+            elif entries > 0:
+                problems.append(
+                    f"{cid}: drop-in-rebuild component still present in "
+                    f"archive ({entries} entries); remove it or pin it")
+            continue
         if comp.get("pin_exempt"):
             continue  # e.g. structural skeleton / generated file, with reason recorded
         src = comp.get("source") or {}
@@ -209,6 +231,9 @@ def build_bundle(manifest: dict, licence_dir: Path, out_dir: Path) -> dict:
     missing: list[str] = []
     plan: list[tuple[dict, str, Path]] = []  # component, bundle rel path, source file
     for comp in components:
+        if is_drop(comp):
+            continue  # not shipped in the rebuild; no licence file owed.
+            # check --require-pinned still fails while it is in an archive.
         for rel in comp.get("licence_files") or []:
             src = licence_dir / rel
             if not src.is_file():
@@ -261,8 +286,12 @@ def build_bundle(manifest: dict, licence_dir: Path, out_dir: Path) -> dict:
             f"  licence (candidate, unverified): "
             f"{comp.get('licence_spdx_candidate', UNPINNED)}",
         ]
-        for rel in comp.get("licence_files") or []:
-            lines.append(f"  licence file: {rel} (sha256 {hashes[rel]})")
+        if is_drop(comp):
+            lines.append("  disposition: drop-in-rebuild "
+                         "(not shipped in the rebuilt rootfs)")
+        else:
+            for rel in comp.get("licence_files") or []:
+                lines.append(f"  licence file: {rel} (sha256 {hashes[rel]})")
         if comp.get("notes"):
             lines.append(f"  notes: {comp['notes']}")
         lines.append("")
@@ -300,7 +329,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     manifest = load_manifest(Path(args.manifest))
     entries = inventory_archive(Path(args.archive))
     report = check_coverage(manifest, entries)
-    problems = pin_problems(manifest)
+    problems = pin_problems(manifest, report["per_component"])
     if args.json:
         print(canonical_json({**report, "pin_problems": problems}), end="")
     else:

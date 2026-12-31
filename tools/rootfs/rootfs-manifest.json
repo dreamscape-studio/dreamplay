@@ -458,6 +458,8 @@
    "categories": [
     "C7"
    ],
+   "disposition": "drop-in-rebuild",
+   "disposition_notes": "DROP in clean rebuild (docs/GSTREAMER-PLUGIN-AUDIT.md, ROOTFS-PHASE1-PINNING.md): Fraunhofer FDK, no patent grant, GPL-incompatible; gst fdkaac plugin dropped, native avdec_aac replaces it. Must be absent from rebuilt rootfs; gate fails while present.",
    "id": "fdk-aac",
    "licence_files": [
     "fdk-aac/LICENSE"
@@ -1188,6 +1190,8 @@
    "categories": [
     "C7"
    ],
+   "disposition": "drop-in-rebuild",
+   "disposition_notes": "DROP libglapi in rebuild (lane-mesa-bionic-config: 0 references in 2881 rootfs files, Gladio supplies libGL, Zink/VirGL archives absent/migrated to Gladio). usr/lib/libGL.so.1 symlink reclassified to skeleton. Must be absent from rebuilt rootfs; gate fails while present.",
    "id": "mesa-glapi",
    "licence_files": [
     "mesa-glapi/LICENSE"
@@ -1199,11 +1203,10 @@
     "bytes": 460952,
     "entries": 3
    },
-   "name": "Mesa libglapi + libGL symlink",
+   "name": "Mesa libglapi (drop-in-rebuild)",
    "notes": "",
    "paths": [
-    "usr/lib/libglapi.so*",
-    "usr/lib/libGL.so.1"
+    "usr/lib/libglapi.so*"
    ],
    "pin_notes": "Next: symbol-set diff against Mesa releases, or drop libglapi if the runtime driver archive provides GL. Do not pin a guessed Mesa version.",
    "source": {
@@ -1693,6 +1696,8 @@
    "categories": [
     "C7"
    ],
+   "disposition": "drop-in-rebuild",
+   "disposition_notes": "DROP in clean rebuild: libmpeg2 GPL-2.0-or-later via gst mpeg2dec plugin (DROP); native avdec_mpeg2video replaces it. Must be absent from rebuilt rootfs; gate fails while present.",
    "id": "mpeg2dec",
    "licence_files": [
     "mpeg2dec/LICENSE"
@@ -1906,6 +1911,8 @@
    "categories": [
     "C7"
    ],
+   "disposition": "drop-in-rebuild",
+   "disposition_notes": "DROP in rebuild (lane-mesa-bionic-config: unreferenced libc_malloc_debug, identity bionic-vs-glibc unresolved, deletion safe either way). Must be absent from rebuilt rootfs; gate fails while present.",
    "id": "android-bionic-bits",
    "licence_files": [
     "android-bionic-bits/LICENSE"
@@ -1999,7 +2006,7 @@
     "entries": 15
    },
    "name": "Structural directories and top-level symlinks",
-   "notes": "No third-party content; created by the installer/build.",
+   "notes": "No third-party content; created by the installer/build. Includes usr/lib/libGL.so.1 symlink (target libGL.so.1.7.0 supplied at runtime by the graphics-driver archive, e.g. Gladio with its own licence); reclassified from mesa-glapi 2026-12-31, not Mesa code.",
    "paths": [
     "",
     "bin",
@@ -2015,7 +2022,8 @@
     "usr/share",
     "usr/share/gettext",
     "usr/share/gettext/its",
-    "usr/share/examples"
+    "usr/share/examples",
+    "usr/lib/libGL.so.1"
    ],
    "pin_exempt": true,
    "source": {
