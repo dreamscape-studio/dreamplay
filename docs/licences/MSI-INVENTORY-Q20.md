@@ -94,3 +94,9 @@ LGPL-2.1-only OR Ms-PL, `lgpllibs.dll` LGPL-2.1-or-later
 (SoundTouch + libav FFT) AND MPL-2.0 factory. See
 `docs/licences/Q27-SHARPZIPLIB-LZXDECODER-LGPLLIBS.md`. Inventory
 numbers in this file are unchanged.
+
+Q31 addendum (2026-12-31): shipped `SDL3.dll` (both arches) pinned —
+SDL 3.2.10, zlib AND (GPL-3.0 OR BSD-style OR HIDAPI-original) for
+the bundled hidapi part, no election claimed. See
+`docs/licences/Q31-SDL3.md`. Inventory numbers unchanged; remaining
+native deps FAudio/FNA3D/FNAMF/btls/wpfgfx etc. still undecided.

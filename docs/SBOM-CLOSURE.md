@@ -346,3 +346,30 @@ wpfgfx etc.) and wine-gecko other-14-DLL assortment. SBOM
 verified-spdx / 10 partial-not-verified, strict FAIL 13 (10 partial
 + 3 source-only). Checker + planted tests re-measured at merge;
 device NOT TESTED.
+
+## 13. Q31 SDL3 pinned (2026-12-31, strict 13 → 13)
+
+One wine-mono native dep pinned; no component resolved. Full
+evidence: `docs/licences/Q31-SDL3.md`.
+
+- Shipped `SDL3.dll` (x86+x86_64) = **SDL 3.2.10** —
+  `SDL3/include/SDL3/SDL_version.h` at tag `wine-mono-10.1.0`
+  (GitHub mirror commit `6b762029...`; `COPYING` there byte-identical
+  to vendored, SHA-256 `16c16ab3...`, the anchor; GitLab-side commit
+  `6315586d...` discrepancy named, not relied on) defines 3/2/10,
+  agreeing with upstream 10.1.0 release notes; `SDL3/.git-hash`
+  records upstream SDL commit `877399b2...`; `sdl3.make` installs
+  the CMake build as `lib/$(1)/SDL3.dll`, no licence-relevant `-D`.
+- Licence: **zlib AND (GPL-3.0 OR BSD-style OR HIDAPI-original)** —
+  `SDL3/LICENSE.txt` vendored (884 bytes, SHA-256 `97f35b30...`);
+  `SDL_HIDAPI` defaults ON in `SDL3/CMakeLists.txt` and is not
+  disabled, so the bundled hidapi part ships by build definition
+  (DLL symbols not extracted); its `LICENSE.txt` vendored (530
+  bytes, SHA-256 `7d3b087c...`) offers the three licences at the
+  user's discretion — no election is stated upstream, none claimed.
+
+Remaining: wine-mono native deps FAudio/FNA3D/FNAMF/btls/wpfgfx etc.
+and wine-gecko other-14-DLL assortment. SBOM `version` 10 → 11,
+counts unchanged: 42 components, 32 verified-spdx / 10
+partial-not-verified, strict FAIL 13 (10 partial + 3 source-only).
+Checker + planted tests re-measured at merge; device NOT TESTED.
