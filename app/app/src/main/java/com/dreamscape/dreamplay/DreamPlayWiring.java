@@ -28,6 +28,31 @@ import com.dreamscape.dreamplay.mods.ModLayerStore;
 import com.dreamscape.dreamplay.stream.PairingManager;
 import com.dreamscape.dreamplay.stream.SyncEngine;
 
+import com.dreamscape.dreamplay.compat2.FileDetect;
+import com.dreamscape.dreamplay.compat2.LaunchGuard;
+import com.dreamscape.dreamplay.core.CommunityConfig;
+import com.dreamscape.dreamplay.core.DeviceProfile;
+import com.dreamscape.dreamplay.core.Html5Runtime;
+import com.dreamscape.dreamplay.core.LibraryUx;
+import com.dreamscape.dreamplay.core.LocalModJournal;
+import com.dreamscape.dreamplay.core.LogAnalyzer;
+import com.dreamscape.dreamplay.core.LogSaveManager;
+import com.dreamscape.dreamplay.core.RuntimeCatalog;
+import com.dreamscape.dreamplay.core.SessionAnalyzer;
+import com.dreamscape.dreamplay.core.SnapshotPolicy;
+import com.dreamscape.dreamplay.core.StreamingConfig;
+import com.dreamscape.dreamplay.core.TouchOverlayPolicy;
+import com.dreamscape.dreamplay.core.WasmPluginPolicy;
+import com.dreamscape.dreamplay.diag.Rollback;
+import com.dreamscape.dreamplay.input.AccessibilityLayout;
+import com.dreamscape.dreamplay.input.HudModel;
+import com.dreamscape.dreamplay.input.ThermalBatteryGuard;
+import com.dreamscape.dreamplay.mods.HostGate;
+import com.dreamscape.dreamplay.mods.PluginSandbox;
+import com.dreamscape.dreamplay.mods.WasmModuleInspector;
+import com.dreamscape.dreamplay.stream.InMemorySyncTransport;
+import com.dreamscape.dreamplay.stream.StreamSession;
+import java.util.Map;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
@@ -247,5 +272,123 @@ public final class DreamPlayWiring {
         return DotNetMono.plan(new DotNetMono.Snapshot(
                 DotNetMono.PrefixArch.WIN64, Set.of(), Set.of(), "", false, false),
                 false, Set.of());
+    }
+
+    // ---- Screen wiring for previously unwired packages (2026-12-31) ----
+    private final HudModel hudModel = new HudModel(60);
+    private final ThermalBatteryGuard thermalGuard = new ThermalBatteryGuard();
+    private final InMemorySyncTransport memoryTransport = new InMemorySyncTransport();
+    private StreamSession streamSession;
+
+    public LaunchGuard.Decision detectAndGuard(byte[] head, String fileName,
+            EnginePreset preset, int vulkanMajor, int vulkanMinor, long ramMb) {
+        FileDetect.Detection det = FileDetect.detect(head, fileName);
+        return LaunchGuard.check(det, preset,
+                new LaunchGuard.DeviceFacts(vulkanMajor, vulkanMinor, Math.max(1,ramMb), true, Double.NaN, -1, false));
+    }
+    public FileDetect.Detection detectFile(byte[] head, String fileName) {
+        return FileDetect.detect(head, fileName);
+    }
+    public List<Rollback.Snapshot> rollbackSnapshots(Path store)
+            throws java.io.IOException { return Rollback.list(store); }
+    public Rollback.Snapshot createRollback(Path source, Path store, String label)
+            throws java.io.IOException { return Rollback.create(source, store, label); }
+    public List<AccessibilityLayout.Problem> accessibilityProblems(
+            InputProfile profile, double wDp, double hDp, double insetDp) {
+        return AccessibilityLayout.validate(profile, wDp, hDp, insetDp);
+    }
+    public double suggestedTouchScale(InputProfile profile) {
+        return AccessibilityLayout.suggestedTouchScale(profile);
+    }
+    public HudModel hudModel() { return hudModel; }
+    public List<String> hudLines(HudModel.Settings settings,
+            HudModel.Sensors sensors, long nowMilli) {
+        return hudModel.lines(settings, sensors, nowMilli);
+    }
+    public ThermalBatteryGuard.Reading thermalSample(long nowMilli, double tempC,
+            int batteryPercent, boolean charging) {
+        return thermalGuard.onSample(nowMilli, tempC, batteryPercent, charging);
+    }
+    public HostGate hostGate(WasmPluginPolicy.PluginManifest manifest,
+            WasmPluginPolicy.Decision decision, Path storageRoot,
+            Map<String,String> gameMeta, Map<String,String> saveMeta)
+            throws java.io.IOException {
+        return new HostGate(manifest, decision, storageRoot, gameMeta, saveMeta,
+                (host, path) -> { throw new java.io.IOException(
+                        "Network fetch is disabled for plugins"); });
+    }
+    public PluginSandbox.Admission admitPlugin(byte[] wasm,
+            WasmPluginPolicy.PluginManifest manifest,
+            Set<WasmPluginPolicy.Capability> grants) {
+        return PluginSandbox.admit(wasm, manifest, grants);
+    }
+    public WasmModuleInspector.ModuleInfo inspectWasm(byte[] wasm) {
+        return WasmModuleInspector.inspect(wasm);
+    }
+    public StreamSession streamSession(StreamingConfig config) {
+        if (streamSession == null
+                || !streamSession.config().address().equals(config.address())
+                || streamSession.config().port() != config.port())
+            streamSession = new StreamSession(config);
+        return streamSession;
+    }
+    public InMemorySyncTransport memoryTransport() { return memoryTransport; }
+    public CommunityConfig.Diff communityDiff(Map<String,String> local,
+            Map<String,String> incoming) {
+        return CommunityConfig.diff(local, incoming);
+    }
+    public com.dreamscape.dreamplay.core.GameDoctor.Plan coreDoctor(String logText,
+            Map<String,String> config, DeviceProfile device) {
+        return com.dreamscape.dreamplay.core.GameDoctor.examine(logText, config, device);
+    }
+    public Html5Runtime.Kind classifyHtml5(List<String> paths) {
+        return Html5Runtime.classify(paths);
+    }
+    public Html5Runtime.Plan html5Plan(String gameId, String entry,
+            Html5Runtime.Kind kind) { return Html5Runtime.plan(gameId, entry, kind); }
+    public List<com.dreamscape.dreamplay.core.LaunchGuard.Candidate> rankLaunch(
+            List<com.dreamscape.dreamplay.core.LaunchGuard.Candidate> candidates,
+            boolean javaTitle) {
+        return com.dreamscape.dreamplay.core.LaunchGuard.rank(candidates, javaTitle);
+    }
+    public com.dreamscape.dreamplay.core.LaunchGuard.LaunchPlan launchPlan(
+            com.dreamscape.dreamplay.core.LaunchGuard.Candidate exe, boolean javaTitle) {
+        return com.dreamscape.dreamplay.core.LaunchGuard.plan(exe, javaTitle);
+    }
+    public LibraryUx.Rating libraryRating(
+            com.dreamscape.dreamplay.core.FileDetect.Result detect,
+            DeviceProfile device, boolean deviceTested) {
+        return LibraryUx.rate(detect, device, deviceTested);
+    }
+    public int libraryFpsCap(LibraryUx.NamedPreset preset, DeviceProfile device) {
+        return LibraryUx.fpsCapFor(preset, device);
+    }
+    public LocalModJournal.Deployment modJournalPlan(
+            List<LocalModJournal.Entry> current,
+            List<LocalModJournal.Entry> incoming) {
+        return LocalModJournal.plan(current, incoming);
+    }
+    public List<LogAnalyzer.Result> analyzeLog(String logText) {
+        return LogAnalyzer.analyze(logText);
+    }
+    public String logFileFor(String gameId, LogSaveManager.Channel channel,
+            long epochMilli) { return LogSaveManager.logFile(gameId, channel, epochMilli); }
+    public List<LogSaveManager.SaveCandidate> scanSaves(List<String> paths) {
+        return LogSaveManager.scanSaves(paths);
+    }
+    public List<RuntimeCatalog.Entry> usableRuntimes(
+            List<RuntimeCatalog.Entry> catalog, DeviceProfile device) {
+        return RuntimeCatalog.usableFor(catalog, device);
+    }
+    public SessionAnalyzer.Report sessionReport(SessionAnalyzer.Session session) {
+        return SessionAnalyzer.analyze(session);
+    }
+    public List<String> snapshotPrunePlan(
+            List<SnapshotPolicy.Snapshot> snapshots, int keepNewest) {
+        return SnapshotPolicy.prunePlan(snapshots, keepNewest);
+    }
+    public TouchOverlayPolicy.Layout touchOverlayLayout(String gameId,
+            List<TouchOverlayPolicy.Control> controls) {
+        return TouchOverlayPolicy.validateLayout(gameId, controls);
     }
 }
