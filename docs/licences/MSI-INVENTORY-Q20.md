@@ -169,3 +169,16 @@ CPOL-1.02 explicitly not claimed. See
 `docs/licences/Q94-CODEPROJECT-TLS.md`. Inventory numbers
 unchanged; wine-mono residuals now Code Project snippet
 (refined), static unwind/libstdc++.
+
+Q100 addendum (2026-12-31): Q68 static unwind/libstdc++
+residual resolved — shipped `wpfgfx_cor3.dll` static runtime
+is LLVM libc++/libc++abi/libunwind (llvm-mingw 20250417
+pinned by `llvm.make` at the tag, LLVM 20.1.3),
+Apache-2.0 WITH LLVM-exception, licence texts vendored
+`docs/licences/wine-mono-10.1.0/LLVM-*-LICENSE.TXT`; no GNU
+libstdc++ in the shipped DLLs (extraction measured both
+arches). btls extraction: no `.CRT` section/symbol but
+2 TLS callbacks per arch, Code Project residual confirmed
+not retired. See `docs/licences/Q100-WPFGFX-LLVM-RUNTIME.md`.
+Inventory numbers unchanged; wine-mono residual now Code
+Project snippet only, then combine-expression.

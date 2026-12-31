@@ -664,3 +664,47 @@ one SPDX expression; wine-gecko assortment unchanged. SBOM
 32 verified-spdx / 10 partial-not-verified, strict FAIL 13
 honest (10 partial + 3 source-only). Checker + planted tests
 re-measured at merge; device NOT TESTED.
+
+## 22. Q100 wpfgfx static runtime pinned LLVM, btls block confirmed (2026-12-31, strict 13 → 13)
+
+Q68 residual resolved; no component resolved. Detail:
+`docs/licences/Q100-WPFGFX-LLVM-RUNTIME.md`. `llvm.make` at
+tag wine-mono-10.1.0 (blob `8a769072...`, 1409 bytes,
+SHA-256 `5c79cb46...`) pins default toolchain llvm-mingw
+20250417-ucrt; `wpf.make` line 18 builds netcore wpfgfx with
+`LLVM_MINGW_ENV`. llvm-mingw 20250417 (`c608b57a...`) pins
+LLVM `llvmorg-20.1.3` + mingw-w64 `c67e9a7a...`;
+`mingw32-common.cfg` sets `-stdlib=libc++`
+`-unwindlib=libunwind` `-rtlib=compiler-rt`, so the WpfGfx
+Makefile's `-static-libstdc++` links static libc++ (flag
+semantics measured, `-Bstatic -lc++ -Bdynamic`) and
+`-Bstatic -lunwind` links static LLVM libunwind — there is
+no GNU libstdc++ in this build. Shipped-DLL extraction from
+the in-tree MSI (2920 files, 236092765 bytes, Q20 totals)
+confirms the shipped DLLs used that toolchain: wpfgfx_cor3
+x86 6339072 bytes SHA-256 `30ffe705...`, x86_64 6429184
+bytes SHA-256 `b83c92c2...`; no libc++/libunwind/libstdc++/
+libgcc DLL imports (UCRT `api-ms-win-crt-*` only),
+`libunwind:` debug strings 74/44 and `libc++abi: ` string
+both arches, GNU markers (`libstdc++`, `__cxx11`,
+gcc/gxx personality) 0. Licence **Apache-2.0 WITH
+LLVM-exception** (LLVM 20.1.3 `923a5c4f...`); libcxx /
+libcxxabi / libunwind licence texts vendored
+`docs/licences/wine-mono-10.1.0/LLVM-*-LICENSE.TXT`.
+wpfgfx_cor3 = MIT AND LGPL-2.1-or-later AND Apache-2.0 WITH
+LLVM-exception. mingw-w64 CRT/UCRT import parts remain
+outside the pin, as in prior slices.
+
+btls extraction (both arches, hashes in Q100 doc): no
+`.CRT` section or callback symbol, but the PE TLS directory
+carries 2 callbacks per arch, so Q94's retire-by-extraction
+route is not satisfied — Code Project residual confirmed,
+not retired, CPOL-1.02 still not claimed.
+
+Remaining wine-mono residuals: Code Project snippet
+(Q65/Q94/Q100), then combine into one SPDX expression;
+wine-gecko assortment unchanged. SBOM `version` 20 → 21,
+counts unchanged: 42 components, 32 verified-spdx /
+10 partial-not-verified, strict FAIL 13 honest (10 partial
++ 3 source-only). Checker + planted tests re-measured at
+merge; device NOT TESTED.
