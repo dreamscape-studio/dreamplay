@@ -1,11 +1,14 @@
 # X11 rebuild — exact Actions dispatch packet (2026-12-31)
 
 State measured this lane: repo HEAD `fa6b429` (packet `e6cbd3d`);
-`x11-stack.env` lane re-measured at HEAD `d98f3eb` (see below); licence bundle fails
-closed exit 4 with exactly **11 missing** (10 X11 `COPYING` +
-`wine/PATCHES.txt`), nothing written. Q01 inventory: 10/10 COPYING
-inventoried/PGP-verified in staging, exact SPDX expressions recorded,
-COPYING deliberately **not** vendored early. SBOM PASS fails=0
+`x11-stack.env` lane re-measured at HEAD `d98f3eb` (see below); licence bundle missing
+was exactly **11** (10 X11 `COPYING` + `wine/PATCHES.txt`) at packet
+time; `wine/PATCHES.txt` landed (11 -> 10) and the 10 X11 `COPYING`
+files were vendored byte-identical from hash+PGP-verified candidate
+tarballs 2026-12-31 (bundle missing **10 -> 0**, bundle writes OK).
+Components stay UNPINNED / candidate-not-pinned; shipped-binary
+equivalence NOT proven until the rebuild swap. Q01 inventory: 10/10
+COPYING inventoried/PGP-verified, exact SPDX expressions recorded. SBOM PASS fails=0
 warns=15, strict-15 (per context; not re-measured this lane).
 Device NOT TESTED. No release.
 
@@ -49,15 +52,13 @@ libxrender `HPND-sell-variant`; libxxf86vm `X11`.
   1.8.10 / libxcb headers; apt headers in this run are recorded in
   `apt-deps.txt` and are evidence, not provenance.
 - **B2 licence/key vendoring** (licence lane, only with the rebuild
-  swap): vendor COPYING 10/10 to `tools/rootfs/licences/<id>/COPYING`
-  byte-identical to packet hashes, set `licence_spdx_verified` from
+  swap): COPYING 10/10 vendored 2026-12-31 byte-identical to packet
+  hashes (done); remaining at swap: set `licence_spdx_verified` from
   the Q01 expressions, vendor signer keys `3AB28523…` + `19882D92…`
   (`4A193C06…` already present) into `keys/` + `fetch-keys.json`,
   corroborate TOFU fingerprints via an upstream channel.
 - **B3 repack + re-measure** (rootfs lane): replace shipped libs,
   update manifest version/url/sha256/signature_url/licence fields in
   the same commit, re-run coverage + `--require-pinned` + bundle
-  (expect missing 11 → 1, `wine/PATCHES.txt` only) + SBOM strict,
-  record measured counts. `wine/PATCHES.txt` stays missing until the
-  Wine patch set is recovered — bundle keeps failing closed on it.
+  (bundle missing already 0) + SBOM strict, record measured counts.
 - Device NOT TESTED until Nero's phone test; no release before that.

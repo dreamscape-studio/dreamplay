@@ -78,10 +78,12 @@ file; nothing is written).
   incl. the FFmpeg additional
   pin. Two repack-hash pin defects (gcc, brotli) found by fetching
   and corrected.
-- Bundle still fails closed (11 missing licence files: 10 unpinned X
-  libraries + `wine/PATCHES.txt`; dreamplay-config and
-  `glibc/PATCHES.txt` landed 2026-12-31); `--require-pinned` reports
-  93 problems. X11 rebuild packet in-repo: `build_x11.sh`,
+- Bundle missing licence files: **0** (10 X11 `COPYING` vendored
+  byte-identical from hash+PGP-verified candidate tarballs
+  2026-12-31, bundle 10 -> 0 measured; components stay UNPINNED /
+  candidate-not-pinned, shipped-binary equivalence NOT proven until
+  the rebuild swap); `--require-pinned` still fails on the unpinned
+  components. X11 rebuild packet in-repo: `build_x11.sh`,
   `x11-rebuild-pins.json`, `symbol_gate.py`, `x11-rebuild.yml`
   (paste source; workflow push 403) — see
   `docs/X11-REBUILD-DISPATCH.md`. `x11-stack.env` (shell mirror of the

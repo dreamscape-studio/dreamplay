@@ -116,6 +116,47 @@ MANUAL = [
 ]
 
 
+def x11_candidate_provenance(out: Path) -> tuple[list[dict], list[str]]:
+    """Provenance rows for the 10 X11 candidate COPYING files.
+
+    Vendored 2026-12-31 byte-identical from the hash+PGP-verified
+    candidate tarballs in x11-rebuild-pins.json. This is licence-text
+    vendoring only: components stay UNPINNED / candidate-not-pinned and
+    shipped-binary equivalence is NOT proven until the rebuild swap.
+    A missing or hash-mismatched file fails closed.
+    """
+    pins = load_json(HERE / "x11-rebuild-pins.json")["components"]
+    rows, failures = [], []
+    for comp in pins:
+        dest = comp["licence_files"][0]
+        target = out / dest
+        if not target.is_file():
+            failures.append(f"{comp['id']}: X11 COPYING {dest} missing "
+                            f"from {out}")
+            continue
+        data = target.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        if (len(data) != comp["copying"]["bytes"]
+                or digest != comp["copying"]["sha256"]):
+            failures.append(f"{comp['id']}: X11 COPYING {dest} does not "
+                            f"match pin bytes/sha256")
+            continue
+        rows.append({
+            "component": comp["id"],
+            "version": comp["version_candidate"],
+            "archive": comp["url"].rsplit("/", 1)[-1],
+            "archive_sha256": comp["sha256"],
+            "verification": "sha256+pgp (candidate-not-pinned; "
+                            "shipped-binary equivalence NOT proven "
+                            "until rebuild swap)",
+            "member": comp["copying"]["member"],
+            "vendored_as": dest,
+            "bytes": len(data),
+            "sha256": digest,
+        })
+    return rows, failures
+
+
 def manual_provenance(out: Path) -> tuple[list[dict], list[str]]:
     """Provenance rows for MANUAL packets; missing file is a failure."""
     rows, failures = [], []
@@ -202,6 +243,9 @@ def main(argv=None) -> int:
     manual_rows, manual_failures = manual_provenance(out)
     provenance.extend(manual_rows)
     failures.extend(manual_failures)
+    x11_rows, x11_failures = x11_candidate_provenance(out)
+    provenance.extend(x11_rows)
+    failures.extend(x11_failures)
     if failures:
         for f in failures:
             print(f"FAIL: {f}", file=sys.stderr)

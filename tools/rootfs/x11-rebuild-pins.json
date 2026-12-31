@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "status": "candidate-not-pinned",
- "note": "Provenance only after Actions rebuild replaces shipped binaries and symbol-superset gate passes 10/10. COPYING deliberately not vendored early; bundle missing stays 11 (10 X11 COPYING + wine/PATCHES.txt). SPDX expressions are Q01 block-by-block candidate readings; libxext DEC block is an X11-form variant with no exact template claimed, flag at rebuild review.",
+ "note": "Provenance only after Actions rebuild replaces shipped binaries and symbol-superset gate passes 10/10. COPYING vendored 2026-12-31 byte-identical from hash+PGP-verified candidate tarballs (bundle missing 10 -> 0); licence-text vendoring only, no provenance flip. SPDX expressions are Q01 block-by-block candidate readings; libxext DEC block is an X11-form variant with no exact template claimed, flag at rebuild review.",
  "source_packets": [
   "dreamplay-staging/lane-x11-actions-packet/pins.json",
   "dreamplay-staging/lane-q01-x11-copying/INVENTORY.md"
