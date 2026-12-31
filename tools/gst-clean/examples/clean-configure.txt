@@ -1,0 +1,6 @@
+# Recorded FFmpeg configure line for the gst-libav clean rebuild (example).
+# Default-deny: everything off, then only allow-listed decoders on.
+./configure --prefix=/usr --disable-programs --disable-doc \
+  --disable-encoders --disable-muxers --disable-decoders \
+  --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,mpeg2video,mpeg1video,vc1,wmv3,mjpeg,theora,aac,aac_latm,mp3,vorbis,opus,flac,alac,ac3,eac3,dca,wmav2,wmapro,pcm_s16le,pcm_s24le,pcm_f32le,adpcm_ima_wav,adpcm_ms,mov_text \
+  --disable-gpl --disable-nonfree --disable-version3

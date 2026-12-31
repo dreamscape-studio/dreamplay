@@ -1,0 +1,76 @@
+DreamPlay container_pattern.tzst -- third-party notices
+========================================================
+
+STATUS: UNPINNED -- PARTIAL, NOT VERIFIED
+----------------------------------------
+This archive is a Wine prefix template (.wine tree, 447 entries in the
+original archive). The Wine build that generated it is UNPINNED: no Wine
+version, commit, patch set, or generation record for this exact archive
+was found in the DreamPlay tree, and none is claimed here. This bundle
+records what the archive contains and the licence family that applies to
+Wine-built content; it does NOT convert the component to verified. That
+requires regeneration from a pinned Wine build (see
+wine/GENERATION-RECORD.txt in this bundle and
+docs/SBOM-EXCLUSIONS.md section 13, option A, in the DreamPlay repo),
+after which this manifest and bundle must be re-issued from that build.
+
+WHAT IS IN THE ARCHIVE
+----------------------
+CONTAINER-PATTERN-MANIFEST.json (beside this file) lists every one of
+the 447 original entries with size, SHA-256 (files), origin class, and
+the evidence for that class. Summary measured from the original archive
+(SHA-256 8ae3a4fee33e86da26826395650bb07c6f49ce94629ea4b9442bc633b6b8ca33,
+7,399,363 bytes; 55,885,924 uncompressed file bytes):
+
+  wine-pe-binary            92 files  35,364,864 bytes
+      MZ/PE binaries (56 x86_64, 36 i386) each carrying the
+      "Wine builtin" marker string: Wine-built DLLs/EXEs/SYS/DRVs and
+      the light.msstyles theme, left in the template because they are
+      not byte-identical to the installed Wine copies that
+      common_dlls.json restores at container creation.
+  wine-pe-placeholder-stub   3 files       3,096 bytes
+      1,032-byte MZ stubs carrying "Wine placeholder DLL"
+      (ddhelp.exe, dosx.exe, dsound.vxd).
+  wine-data-nls            151 files  17,231,888 bytes
+      Codepage/locale .nls tables copied from the Wine install
+      (system32 + syswow64 sets).
+  wine-data-manifest        20 files       9,134 bytes
+  wine-data-inf              8 files       3,149 bytes
+  wine-data-icm              1 file        3,024 bytes
+      WinSxS assembly manifests, driver .inf files (Wine manufacturer
+      section), and the sRGB ICC profile, copied from the Wine install.
+  generated-registry         3 files   3,260,508 bytes
+      system.reg / user.reg / userdef.reg written by wineboot
+      ("WINE REGISTRY Version 2" header).
+  generated-config           9 files      10,261 bytes
+      win.ini, system.ini, drivers/etc/{hosts,networks,protocol,
+      services}, winevulkan.json (x2), .update-timestamp.
+  directory-structure      158 entries         0 bytes
+  symlink-generated          2 entries         0 bytes
+      Prefix skeleton and dosdevices drive mappings (c:, z:).
+
+The original archive contained 0 licence/copying/notice files. This
+bundle (usr/share/licenses/dreamplay/) is the only addition made by the
+repack; every original entry is byte-identical to the original archive.
+
+LICENCE
+-------
+Wine is distributed under the GNU Lesser General Public License,
+version 2.1 or later (LGPL-2.1-or-later). The Wine-built and
+Wine-generated content above is asserted under that licence family,
+UNPINNED as described above: the exact grant file and corresponding
+source for the (unknown) generating build have not been evidenced.
+
+wine/COPYING.LIB beside this file is the standard LGPL-2.1 licence
+text, copied verbatim from the DreamPlay repo root LICENSE file
+(SHA-256 20c17d8b8c48a600800dfd14f95d5cb9ff47066a9641ddeab48dc54aec96e331).
+It is included so the licence terms travel with the archive; it is NOT
+claimed to be the grant file taken from the pinned Wine source, because
+no such pin exists yet. On regeneration, replace it with LICENSE /
+COPYING.LIB from the exact pinned Wine source tree and record that
+source (URL + SHA-256 + patch list) in wine/GENERATION-RECORD.txt.
+
+Corresponding source for the Wine content in this archive is therefore
+NOT yet available from DreamPlay; closing that gap is the pinned
+regeneration, not this bundle. Until then the SBOM licence status for
+this component remains partial-not-verified.

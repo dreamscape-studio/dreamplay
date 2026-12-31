@@ -1,0 +1,227 @@
+--- a/app/src/main/java/com/dreamscape/dreamplay/compat2/FileDetect.java
++++ b/app/src/main/java/com/dreamscape/dreamplay/compat2/FileDetect.java
+@@ -14,6 +14,14 @@
+  * <p>Read-only and bounded: at most {@link #MAX_SCAN_BYTES} are scanned for
+  * marker strings; ZIP entry names are listed without decompressing anything.
+  * Detection is a hint for preset choice, not proof a game will run.
++ *
++ * <p>CT1 gates (from CC1 real-jar measurements): trailing non-archive bytes
++ * after the end-of-central-directory (appended-text polyglot, which the JVM
++ * launcher rejects as corrupt) and path-traversal entries both withhold the
++ * suggested preset and warn, instead of silently suggesting a launch.
++ * Signature-file entries are noted ({@link Marker#SIGNATURE_ENTRIES_PRESENT})
++ * but never verified here: presence is not trust. Entries past the scan
++ * bound are not inspected and fail closed (ZIP_OTHER, no preset).
+  * <b>Device status: NOT RUN</b> — no real game file has been through this yet.
+  */
+ public final class FileDetect {
+@@ -24,7 +32,8 @@
+ 
+     public enum Kind { PE32, PE64, ELF32, ELF64, JAR, ZIP_OTHER, SCRIPT, MACHO, TRUNCATED, UNKNOWN }
+     public enum GraphicsHint { DIRECT_DRAW, DX8, DX9, DX11, DX12, OPENGL, JAVA_JNI }
+-    public enum Marker { ANTI_CHEAT, DRM, KERNEL_DRIVER, NATIVE_64, NATIVE_32, PATH_TRAVERSAL_ENTRY }
++    public enum Marker { ANTI_CHEAT, DRM, KERNEL_DRIVER, NATIVE_64, NATIVE_32, PATH_TRAVERSAL_ENTRY,
++                         TRAILING_DATA_AFTER_EOCD, SIGNATURE_ENTRIES_PRESENT }
+ 
+     public record Detection(Kind kind, int bitness, Set<GraphicsHint> graphics,
+                             Set<Marker> markers, EnginePreset suggestedPreset,
+@@ -76,7 +85,19 @@
+ 
+         if (extensionLies(kind, name))
+             warnings.add("Extension does not match content (" + kind + "); trusting content, not the name.");
+-        return new Detection(kind, bitness, gfx, markers, suggest(kind, gfx), warnings);
++        EnginePreset preset = suggest(kind, gfx);
++        // CT1 traversal gate: flagging alone left a launch preset in place
++        // (CC1 traversal.jar -> JAVA32, no warning). Withhold it; any
++        // extraction/install caller must still refuse unsafe entries itself.
++        if (markers.contains(Marker.PATH_TRAVERSAL_ENTRY)) {
++            warnings.add("Archive contains path-traversal/absolute entries; "
++                    + "preset withheld, do not extract without sanitising entry names.");
++            preset = null;
++        }
++        // CT1 appended-text polyglot gate: kind stays JAR (content is a jar)
++        // but no launch is suggested for a file the JVM rejects as corrupt.
++        if (markers.contains(Marker.TRAILING_DATA_AFTER_EOCD)) preset = null;
++        return new Detection(kind, bitness, gfx, markers, preset, warnings);
+     }
+ 
+     private static Detection truncated(String why) {
+@@ -129,12 +150,63 @@
+         int n = Math.min(d.length, MAX_SCAN_BYTES);
+         ZipScan scan = scanCentralDirectory(d, n);
+         if (scan == null) scan = scanLocalHeaders(d, n, warnings);
+-        for (String entry : scan.entries) noteEntry(entry, gfx, markers);
++        boolean sigFile = false, sigBlock = false;
++        for (String entry : scan.entries) {
++            noteEntry(entry, gfx, markers);
++            // Signed-like note (CC1): META-INF/*.SF plus a *.RSA/DSA/EC block.
++            // Presence only; nothing is cryptographically verified here.
++            if (entry.startsWith("meta-inf/") && entry.indexOf('/', 9) < 0) {
++                if (entry.endsWith(".sf")) sigFile = true;
++                if (entry.endsWith(".rsa") || entry.endsWith(".dsa") || entry.endsWith(".ec"))
++                    sigBlock = true;
++            }
++        }
++        if (sigFile || sigBlock) {
++            markers.add(Marker.SIGNATURE_ENTRIES_PRESENT);
++            warnings.add(sigFile && sigBlock
++                    ? "Signature entries present but not verified; presence is not trust."
++                    : "Incomplete signature entries present (unverified); presence is not trust.");
++        }
+         if (scan.entries.isEmpty()) warnings.add("ZIP signature but no readable entries.");
++        if (scan.boundTruncated)
++            warnings.add("ZIP scan stopped within the " + MAX_SCAN_BYTES
++                    + "-byte bound; later entries not inspected (fail closed).");
++        if (scan.trailing == Trailing.DATA) {
++            markers.add(Marker.TRAILING_DATA_AFTER_EOCD);
++            warnings.add("Trailing non-archive data after end of ZIP directory ("
++                    + scan.trailingBytes + " bytes); file is likely corrupt/polyglot, preset withheld.");
++        } else if (scan.trailing == Trailing.ARCHIVE) {
++            warnings.add("A second archive is appended after the first ("
++                    + scan.trailingBytes + " trailing bytes); only one of them will be read.");
++        }
+         return scan.jar ? Kind.JAR : Kind.ZIP_OTHER;
+     }
+ 
+-    private record ZipScan(List<String> entries, boolean jar) {}
++    private enum Trailing { NONE, ARCHIVE, DATA }
++    private record ZipScan(List<String> entries, boolean jar, Trailing trailing,
++                           int trailingBytes, boolean boundTruncated) {
++        ZipScan(List<String> entries, boolean jar) { this(entries, jar, Trailing.NONE, 0, false); }
++    }
++
++    /**
++     * Trailing bytes after the authoritative EOCD, only when the whole input
++     * fits the scan bound (past it, the file end is not read: bound stands).
++     * A trailing blob that itself starts with a local header and ends with an
++     * EOCD at EOF is an appended archive (CC1: JVM runs it; warn only);
++     * anything else is data the JVM launcher rejects (CC1 appended text).
++     */
++    private static Trailing trailingKind(byte[] d, int eocdEnd) {
++        if (eocdEnd >= d.length) return Trailing.NONE;
++        if (isSig(d, eocdEnd, 3, 4) && eocdEndsAtEof(d)) return Trailing.ARCHIVE;
++        return Trailing.DATA;
++    }
++
++    private static boolean eocdEndsAtEof(byte[] d) {
++        int floor = Math.max(0, d.length - 22 - 0xFFFF);
++        for (int e = d.length - 22; e >= floor; e--)
++            if (isSig(d, e, 5, 6) && e + 22 + u16le(d, e + 20) == d.length) return true;
++        return false;
++    }
+ 
+     private static void noteEntry(String entry, Set<GraphicsHint> gfx, Set<Marker> markers) {
+         if (isUnsafeEntry(entry)) markers.add(Marker.PATH_TRAVERSAL_ENTRY);
+@@ -205,7 +277,16 @@
+             // With <= cap entries the directory must end exactly at the EOCD;
+             // past the cap we stop inspecting (fail closed, as before) but the
+             // inspected prefix was still structurally chained.
+-            if (ok && (total > MAX_ZIP_ENTRIES || p == eocd)) return new ZipScan(entries, jar);
++            if (ok && (total > MAX_ZIP_ENTRIES || p == eocd)) {
++                int eocdEnd = eocd + 22 + commentLen;
++                // Whole input inside the bound: bytes past the EOCD (comment
++                // already accounted) are trailing. Past the bound the file
++                // end is unknown here, so nothing is claimed.
++                if (d.length <= MAX_SCAN_BYTES && eocdEnd < d.length)
++                    return new ZipScan(entries, jar, trailingKind(d, eocdEnd),
++                            d.length - eocdEnd, false);
++                return new ZipScan(entries, jar);
++            }
+         }
+         return null;
+     }
+@@ -213,12 +294,13 @@
+     /** Local-header chaining fallback; never scans inside entry data for names. */
+     private static ZipScan scanLocalHeaders(byte[] d, int n, List<String> warnings) {
+         List<String> entries = new ArrayList<>();
+-        boolean jar = false;
++        boolean jar = false, boundTruncated = false, unresolvedEntry = false;
+         int i = 0;
+         while (entries.size() < MAX_ZIP_ENTRIES) {
+             if (i + 30 > n) {
+                 if (i < n && entries.isEmpty())
+                     warnings.add("ZIP entry header runs past end of scanned bytes.");
++                if (i < n && !entries.isEmpty()) boundTruncated = true;
+                 break;
+             }
+             if (!isSig(d, i, 3, 4)) break; // central dir / EOCD / garbage: done
+@@ -229,18 +311,29 @@
+             if (nameLen == 0 || nameLen > 1024) break;
+             if (nameStart + nameLen > n) {
+                 warnings.add("ZIP entry name runs past end of scanned bytes.");
++                unresolvedEntry = true;
+                 break;
+             }
+             String entry = entryName(d, nameStart, nameLen, flags);
+             entries.add(entry);
+             if (isJarEntry(entry)) jar = true;
+             int dataStart = nameStart + nameLen + extraLen;
+-            if (dataStart > n) break;
+-            int next = nextLocalOffset(d, n, dataStart, flags, compSize, extraLen, nameStart + nameLen);
+-            if (next < 0) break; // cannot locate next header inside bound: fail closed
++            if (dataStart > n) { boundTruncated = unresolvedEntry = true; break; }
++            int next = nextLocalOffset(d, n, dataStart, flags, compSize, extraLen, nameStart + nameLen,
++                    d.length <= MAX_SCAN_BYTES);
++            if (next < 0) { boundTruncated = unresolvedEntry = true; break; } // fail closed
+             i = next;
+         }
+-        return new ZipScan(entries, jar);
++        // Local-chain trailing junk (no central directory to anchor an EOCD):
++        // chain ended cleanly inside a whole-in-bound input at bytes that are
++        // neither a local header nor directory/EOCD/ZIP64 structure.
++        if (!unresolvedEntry && !entries.isEmpty() && entries.size() < MAX_ZIP_ENTRIES
++                && d.length <= MAX_SCAN_BYTES
++                && i > 0 && i < d.length && !isSig(d, i, 3, 4)
++                && !isSig(d, i, 1, 2) && !isSig(d, i, 5, 6)
++                && !isSig(d, i, 6, 6) && !isSig(d, i, 6, 7))
++            return new ZipScan(entries, jar, trailingKind(d, i), d.length - i, false);
++        return new ZipScan(entries, jar, Trailing.NONE, 0, boundTruncated);
+     }
+ 
+     /**
+@@ -249,7 +342,8 @@
+      * revert it to "continue at the data" (the old signature-scan behaviour).
+      */
+     private static int nextLocalOffset(byte[] d, int n, int dataStart, int flags,
+-                                       long compSize, int extraLen, int extraStart) {
++                                       long compSize, int extraLen, int extraStart,
++                                       boolean wholeInBound) {
+         if ((flags & 0x08) == 0) { // sizes in header (ZIP64 extra if sentinel)
+             long size = compSize;
+             if (size == 0xFFFFFFFFL) size = zip64CompSize(d, extraStart, extraLen, n);
+@@ -260,12 +354,20 @@
+         // descriptor only if its compressed size equals the bytes skipped
+         // and a real header (or end of bound) follows it.
+         for (int p = dataStart; p + 12 <= n; p++) {
++            // CT1: in a whole-in-bound input, a size-matching descriptor
++            // followed only by non-archive bytes to EOF also ends the entry
++            // (local-only jar + appended text); the caller then flags the
++            // trailing bytes. A crafted descriptor inside entry data can at
++            // worst withhold a preset (fail closed), never fake an entry:
++            // any real header signature in the remainder rejects it here.
+             if (isSig(d, p, 7, 8) && p + 16 <= n
+                     && u32le(d, p + 8) == p - dataStart
+-                    && headerFollows(d, n, p + 16)) return p + 16;
++                    && (headerFollows(d, n, p + 16)
++                        || (wholeInBound && noArchiveSigAfter(d, n, p + 16)))) return p + 16;
+             if (isSig(d, p, 7, 8) && p + 24 <= n
+                     && u64le(d, p + 8) == p - dataStart
+-                    && headerFollows(d, n, p + 24)) return p + 24; // ZIP64 descriptor
++                    && (headerFollows(d, n, p + 24)
++                        || (wholeInBound && noArchiveSigAfter(d, n, p + 24)))) return p + 24;
+         }
+         for (int p = dataStart; p + 12 <= n; p++) { // descriptor without signature
+             if (u32le(d, p + 4) == p - dataStart && headerFollows(d, n, p + 12)
+@@ -274,6 +376,12 @@
+         return -1;
+     }
+ 
++    private static boolean noArchiveSigAfter(byte[] d, int n, int p) {
++        for (int i = p; i + 4 <= n; i++)
++            if (isSig(d, i, 3, 4) || isSig(d, i, 1, 2) || isSig(d, i, 5, 6)) return false;
++        return true;
++    }
++
+     private static boolean headerFollows(byte[] d, int n, int p) {
+         return p == n || isSig(d, p, 3, 4) || isSig(d, p, 1, 2) || isSig(d, p, 5, 6);
+     }

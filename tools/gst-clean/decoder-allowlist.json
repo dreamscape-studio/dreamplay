@@ -1,0 +1,232 @@
+{
+  "component": "gst-libav (wrapping FFmpeg libavcodec/libavformat)",
+  "decoders": [
+    {
+      "media": "video",
+      "name": "h264",
+      "patent_review": true,
+      "rationale": "game cutscenes / intro movies"
+    },
+    {
+      "media": "video",
+      "name": "hevc",
+      "patent_review": true,
+      "rationale": "newer cutscenes"
+    },
+    {
+      "media": "video",
+      "name": "vp8",
+      "patent_review": false,
+      "rationale": "WebM cutscenes"
+    },
+    {
+      "media": "video",
+      "name": "vp9",
+      "patent_review": false,
+      "rationale": "WebM cutscenes"
+    },
+    {
+      "media": "video",
+      "name": "av1",
+      "patent_review": false,
+      "rationale": "AV1 cutscenes (native decoder; no external lib required)"
+    },
+    {
+      "media": "video",
+      "name": "mpeg4",
+      "patent_review": true,
+      "rationale": "legacy AVI/MP4 cutscenes"
+    },
+    {
+      "media": "video",
+      "name": "mpeg2video",
+      "patent_review": true,
+      "rationale": "legacy cutscenes / DVD-era assets"
+    },
+    {
+      "media": "video",
+      "name": "mpeg1video",
+      "patent_review": false,
+      "rationale": "very legacy cutscenes"
+    },
+    {
+      "media": "video",
+      "name": "vc1",
+      "patent_review": true,
+      "rationale": "WMV-era cutscenes"
+    },
+    {
+      "media": "video",
+      "name": "wmv3",
+      "patent_review": true,
+      "rationale": "WMV-era cutscenes"
+    },
+    {
+      "media": "video",
+      "name": "mjpeg",
+      "patent_review": false,
+      "rationale": "Motion-JPEG assets"
+    },
+    {
+      "media": "video",
+      "name": "theora",
+      "patent_review": false,
+      "rationale": "OGV cutscenes (native decoder)"
+    },
+    {
+      "media": "audio",
+      "name": "aac",
+      "patent_review": true,
+      "rationale": "MP4/M4A audio (native decoder; NOT libfdk-aac)"
+    },
+    {
+      "media": "audio",
+      "name": "aac_latm",
+      "patent_review": true,
+      "rationale": "AAC in LATM/LOAS framing"
+    },
+    {
+      "media": "audio",
+      "name": "mp3",
+      "patent_review": false,
+      "rationale": "MP3 audio (native decoder; NOT libmp3lame, which is an encoder)"
+    },
+    {
+      "media": "audio",
+      "name": "vorbis",
+      "patent_review": false,
+      "rationale": "Ogg Vorbis audio (native decoder)"
+    },
+    {
+      "media": "audio",
+      "name": "opus",
+      "patent_review": false,
+      "rationale": "Opus audio (native decoder)"
+    },
+    {
+      "media": "audio",
+      "name": "flac",
+      "patent_review": false,
+      "rationale": "FLAC audio"
+    },
+    {
+      "media": "audio",
+      "name": "alac",
+      "patent_review": false,
+      "rationale": "Apple Lossless audio"
+    },
+    {
+      "media": "audio",
+      "name": "ac3",
+      "patent_review": true,
+      "rationale": "Dolby Digital in cutscenes"
+    },
+    {
+      "media": "audio",
+      "name": "eac3",
+      "patent_review": true,
+      "rationale": "Dolby Digital Plus in cutscenes"
+    },
+    {
+      "media": "audio",
+      "name": "dca",
+      "patent_review": true,
+      "rationale": "DTS core in cutscenes"
+    },
+    {
+      "media": "audio",
+      "name": "wmav2",
+      "patent_review": true,
+      "rationale": "WMA audio"
+    },
+    {
+      "media": "audio",
+      "name": "wmapro",
+      "patent_review": true,
+      "rationale": "WMA Pro audio"
+    },
+    {
+      "media": "audio",
+      "name": "pcm_s16le",
+      "patent_review": false,
+      "rationale": "raw PCM in WAV/AVI"
+    },
+    {
+      "media": "audio",
+      "name": "pcm_s24le",
+      "patent_review": false,
+      "rationale": "raw PCM in WAV"
+    },
+    {
+      "media": "audio",
+      "name": "pcm_f32le",
+      "patent_review": false,
+      "rationale": "float PCM in WAV"
+    },
+    {
+      "media": "audio",
+      "name": "adpcm_ima_wav",
+      "patent_review": false,
+      "rationale": "IMA ADPCM in WAV, common in older games"
+    },
+    {
+      "media": "audio",
+      "name": "adpcm_ms",
+      "patent_review": false,
+      "rationale": "MS ADPCM in WAV, common in older games"
+    },
+    {
+      "media": "subtitle",
+      "name": "mov_text",
+      "patent_review": false,
+      "rationale": "MP4 timed-text subtitles"
+    }
+  ],
+  "default_deny": true,
+  "forbidden_enable_names": [
+    "gpl",
+    "nonfree",
+    "version3",
+    "libfdk-aac",
+    "libfaac",
+    "libx264",
+    "libx265",
+    "libxvid",
+    "libmp3lame",
+    "libshine",
+    "libtwolame",
+    "libvo-amrwbenc",
+    "encoders",
+    "muxers"
+  ],
+  "forbidden_rationale": {
+    "encoders/muxers": "Playback-only policy: enabling encoder/muxer sets wholesale defeats default-deny.",
+    "gpl": "--enable-gpl pulls GPL-only code into FFmpeg and relicences the whole build GPL; breaks the LGPL posture.",
+    "libfdk-aac": "Fraunhofer FDK AAC licence is incompatible with (L)GPL redistribution; FFmpeg requires --enable-nonfree for it. Native aac decoder covers the need.",
+    "libx264/libx265/libxvid": "GPL encoders; also encoders, which a playback-only build must not link.",
+    "nonfree": "--enable-nonfree makes the resulting binaries non-redistributable.",
+    "version3": "--enable-version3 upgrades LGPL-2.1 to LGPL-3.0 (and GPL-2.0 to GPL-3.0); not the target posture."
+  },
+  "forbidden_substrings_anywhere": [
+    "fdk",
+    "x264",
+    "x265",
+    "xvid"
+  ],
+  "not_covered": [
+    "Demuxer/parser/bitstream-filter allow-list (gst-libav also exposes libavformat demuxers) - follow-up lane, NOT DONE here.",
+    "Patent clearance for patent_review=true decoders.",
+    "External libraries that are licence-compatible (e.g. libdav1d, libvpx, libopus): not allow-listed yet; adding one needs a policy_version bump + manifest entry."
+  ],
+  "patent_note": "Licence-clean is not patent-clean. Decoders flagged patent_review=true implement formats with known patent pools/claims; shipping them needs a separate patent review. The gate enforces licence posture only.",
+  "policy_version": 1,
+  "required_configure_tokens": [
+    "--disable-decoders",
+    "--disable-encoders",
+    "--disable-muxers",
+    "--disable-programs"
+  ],
+  "required_rationale": "--disable-decoders first, then explicit --enable-decoder=<name> per allow-list entry (default-deny). Encoders/muxers/programs off: DreamPlay only plays media, it does not transcode, so encoder-only GPL/nonfree libraries have no reason to be linked.",
+  "schema": "dreamplay.gst-libav.decoder-allowlist/1",
+  "target_licence_posture": "LGPL-2.1-or-later: FFmpeg built WITHOUT --enable-gpl, WITHOUT --enable-version3, WITHOUT --enable-nonfree. Verify against the pinned FFmpeg/gst-libav versions at build time; this file is policy, not a legal opinion."
+}

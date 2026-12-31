@@ -1,0 +1,385 @@
+package com.dreamscape.dreamplay.compat2;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * File-type / graphics-API detection from bytes, never from the extension.
+ * A renamed file must not change its verdict (planted tests pin this).
+ *
+ * <p>Read-only and bounded: at most {@link #MAX_SCAN_BYTES} are scanned for
+ * marker strings; ZIP entry names are listed without decompressing anything.
+ * Detection is a hint for preset choice, not proof a game will run.
+ * <b>Device status: NOT RUN</b> — no real game file has been through this yet.
+ */
+public final class FileDetect {
+    private FileDetect() {}
+
+    public static final int MAX_SCAN_BYTES = 4 * 1024 * 1024;
+    private static final int MAX_ZIP_ENTRIES = 512;
+
+    public enum Kind { PE32, PE64, ELF32, ELF64, JAR, ZIP_OTHER, SCRIPT, MACHO, TRUNCATED, UNKNOWN }
+    public enum GraphicsHint { DIRECT_DRAW, DX8, DX9, DX11, DX12, OPENGL, JAVA_JNI }
+    public enum Marker { ANTI_CHEAT, DRM, KERNEL_DRIVER, NATIVE_64, NATIVE_32, PATH_TRAVERSAL_ENTRY }
+
+    public record Detection(Kind kind, int bitness, Set<GraphicsHint> graphics,
+                            Set<Marker> markers, EnginePreset suggestedPreset,
+                            List<String> warnings) {
+        public Detection {
+            graphics = graphics.isEmpty() ? Set.of() : EnumSet.copyOf(graphics);
+            markers = markers.isEmpty() ? Set.of() : EnumSet.copyOf(markers);
+            warnings = List.copyOf(warnings);
+        }
+        public boolean has(Marker m) { return markers.contains(m); }
+    }
+
+    /** @param data file head (or whole file); only the first MAX_SCAN_BYTES are scanned. */
+    public static Detection detect(byte[] data, String fileName) {
+        if (data == null || data.length == 0)
+            return new Detection(Kind.TRUNCATED, 0, Set.of(), Set.of(), null,
+                    List.of("Empty file: nothing to detect."));
+        String name = fileName == null ? "" : fileName.toLowerCase(Locale.ROOT);
+        List<String> warnings = new ArrayList<>();
+        Set<GraphicsHint> gfx = EnumSet.noneOf(GraphicsHint.class);
+        Set<Marker> markers = EnumSet.noneOf(Marker.class);
+        scanStrings(data, gfx, markers);
+
+        Kind kind; int bitness = 0;
+        if (startsWith(data, '#', '!') || startsWithText(data, "@echo") || startsWithText(data, "rem ")) {
+            kind = Kind.SCRIPT;
+        } else if (startsWith(data, 0x7F, 'E', 'L', 'F')) {
+            if (data.length < 20) return truncated("ELF header cut off.");
+            int cls = data[4] & 0xFF;
+            if (cls == 1) { kind = Kind.ELF32; bitness = 32; }
+            else if (cls == 2) { kind = Kind.ELF64; bitness = 64; }
+            else return truncated("ELF class byte invalid: " + cls);
+        } else if (startsWith(data, 'M', 'Z')) {
+            int[] pe = parsePe(data, warnings);
+            if (pe == null) return new Detection(Kind.TRUNCATED, 0, gfx, markers, null, warnings);
+            bitness = pe[0];
+            kind = bitness == 32 ? Kind.PE32 : Kind.PE64;
+        } else if (startsWith(data, 'P', 'K', 3, 4)) {
+            kind = scanZip(data, gfx, markers, warnings);
+            bitness = markers.contains(Marker.NATIVE_64) && !markers.contains(Marker.NATIVE_32) ? 64
+                    : markers.contains(Marker.NATIVE_32) ? 32 : 0;
+        } else if (isMachO(data)) {
+            kind = Kind.MACHO;
+        } else if (data.length < 4) {
+            return truncated("File too small to identify (" + data.length + " bytes).");
+        } else {
+            kind = Kind.UNKNOWN;
+        }
+
+        if (extensionLies(kind, name))
+            warnings.add("Extension does not match content (" + kind + "); trusting content, not the name.");
+        return new Detection(kind, bitness, gfx, markers, suggest(kind, gfx), warnings);
+    }
+
+    private static Detection truncated(String why) {
+        return new Detection(Kind.TRUNCATED, 0, Set.of(), Set.of(), null, List.of(why));
+    }
+
+    /** Returns {bitness} or null (warning added) for a malformed/truncated PE. */
+    private static int[] parsePe(byte[] d, List<String> warnings) {
+        if (d.length < 0x40) { warnings.add("MZ file too small for a PE header."); return null; }
+        long peOff = u32le(d, 0x3C);
+        // Same scan bound as ZIP/strings: a header past MAX_SCAN_BYTES is not read.
+        if (peOff < 0 || peOff + 24 > Math.min(d.length, MAX_SCAN_BYTES)) {
+            warnings.add("PE header offset out of range (truncated or fake MZ)."); return null;
+        }
+        int o = (int) peOff;
+        if (!(d[o] == 'P' && d[o + 1] == 'E' && d[o + 2] == 0 && d[o + 3] == 0)) {
+            warnings.add("MZ without PE signature (DOS executable or fake)."); return null;
+        }
+        int machine = u16le(d, o + 4);
+        int optMagic = (o + 24 + 2 <= Math.min(d.length, MAX_SCAN_BYTES)) ? u16le(d, o + 24) : 0;
+        if (machine == 0x8664 || optMagic == 0x20B) return new int[]{64};
+        if (machine == 0x14C || optMagic == 0x10B) return new int[]{32};
+        if (machine == 0xAA64) { warnings.add("ARM64 Windows binary: no x86 translation needed/possible here."); return new int[]{64}; }
+        warnings.add("Unknown PE machine type 0x" + Integer.toHexString(machine) + ".");
+        return null;
+    }
+
+    /**
+     * Lists entry names only; decompresses nothing. Bounded: nothing at or
+     * past {@link #MAX_SCAN_BYTES} is read, however large {@code d} is (Z08).
+     *
+     * <p>Entry names come from structure, never from a signature search over
+     * entry data (Z06: a fake local header inside stored content must not
+     * fake a JAR / traversal / native marker):
+     * <ol>
+     *   <li>Authoritative path: a structurally valid central directory
+     *       (EOCD + directory ending exactly at the EOCD, entry count and
+     *       sizes consistent) inside the scan bound.</li>
+     *   <li>Fallback for head-only / truncated / central-less input: chain
+     *       local headers by compressed size (ZIP64 extra honoured); for
+     *       streaming entries (flag bit 3, size only in the trailing data
+     *       descriptor) locate the descriptor whose compressed size matches
+     *       the bytes skipped and which is followed by a real header.
+     *       If the next header cannot be located inside the bound, stop:
+     *       fail closed (ZIP_OTHER) rather than guessing from content.</li>
+     * </ol>
+     * At most {@link #MAX_ZIP_ENTRIES} entries are inspected either way.
+     */
+    private static Kind scanZip(byte[] d, Set<GraphicsHint> gfx, Set<Marker> markers, List<String> warnings) {
+        int n = Math.min(d.length, MAX_SCAN_BYTES);
+        ZipScan scan = scanCentralDirectory(d, n);
+        if (scan == null) scan = scanLocalHeaders(d, n, warnings);
+        for (String entry : scan.entries) noteEntry(entry, gfx, markers);
+        if (scan.entries.isEmpty()) warnings.add("ZIP signature but no readable entries.");
+        return scan.jar ? Kind.JAR : Kind.ZIP_OTHER;
+    }
+
+    private record ZipScan(List<String> entries, boolean jar) {}
+
+    private static void noteEntry(String entry, Set<GraphicsHint> gfx, Set<Marker> markers) {
+        if (isUnsafeEntry(entry)) markers.add(Marker.PATH_TRAVERSAL_ENTRY);
+        if (entry.endsWith(".dll") || entry.endsWith(".so")) {
+            gfx.add(GraphicsHint.JAVA_JNI);
+            if (entry.contains("64") || entry.contains("amd64") || entry.contains("x86_64"))
+                markers.add(Marker.NATIVE_64);
+            else markers.add(Marker.NATIVE_32);
+        }
+    }
+
+    private static boolean isJarEntry(String entry) {
+        return entry.endsWith(".class") || entry.equals("meta-inf/manifest.mf");
+    }
+
+    /**
+     * Traversal / absolute entry test on the lower-cased name (Z02–Z05).
+     * Segment-based, so a bare {@code ..} and a trailing {@code a/..} count,
+     * not only {@code ../}; both separators split. Absolute forms: rooted
+     * {@code /x} or {@code \x}, UNC {@code \\server\share} / {@code //server/share}
+     * (covered by rooted), and any drive prefix {@code c:/x}, {@code c:\x} or
+     * drive-relative {@code c:x}. A {@code ..} segment with trailing spaces
+     * (stripped by Windows) also counts. Names like {@code a..b} or
+     * {@code ..hidden} are ordinary files and are not flagged.
+     */
+    private static boolean isUnsafeEntry(String entry) {
+        if (entry.startsWith("/") || entry.startsWith("\\")) return true;
+        if (entry.length() >= 2 && entry.charAt(1) == ':'
+                && entry.charAt(0) >= 'a' && entry.charAt(0) <= 'z') return true;
+        for (String seg : entry.split("[/\\\\]", -1)) {
+            int end = seg.length();
+            while (end > 0 && seg.charAt(end - 1) == ' ') end--;
+            if (end == 2 && seg.charAt(0) == '.' && seg.charAt(1) == '.') return true;
+        }
+        return false;
+    }
+
+    /** Valid central directory inside [0,n), or null to use the local fallback. */
+    private static ZipScan scanCentralDirectory(byte[] d, int n) {
+        int floor = Math.max(0, n - 22 - 0xFFFF);
+        for (int eocd = n - 22; eocd >= floor; eocd--) {
+            if (!isSig(d, eocd, 5, 6)) continue;
+            int commentLen = u16le(d, eocd + 20);
+            if (eocd + 22 + commentLen > n) continue;
+            if (u16le(d, eocd + 4) != 0 || u16le(d, eocd + 6) != 0) continue; // multi-disk
+            int total = u16le(d, eocd + 10);
+            if (total != u16le(d, eocd + 8)) continue;
+            long cdSize = u32le(d, eocd + 12), cdOff = u32le(d, eocd + 16);
+            if (total == 0xFFFF || cdSize == 0xFFFFFFFFL || cdOff == 0xFFFFFFFFL)
+                continue; // ZIP64 directory: local fallback instead
+            if (cdOff + cdSize != eocd) continue;
+            List<String> entries = new ArrayList<>();
+            boolean jar = false, ok = true;
+            long p = cdOff;
+            int inspected = Math.min(total, MAX_ZIP_ENTRIES);
+            for (int k = 0; k < inspected; k++) {
+                if (p + 46 > eocd || !isSig(d, (int) p, 1, 2)) { ok = false; break; }
+                int ip = (int) p;
+                int nameLen = u16le(d, ip + 28), extraLen = u16le(d, ip + 30),
+                    entryComment = u16le(d, ip + 32);
+                long nameStart = p + 46, next = nameStart + nameLen + extraLen + entryComment;
+                if (nameLen == 0 || nameLen > 1024 || next > eocd) { ok = false; break; }
+                String entry = entryName(d, (int) nameStart, nameLen, u16le(d, ip + 8));
+                entries.add(entry);
+                if (isJarEntry(entry)) jar = true;
+                p = next;
+            }
+            // With <= cap entries the directory must end exactly at the EOCD;
+            // past the cap we stop inspecting (fail closed, as before) but the
+            // inspected prefix was still structurally chained.
+            if (ok && (total > MAX_ZIP_ENTRIES || p == eocd)) return new ZipScan(entries, jar);
+        }
+        return null;
+    }
+
+    /** Local-header chaining fallback; never scans inside entry data for names. */
+    private static ZipScan scanLocalHeaders(byte[] d, int n, List<String> warnings) {
+        List<String> entries = new ArrayList<>();
+        boolean jar = false;
+        int i = 0;
+        while (entries.size() < MAX_ZIP_ENTRIES) {
+            if (i + 30 > n) {
+                if (i < n && entries.isEmpty())
+                    warnings.add("ZIP entry header runs past end of scanned bytes.");
+                break;
+            }
+            if (!isSig(d, i, 3, 4)) break; // central dir / EOCD / garbage: done
+            int flags = u16le(d, i + 6);
+            long compSize = u32le(d, i + 18);
+            int nameLen = u16le(d, i + 26), extraLen = u16le(d, i + 28);
+            int nameStart = i + 30;
+            if (nameLen == 0 || nameLen > 1024) break;
+            if (nameStart + nameLen > n) {
+                warnings.add("ZIP entry name runs past end of scanned bytes.");
+                break;
+            }
+            String entry = entryName(d, nameStart, nameLen, flags);
+            entries.add(entry);
+            if (isJarEntry(entry)) jar = true;
+            int dataStart = nameStart + nameLen + extraLen;
+            if (dataStart > n) break;
+            int next = nextLocalOffset(d, n, dataStart, flags, compSize, extraLen, nameStart + nameLen);
+            if (next < 0) break; // cannot locate next header inside bound: fail closed
+            i = next;
+        }
+        return new ZipScan(entries, jar);
+    }
+
+    /**
+     * Offset just past this entry's data (+ descriptor), or -1 if it cannot be
+     * established inside [0,n). Kept as one seam so the planted gate can
+     * revert it to "continue at the data" (the old signature-scan behaviour).
+     */
+    private static int nextLocalOffset(byte[] d, int n, int dataStart, int flags,
+                                       long compSize, int extraLen, int extraStart) {
+        if ((flags & 0x08) == 0) { // sizes in header (ZIP64 extra if sentinel)
+            long size = compSize;
+            if (size == 0xFFFFFFFFL) size = zip64CompSize(d, extraStart, extraLen, n);
+            if (size < 0 || dataStart + size > n) return -1;
+            return (int) (dataStart + size);
+        }
+        // Streaming: size only in the trailing data descriptor. Accept a
+        // descriptor only if its compressed size equals the bytes skipped
+        // and a real header (or end of bound) follows it.
+        for (int p = dataStart; p + 12 <= n; p++) {
+            if (isSig(d, p, 7, 8) && p + 16 <= n
+                    && u32le(d, p + 8) == p - dataStart
+                    && headerFollows(d, n, p + 16)) return p + 16;
+            if (isSig(d, p, 7, 8) && p + 24 <= n
+                    && u64le(d, p + 8) == p - dataStart
+                    && headerFollows(d, n, p + 24)) return p + 24; // ZIP64 descriptor
+        }
+        for (int p = dataStart; p + 12 <= n; p++) { // descriptor without signature
+            if (u32le(d, p + 4) == p - dataStart && headerFollows(d, n, p + 12)
+                    && isSig(d, p + 12, 3, 4)) return p + 12;
+        }
+        return -1;
+    }
+
+    private static boolean headerFollows(byte[] d, int n, int p) {
+        return p == n || isSig(d, p, 3, 4) || isSig(d, p, 1, 2) || isSig(d, p, 5, 6);
+    }
+
+    /** ZIP64 extra field (0x0001): first 8-byte value present is uncompressed,
+     *  second is compressed; either may be omitted if its header field is not
+     *  the sentinel — the caller only asks when compressed is the sentinel, and
+     *  writers emit uncompressed first when both are sentinel, compressed-only
+     *  otherwise. Returns -1 if absent/truncated. */
+    private static long zip64CompSize(byte[] d, int extraStart, int extraLen, int n) {
+        int p = extraStart, end = Math.min(n, extraStart + extraLen);
+        while (p + 4 <= end) {
+            int tag = u16le(d, p), len = u16le(d, p + 2);
+            if (p + 4 + len > end) return -1;
+            if (tag == 0x0001) {
+                if (len >= 16) return u64le(d, p + 4 + 8);
+                if (len >= 8) return u64le(d, p + 4);
+                return -1;
+            }
+            p += 4 + len;
+        }
+        return -1;
+    }
+
+    private static String entryName(byte[] d, int start, int len, int flags) {
+        // Bit 11: UTF-8 names; otherwise CP437 in spec — ISO-8859-1 keeps the
+        // ASCII range (all checks here) exact and never throws.
+        var cs = (flags & 0x800) != 0 ? StandardCharsets.UTF_8 : StandardCharsets.ISO_8859_1;
+        return new String(d, start, len, cs).toLowerCase(Locale.ROOT);
+    }
+
+    private static boolean isSig(byte[] d, int i, int b2, int b3) {
+        return i + 4 <= d.length && d[i] == 'P' && d[i + 1] == 'K'
+                && (d[i + 2] & 0xFF) == b2 && (d[i + 3] & 0xFF) == b3;
+    }
+
+    private static long u64le(byte[] d, int o) {
+        return u32le(d, o) | u32le(d, o + 4) << 32;
+    }
+
+    private static void scanStrings(byte[] d, Set<GraphicsHint> gfx, Set<Marker> markers) {
+        int n = Math.min(d.length, MAX_SCAN_BYTES);
+        String s = new String(d, 0, n, StandardCharsets.ISO_8859_1).toLowerCase(Locale.ROOT);
+        if (s.contains("ddraw.dll")) gfx.add(GraphicsHint.DIRECT_DRAW);
+        if (s.contains("d3d8.dll")) gfx.add(GraphicsHint.DX8);
+        if (s.contains("d3d9.dll")) gfx.add(GraphicsHint.DX9);
+        if (s.contains("d3d11.dll") || s.contains("dxgi.dll")) gfx.add(GraphicsHint.DX11);
+        if (s.contains("d3d12.dll")) gfx.add(GraphicsHint.DX12);
+        if (s.contains("opengl32.dll") || s.contains("libgl.so") || s.contains("libopengl"))
+            gfx.add(GraphicsHint.OPENGL);
+        if (s.contains("jvm.dll") || s.contains("javaw") || s.contains("jni_"))
+            gfx.add(GraphicsHint.JAVA_JNI);
+        if (s.contains("easyanticheat") || s.contains("battleye") || s.contains("vanguard")
+                || s.contains("nprotect") || s.contains("xigncode"))
+            markers.add(Marker.ANTI_CHEAT);
+        if (s.contains("denuvo") || s.contains("securom") || s.contains("starforce"))
+            markers.add(Marker.DRM);
+        if (s.contains(".sys") && (s.contains("ntoskrnl") || s.contains("kernel")))
+            markers.add(Marker.KERNEL_DRIVER);
+    }
+
+    private static EnginePreset suggest(Kind kind, Set<GraphicsHint> gfx) {
+        if (gfx.contains(GraphicsHint.DX12)) return null; // no preset: LaunchGuard blocks honestly
+        return switch (kind) {
+            case JAR -> EnginePreset.JAVA32;
+            case ELF32, ELF64 -> EnginePreset.LINUX;
+            case PE32, PE64 -> {
+                if (gfx.contains(GraphicsHint.JAVA_JNI)) yield EnginePreset.JAVA32;
+                if (gfx.contains(GraphicsHint.DX11)) yield EnginePreset.DX11;
+                if (gfx.contains(GraphicsHint.DX9)) yield EnginePreset.DX9;
+                if (gfx.contains(GraphicsHint.OPENGL)) yield EnginePreset.OPENGL;
+                if (gfx.contains(GraphicsHint.DIRECT_DRAW) || gfx.contains(GraphicsHint.DX8))
+                    yield EnginePreset.DIRECT_DRAW;
+                yield EnginePreset.DX9; // unknown-API Windows game: safest modern default
+            }
+            default -> null;
+        };
+    }
+
+    private static boolean extensionLies(Kind kind, String name) {
+        return switch (kind) {
+            case ELF32, ELF64, MACHO, SCRIPT -> name.endsWith(".exe") || name.endsWith(".dll");
+            case PE32, PE64 -> name.endsWith(".jar") || name.endsWith(".sh") || !name.contains(".");
+            case JAR -> name.endsWith(".exe");
+            default -> false;
+        };
+    }
+
+    private static boolean isMachO(byte[] d) {
+        if (d.length < 4) return false;
+        int m = (d[0] & 0xFF) << 24 | (d[1] & 0xFF) << 16 | (d[2] & 0xFF) << 8 | (d[3] & 0xFF);
+        return m == 0xFEEDFACE || m == 0xCEFAEDFE || m == 0xFEEDFACF || m == 0xCFFAEDFE || m == 0xCAFEBABE;
+    }
+
+    private static boolean startsWith(byte[] d, int... bytes) {
+        if (d.length < bytes.length) return false;
+        for (int i = 0; i < bytes.length; i++) if ((d[i] & 0xFF) != bytes[i]) return false;
+        return true;
+    }
+    private static boolean startsWithText(byte[] d, String t) {
+        if (d.length < t.length()) return false;
+        return new String(d, 0, t.length(), StandardCharsets.ISO_8859_1)
+                .equalsIgnoreCase(t);
+    }
+    private static int u16le(byte[] d, int o) { return (d[o] & 0xFF) | (d[o + 1] & 0xFF) << 8; }
+    private static long u32le(byte[] d, int o) {
+        return (d[o] & 0xFFL) | (d[o + 1] & 0xFFL) << 8 | (d[o + 2] & 0xFFL) << 16 | (d[o + 3] & 0xFFL) << 24;
+    }
+}

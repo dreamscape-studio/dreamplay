@@ -1,0 +1,50 @@
+container_pattern.tzst -- generation record
+===========================================
+
+CURRENT ARCHIVE: UNPINNED
+-------------------------
+Original archive: app/app/src/main/assets/container_pattern.tzst
+  size    7,399,363 bytes
+  SHA-256 8ae3a4fee33e86da26826395650bb07c6f49ce94629ea4b9442bc633b6b8ca33
+  entries 447 (287 files, 158 directories, 2 symlinks)
+  entry mtimes 2025-09-22 (unix 1758571372..1758571385)
+
+Wine version:        UNKNOWN -- not recorded in-tree, not verified
+Wine commit/tag:     UNKNOWN
+Custom patch set:    UNKNOWN
+Generating command:  UNKNOWN (presumed wineboot + compact step that
+                     removes DLLs byte-identical to the installed
+                     Wine into common_dlls.json; presumed, not proven)
+Gecko/Mono state:    no Gecko/Mono payload found in the 447 entries
+                     (no .msi, no mono/gecko install trees; only empty
+                     gecko/plugin directories) -- measured, this lane
+
+This repack added ONLY usr/share/licenses/dreamplay/ (this bundle).
+No original entry was modified, removed, or reordered. The Wine pin
+was NOT verified by the repack and must not be described as verified.
+
+TO CLOSE (pinned regeneration, SBOM-EXCLUSIONS.md section 13 option A)
+----------------------------------------------------------------------
+Fill every field; a blank field means the component stays
+partial-not-verified in the SBOM.
+
+  Wine version:            <exact, e.g. 10.10-custom>
+  Wine source URL:         <exact tag/commit archive>
+  Wine source SHA-256:     <of the source archive>
+  Patch set:               <numbered patches + per-patch licence,
+                            or "none">
+  Build flags/toolchains:  <mingw-w64 + aarch64 toolchain versions,
+                            --enable-archs, drivers enabled/disabled>
+  Generation command:      <exact wineboot invocation, incl.
+                            WINEDLLOVERRIDES=mscoree,mshtml=d>
+  Compact step:            <common_dlls.json regenerated in the same
+                            run; entry-list diff vs 447 explained>
+  Licence files:           LICENSE + COPYING.LIB copied from the
+                            pinned Wine source tree (replace the
+                            standard-text placeholder in this bundle)
+  Manifest:                CONTAINER-PATTERN-MANIFEST.json re-issued
+                            from the regenerated archive, 100% cover
+  Corresponding source:    <where the pinned source + patches ship>
+  Date / operator:         <date> / <who>
+  Device test:             fresh container creation + launch
+                            (NOT TESTED until run on a device)
