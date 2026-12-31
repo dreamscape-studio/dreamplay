@@ -681,8 +681,7 @@
   ],
   "summary_by_verdict": {
     "DROP": 2,
-    "KEEP": 30,
-    "REBUILD-CLEAN": 1,
-    "UNVERIFIED": 1
+    "KEEP": 31,
+    "REBUILD-CLEAN": 1
   }
 }

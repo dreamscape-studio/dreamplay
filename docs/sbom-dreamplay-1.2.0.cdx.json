@@ -221,11 +221,11 @@
    "version": "10.1.0"
   },
   {
-   "bom-ref": "pkg:generic/box64-installable_components-box64-box64-0.4.5.tzst@0.4.5",
+   "bom-ref": "pkg:generic/box64-app-app-src-main-assets-box64-box64-0.4.5.tzst@0.4.5",
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "ba9e8acb06b9d8a33b8c8fadda6b2790b313ee38659232b59c0752ae00209911"
+     "content": "cd1fbf05a5a5cce8084c2e9df45c439ad73d8fa78c498ebb19329f144ba33cf6"
     }
    ],
    "licenses": [
@@ -241,11 +241,11 @@
     },
     {
      "name": "dreamplay:path",
-     "value": "installable_components/box64/box64-0.4.5.tzst"
+     "value": "app/app/src/main/assets/box64/box64-0.4.5.tzst"
     },
     {
      "name": "dreamplay:scope",
-     "value": "installable-pack"
+     "value": "apk-asset"
     },
     {
      "name": "dreamplay:licence-status",
@@ -253,7 +253,7 @@
     },
     {
      "name": "dreamplay:evidence",
-     "value": "tag v0.4.5-2 commit 76a690cf67ccdfd45900751873d972954001b12c MIT; box64-0.4.5.tzst sha256 cd1fbf05a5a5cce8084c2e9df45c439ad73d8fa78c498ebb19329f144ba33cf6"
+     "value": "tag v0.4.5-2 commit 76a690cf67ccdfd45900751873d972954001b12c MIT; box64-0.4.5.tzst sha256 cd1fbf05a5a5cce8084c2e9df45c439ad73d8fa78c498ebb19329f144ba33cf6; rebuilt asset archive, usr/share/licenses/box64/LICENSE inside; superseded installable copy ba9e8acb (no licence inside) must be removed/replaced, not shipped"
     },
     {
      "name": "dreamplay:hash-status",
@@ -261,7 +261,7 @@
     },
     {
      "name": "dreamplay:size-bytes",
-     "value": "4589488"
+     "value": "5995946"
     },
     {
      "name": "dreamplay:hash-fixed",
@@ -2632,15 +2632,15 @@
    },
    {
     "name": "dreamplay:verdict-counts",
-    "value": "{\"rebuilt\": 20, \"replaced\": 5, \"resolved\": 19}"
+    "value": "{\"rebuilt\": 19, \"replaced\": 5, \"resolved\": 18}"
    },
    {
     "name": "dreamplay:scope-counts",
-    "value": "{\"apk-asset\": 9, \"apk-jnilib\": 17, \"installable-pack\": 11, \"source-code\": 3, \"wine-addon\": 4}"
+    "value": "{\"apk-asset\": 10, \"apk-jnilib\": 16, \"installable-pack\": 10, \"source-code\": 3, \"wine-addon\": 3}"
    },
    {
     "name": "dreamplay:licence-status-counts",
-    "value": "{\"partial-not-verified\": 14, \"verified-spdx\": 30}"
+    "value": "{\"partial-not-verified\": 12, \"verified-spdx\": 30}"
    },
    {
     "name": "dreamplay:blockers-not-in-sbom",
@@ -2652,7 +2652,7 @@
    },
    {
     "name": "dreamplay:sbom-closure",
-    "value": "lane-phasea-sbom-closure 2026-12-31, repo HEAD d1f2ab0: 14 partials re-audited from in-tree evidence only; 0 upgraded to verified-spdx; 10 stays-partial, 4 exclude-from-release; counts remain 30 verified-spdx / 14 partial-not-verified of 44"
+    "value": "Phase A2 2026-12-31: 42 components, 30 verified-spdx / 12 partial-not-verified; 10 stays-partial, 2 exclude-from-release; box64 remapped to rebuilt APK asset cd1fbf05"
    },
    {
     "name": "dreamplay:sbom-closure-rootfs",
@@ -2678,5 +2678,5 @@
   ]
  },
  "specVersion": "1.5",
- "version": 3
+ "version": 4
 }

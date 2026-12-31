@@ -43,16 +43,16 @@ as such in `tools.json`; all other pins matched upstream digests.
   under the frozen AM2/JJ12 rubric; judgement sub-scores stay human in
   the JSON, everything else is recomputed. Update the JSON in the same
   commit as any judgement change, or the number is stale. Last
-  remeasured 2026-12-31 at parent `ba8e25e` / app `afbc75c`:
-  acceptance 38.3% beside 0/10, 0/41, subscores reviewed and
-  unchanged, wiring_cap_binds=false, SBOM 44 (30 verified-spdx /
-  14 partial-not-verified), device NOT TESTED.
+  remeasured 2026-12-31 at parent `2d868ed` / app `0fc570c`:
+  acceptance 38.7% beside 0/10, 0/41, subscores reviewed and
+  unchanged, wiring_cap_binds=false, SBOM 42 (30 verified-spdx /
+  12 partial-not-verified), device NOT TESTED.
 - `wiring_freshness_check.py` + `wiring_freshness_g_source.py` +
   `wiring_freshness_amendment.md` + `plants_frozen.py` — lexical
   freshness gate over the wiring-cap amendment. Dedupe commit-2
   sunset applied in that commit: wiring cap no longer binds via
   dedupe (unwired=[], wiring_cap_binds=false), rubric ceiling
-  ≤0.50 per subscore remains, acceptance 38.3% beside 0/10,
+  ≤0.50 per subscore remains, acceptance 38.7% beside 0/10,
   0/41, subscores unchanged, device NOT TESTED. Pins:
   checker sha256
   9c9fb67205f51a7dbb78ede70f0ff844e26ba952ddccf516f06525bce3e871f5,

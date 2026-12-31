@@ -34,8 +34,8 @@ Every number below is a measured value for this build, not a target.
 | GOG support | GOG offline only |
 | Component downloads | Signed component manifest, fail-closed |
 | In-app help (English) | 155 keys |
-| Acceptance progress | 38.3% partial credit; 0/10 bullets fully met, 0/41 boxes (subscores reviewed and unchanged, remeasured 2026-12-31 at parent `ba8e25e`, app `afbc75c`; wiring cap no longer binds via dedupe, device NOT TESTED) |
-| SBOM licence audit | 44 components: 30 verified-spdx / 14 partial-not-verified (lane AF1); strict SBOM gate FAIL |
+| Acceptance progress | 38.7% partial credit; 0/10 bullets fully met, 0/41 boxes (subscores reviewed and unchanged, remeasured 2026-12-31 at parent `2d868ed`, app `0fc570c`; wiring cap no longer binds via dedupe, device NOT TESTED) |
+| SBOM licence audit | 42 components: 30 verified-spdx / 12 partial-not-verified; strict SBOM gate FAIL |
 | Competitor rescore | 47.2/100 |
 | Real-device testing | NOT TESTED |
 | Dino Storm on device | NOT TESTED |
@@ -59,9 +59,8 @@ unwired=[], wiring_cap_binds=false). Import counts are structural
 evidence only: no functional or in-product behaviour is claimed for
 them from imports, and device testing remains NOT TESTED.
 
-Two honesty labels on the scores above. Acceptance 38.3% is partial
-credit under the lane AM2 rubric, remeasured 2026-12-31 at parent
-`ba8e25e` / app `afbc75c` (`tools/rescore.py`, rc=0): the human
+Two honesty labels on the scores above. Acceptance 38.7% is partial
+credit under the lane AM2 rubric, remeasured 2026-12-31 at parent `2d868ed` / app `0fc570c` (`tools/rescore.py`, rc=0): the human
 subscores were reviewed against the three commits since the previous
 snapshot (dedupe commit 2, fixture splice, EK2 gate — tools/gates
 only, app tree unchanged) and none moves under the frozen rubric, so

@@ -83,6 +83,21 @@ def check(sbom_path, repo):
             if c.get("hashes"):
                 fails.append("%s: hash present but no path to measure" % name)
             warns.append("%s: source-only, no binary hash measurable" % name)
+    # Metadata count gate: stored counts must equal recomputed counts.
+    from collections import Counter
+    mp = props(d.get("metadata", {}))
+    for key, field in (("dreamplay:verdict-counts", "dreamplay:verdict"),
+                       ("dreamplay:scope-counts", "dreamplay:scope"),
+                       ("dreamplay:licence-status-counts",
+                        "dreamplay:licence-status")):
+        actual = dict(Counter(props(c).get(field) for c in comps))
+        try:
+            stored = json.loads(mp.get(key, ""))
+        except Exception:
+            stored = None
+        if stored != actual:
+            fails.append("metadata %s stale: stored=%r actual=%r"
+                         % (key, stored, actual))
     return fails, warns
 
 
