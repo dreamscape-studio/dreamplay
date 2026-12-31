@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DreamPlay — Windows &amp; Linux games on Android</title>
+<!--
+  DreamPlay UI prototype — single file, no external libraries, no network.
+  English UI, navy-gold identity (gold crescent + play mark, redrawn as
+  inline SVG from the approved icon). Every screen maps to a core logic
+  module in ../core — see README.md in this folder for the mapping. Lane-UI patch: 18 screens
+  (mods/plugins/streaming/sync added), a11y + state fixes; see ../lane-ui/REPORT.md.
+  All data below is sample data for design review; nothing here claims a
+  game runs until it is measured on a real device.
+-->
+<style>
+:root{
+  --navy:#0B1026; --navy2:#111736; --navy3:#18204A;
+  --gold:#E8B84B; --gold2:#F5D67B; --gold-dim:rgba(232,184,75,.16);
+  --ink:#F2EFE6; --muted:#A8AEC9; --faint:#939BC4;
+  --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.08);
+  --line:rgba(232,184,75,.16); --line2:rgba(255,255,255,.09);
+  --ok:#5FD68B; --warn:#F0A84B; --bad:#F0716B; --info:#7FB2F0;
+  --r:18px; --r-sm:12px;
+  --shadow:0 18px 44px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scrollbar-width:thin;scrollbar-color:var(--navy3) transparent}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:
+    radial-gradient(900px 520px at 85% -10%,rgba(232,184,75,.13),transparent 60%),
+    radial-gradient(800px 600px at -10% 30%,rgba(64,86,200,.20),transparent 60%),
+    var(--navy);
+  color:var(--ink); min-height:100dvh;
+}
+.phone{max-width:430px;margin:0 auto;min-height:100dvh;position:relative;
+  background:linear-gradient(180deg,rgba(255,255,255,.02),transparent 240px);
+  border-left:1px solid var(--line2);border-right:1px solid var(--line2)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:var(--ink)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+/* Programmatic focus targets (screen heading, skip-link main) are not
+   controls: announce, do not paint a gold input-like frame (X3-1). */
+h1[tabindex="-1"]:focus,main[tabindex="-1"]:focus{outline:none}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;
+  padding:14px 18px 12px;background:rgba(11,16,38,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line2)}
+.logo{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 28%,var(--navy3),var(--navy2));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.wordmark{font-size:19px;font-weight:800;letter-spacing:.2px;line-height:1.05}
+.wordmark span{color:var(--gold)}
+.tagline{font-size:11px;color:var(--muted);letter-spacing:.4px}
+.spacer{flex:1}
+.mode-toggle{display:flex;background:var(--glass);border:1px solid var(--line2);
+  border-radius:999px;padding:3px}
+.mode-toggle button{min-height:48px;padding:0 16px;border-radius:999px;font-size:13px;
+  font-weight:700;color:var(--muted)}
+.mode-toggle button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241A04}
+.icon-btn{width:48px;height:48px;flex:none;border-radius:14px;display:grid;place-items:center;
+  background:var(--glass);border:1px solid var(--line2);position:relative}
+.icon-btn .dot{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 0 3px rgba(232,184,75,.22)}
+
+/* ---------- layout / screens ---------- */
+main{padding:18px 18px 112px}
+.screen{display:none}
+.screen.active{display:block;animation:rise .32s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:26px;font-weight:800;letter-spacing:-.3px}
+h2{font-size:17px;font-weight:800;margin:26px 0 12px;display:flex;align-items:center;gap:8px}
+h2 .more{margin-left:auto;font-size:13px;font-weight:700;color:var(--gold);min-height:48px;padding:0 4px}
+.sub{color:var(--muted);font-size:14px;line-height:1.5;margin-top:6px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:2.2px;color:var(--gold);text-transform:uppercase}
+.card{background:var(--glass);border:1px solid var(--line2);border-radius:var(--r);
+  padding:16px;backdrop-filter:blur(8px)}
+.card.gold{border-color:var(--line);background:linear-gradient(160deg,rgba(232,184,75,.10),var(--glass) 55%)}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.small{font-size:12.5px;color:var(--muted);line-height:1.5}
+.tiny{font-size:11.5px;color:var(--faint);line-height:1.5}
+b,strong{color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 11px;
+  border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line2);
+  background:var(--glass);color:var(--muted);white-space:nowrap}
+.chip.gold{color:var(--gold2);border-color:var(--line);background:var(--gold-dim)}
+.chip.ok{color:var(--ok)} .chip.warn{color:var(--warn)} .chip.bad{color:var(--bad)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;
+  padding:0 22px;border-radius:16px;font-size:15px;font-weight:800;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241A04;
+  box-shadow:0 10px 26px rgba(232,184,75,.28)}
+.btn.ghost{background:var(--glass);border:1px solid var(--line2);color:var(--ink)}
+.btn.danger{background:rgba(240,113,107,.12);border:1px solid rgba(240,113,107,.4);color:var(--bad)}
+.btn.block{width:100%}
+.btn[disabled]{pointer-events:none;cursor:not-allowed;color:var(--muted)}
+.btn.primary[disabled]{background:linear-gradient(180deg,#7A6530,#5F4E24);color:#F2EFE6;box-shadow:none}
+.btn.ghost[disabled]{background:rgba(255,255,255,.03)}
+.progress{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress>i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .5s ease}
+.notice{display:flex;gap:12px;border-radius:var(--r);padding:14px 16px;font-size:13.5px;
+  line-height:1.55;border:1px solid}
+.notice.warn{background:rgba(240,168,75,.09);border-color:rgba(240,168,75,.38);color:#F6D9AE}
+.notice.info{background:rgba(127,178,240,.08);border-color:rgba(127,178,240,.32);color:#CBDEFA}
+.notice.bad{background:rgba(240,113,107,.09);border-color:rgba(240,113,107,.38);color:#F8CFCB}
+.notice.ok{background:rgba(95,214,139,.08);border-color:rgba(95,214,139,.32);color:#C9F2D8}
+.notice svg{flex:none;margin-top:1px}
+.list{display:grid;gap:10px}
+.divider{height:1px;background:var(--line2);margin:16px 0}
+
+/* ---------- bottom nav ---------- */
+nav.bottom{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:40;
+  width:min(404px,calc(100% - 24px));display:flex;padding:7px 8px;border-radius:26px;
+  background:rgba(13,19,46,.92);backdrop-filter:blur(16px);border:1px solid var(--line);
+  box-shadow:0 16px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(245,214,123,.18)}
+nav.bottom button{flex:1;min-height:56px;border-radius:14px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;color:var(--faint)}
+nav.bottom button.on{color:var(--gold2);background:var(--gold-dim)}
+nav.bottom button .badge{position:absolute;margin:-34px 0 0 30px;background:var(--gold);color:#241A04;
+  font-size:10px;font-weight:900;border-radius:99px;padding:1px 6px}
+
+/* ---------- home / library ---------- */
+.search{display:flex;align-items:center;gap:10px;background:var(--glass);
+  border:1px solid var(--line2);border-radius:16px;padding:0 6px 0 16px;min-height:56px;margin-top:16px;cursor:text}
+.search:focus-within{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-dim)}
+.search input{flex:1;align-self:stretch;min-height:48px;background:none;border:0;outline:0;font-size:15px;min-width:0}
+.search input::placeholder{color:var(--faint)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:14px 2px 4px}
+.filters button{min-height:48px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:700;
+  background:var(--glass);border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.filters button.on{background:var(--gold-dim);border-color:var(--line);color:var(--gold2)}
+.hero{margin-top:16px;border-radius:22px;overflow:hidden;position:relative;border:1px solid var(--line);
+  min-height:196px;display:flex;align-items:flex-end;box-shadow:var(--shadow)}
+.hero .art{position:absolute;inset:0}
+.hero .body{position:relative;padding:18px;width:100%;
+  background:linear-gradient(180deg,transparent,rgba(7,10,26,.88) 62%)}
+.hero h3,.hero h1{font-family:Georgia,'Times New Roman',serif;font-size:27px;font-weight:700;margin:6px 0 4px;letter-spacing:.2px}
+.sec{position:relative;padding-bottom:9px}
+.sec::after{content:'';position:absolute;left:0;bottom:0;width:44px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold),transparent)}
+.play-circle{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);color:var(--gold2);background:rgba(7,10,26,.45);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.game-card{text-align:left;border-radius:var(--r);overflow:hidden;background:var(--glass);
+  border:1px solid var(--line2);padding:0;width:100%}
+.game-card .cover{height:104px;position:relative;display:flex;align-items:flex-end;padding:10px}
+.game-card .cover .initial{position:absolute;right:8px;top:2px;font-size:56px;font-weight:900;
+  color:rgba(255,255,255,.16);line-height:1}
+.game-card .meta{padding:12px 13px 13px}
+.game-card h3,.game-card .card-title{font-size:15px;font-weight:800;line-height:1.25;display:block}
+.state-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.empty{text-align:center;padding:38px 22px;border:1.5px dashed rgba(232,184,75,.3);
+  border-radius:var(--r);background:rgba(232,184,75,.04)}
+.empty .ring{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;
+  background:var(--gold-dim);border:1px solid var(--line)}
+.device-strip{display:flex;gap:10px;margin-top:16px}
+.device-strip .stat{flex:1;text-align:center;padding:13px 6px}
+.device-strip .stat b{font-size:16px;display:block}
+.device-strip .stat span{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.4px}
+
+/* ---------- generic rows / settings ---------- */
+.set-row{display:flex;align-items:center;gap:13px;min-height:64px;padding:10px 2px;width:100%;text-align:left}
+.set-row+.set-row{border-top:1px solid var(--line2)}
+.set-row .ic{width:44px;height:44px;flex:none;border-radius:13px;display:grid;place-items:center;
+  background:var(--gold-dim);border:1px solid var(--line);color:var(--gold2)}
+.set-row h3{font-size:15px;font-weight:750}
+.switch{width:64px;height:48px;flex:none;border-radius:99px;background:none;
+  position:relative;transition:background .2s}
+.switch::before{content:"";position:absolute;inset:7px 4px;border-radius:99px;
+  background:rgba(255,255,255,.12);transition:background .2s}
+.switch::after{content:"";position:absolute;top:11px;left:8px;width:26px;height:26px;border-radius:50%;
+  background:#C9CEE6;transition:all .2s}
+.switch.on::before{background:var(--gold)}
+.switch.on::after{left:30px;background:#241A04}
+.switch[disabled]{opacity:.72;cursor:not-allowed}
+input[type=range]{width:100%;accent-color:var(--gold);height:48px}
+select.sel{min-height:52px;border-radius:14px;background:var(--navy2);border:1px solid var(--line2);
+  padding:0 14px;font-size:15px;width:100%}
+.seg{display:flex;background:var(--glass);border:1px solid var(--line2);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:48px;border-radius:11px;font-size:13.5px;font-weight:750;color:var(--muted)}
+.seg button.on{background:var(--gold-dim);color:var(--gold2);box-shadow:inset 0 0 0 1px var(--line)}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;font-size:14px}
+.kv+.kv{border-top:1px solid var(--line2)}
+.kv span{color:var(--muted)} .kv b{text-align:right;font-weight:750}
+.steps{display:grid;gap:0}
+.step{display:flex;gap:14px;padding:13px 0;position:relative}
+.step::before{content:"";position:absolute;left:17px;top:52px;bottom:-6px;width:2px;background:var(--line2)}
+.step:last-child::before{display:none}
+.step .n{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-weight:900;font-size:14px;background:var(--glass);border:1px solid var(--line2);color:var(--muted);z-index:1}
+.step.done .n{background:var(--gold);color:#241A04;border-color:var(--gold)}
+.step.now .n{border-color:var(--gold);color:var(--gold2);box-shadow:0 0 0 5px var(--gold-dim)}
+.step h3{font-size:15px;font-weight:800}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:12px;line-height:1.65}
+.log{background:#070B1E;border:1px solid var(--line2);border-radius:var(--r-sm);
+  padding:13px 15px;color:#9FB4E8;overflow-x:auto;white-space:pre}
+.log .err{color:var(--bad)} .log .okc{color:var(--ok)} .log .wrn{color:var(--warn)}
+
+/* ---------- overlay / in-game ---------- */
+.overlay-head{margin-bottom:12px}
+.stage{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line2);
+  height:min(68dvh,560px);min-height:420px;touch-action:none;user-select:none;
+  background:
+   radial-gradient(600px 300px at 78% 12%,rgba(245,214,123,.5),transparent 55%),
+   linear-gradient(180deg,#2B3A7A 0%,#4A5FA8 34%,#7C8CC4 47%,#3E5B46 48%,#2C4634 72%,#1C2E22 100%)}
+.stage .ridge{position:absolute;left:0;right:0;top:30%;height:20%;opacity:.55;
+  background:linear-gradient(180deg,transparent,#22305F);
+  clip-path:polygon(0 100%,8% 45%,18% 78%,30% 30%,42% 70%,55% 22%,67% 62%,79% 35%,90% 72%,100% 48%,100% 100%)}
+.stage .sun{position:absolute;right:12%;top:9%;width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle,#FFF3C4,#F5D67B 62%,rgba(245,214,123,0) 72%)}
+.hud{position:absolute;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap;max-width:78%}
+.hud .pill{background:rgba(7,10,26,.68);border:1px solid rgba(245,214,123,.35);color:#FFE9AE;
+  border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;backdrop-filter:blur(6px)}
+.hud .pill.hot{color:#FFC4A8;border-color:rgba(240,113,107,.55)}
+.pause-btn{position:absolute;top:12px;right:12px;width:52px;height:52px;border-radius:16px;
+  background:rgba(7,10,26,.68);border:1px solid rgba(245,214,123,.35);color:var(--gold2);
+  display:grid;place-items:center;backdrop-filter:blur(6px)}
+.stick{position:absolute;left:22px;bottom:24px;width:132px;height:132px;border-radius:50%;
+  background:rgba(7,10,26,.38);border:1.5px solid rgba(245,214,123,.4);backdrop-filter:blur(4px)}
+.stick .nub{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
+  transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,var(--gold2),var(--gold));
+  box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.pad{position:absolute;right:20px;bottom:20px;width:168px;height:168px}
+.pad button{position:absolute;width:64px;height:64px;border-radius:50%;font-weight:900;font-size:17px;
+  background:rgba(7,10,26,.5);border:1.5px solid rgba(245,214,123,.45);color:var(--gold2);
+  backdrop-filter:blur(4px)}
+.pad button.pressed{background:var(--gold);color:#241A04}
+.pad .a{right:0;bottom:52px}.pad .b{right:52px;bottom:0}
+.pad .x{right:52px;top:0}.pad .y{left:0;bottom:52px}
+.quick{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:8px}
+.quick button{min-height:48px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:800;
+  background:rgba(7,10,26,.62);border:1px solid rgba(245,214,123,.35);color:#FFE9AE}
+@media (max-width:460px){.quick{bottom:196px;left:12px;right:12px;transform:none;justify-content:center;flex-wrap:wrap}}
+
+/* ---------- toast / sheet ---------- */
+#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);z-index:60;
+  background:var(--navy3);border:1px solid var(--line);color:var(--ink);border-radius:14px;
+  padding:13px 18px;font-size:14px;font-weight:700;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transition:all .25s;max-width:min(400px,92vw);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.back{min-height:48px;min-width:48px;display:inline-flex;align-items:center;gap:6px;color:var(--gold2);
+  font-weight:800;font-size:14.5px;padding:0 10px 0 0;margin-bottom:8px}
+.pro-only{display:none}
+body.pro .pro-only{display:block}
+body.pro .pro-only.row,body.pro .pro-only.set-row{display:flex}
+body.pro .simple-note{display:none}
+@media (orientation:landscape) and (max-height:540px){
+  .phone{max-width:none;border:0}
+  header{padding:6px 18px} .tagline{display:none}
+  main{padding:10px 18px 92px}
+  .stage{height:calc(100dvh - 196px);min-height:240px}
+  nav.bottom{width:calc(100% - 24px)}
+  .quick{bottom:12px}
+  /* In-game overlay fills the viewport: no clipped controls (X3-2). */
+  body[data-screen="overlay"] .phone{display:flex;flex-direction:column;height:100dvh}
+  body[data-screen="overlay"] main{flex:1;min-height:0;display:flex;padding:8px 18px}
+  body[data-screen="overlay"] #s-overlay.active{display:flex;flex-direction:column;flex:1;min-height:0}
+  body[data-screen="overlay"] .overlay-head{margin-bottom:8px}
+  body[data-screen="overlay"] .stage{flex:1;min-height:0;height:auto}
+  body[data-screen="overlay"] nav.bottom{display:none}
+  body[data-screen="overlay"] #thermalNote,
+  body[data-screen="overlay"] #s-overlay>p.tiny{display:none}
+}
+@media (orientation:landscape) and (max-height:380px){
+  /* Shorter landscape phones: shrink stick/pad, buttons stay >=48px. */
+  body[data-screen="overlay"] .stick{width:104px;height:104px;left:16px;bottom:16px}
+  body[data-screen="overlay"] .pad{width:136px;height:136px;right:14px;bottom:14px}
+  body[data-screen="overlay"] .pad button{width:56px;height:56px}
+  body[data-screen="overlay"] .pad .a{bottom:40px}
+  body[data-screen="overlay"] .pad .b{right:40px}
+  body[data-screen="overlay"] .pad .x{right:40px}
+  body[data-screen="overlay"] .pad .y{bottom:40px}
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{position:absolute;left:12px;top:-64px;z-index:80;background:var(--gold);color:#241A04;
+  font-weight:800;padding:14px 18px;border-radius:12px;transition:top .2s}
+.skip-link:focus{top:12px}
+.text-input{width:100%;min-height:52px;border-radius:14px;background:var(--navy2);
+  border:1px solid var(--line2);padding:0 14px;font-size:15px}
+.text-input[aria-invalid="true"]{border-color:var(--bad)}
+.order-btn{width:48px;height:48px;flex:none;border-radius:12px;background:var(--glass);
+  border:1px solid var(--line2);color:var(--gold2);font-weight:900}
+.order-btn[disabled]{color:var(--faint);cursor:not-allowed}
+.choice[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-dim)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (forced-colors:active){
+  .card,.btn,.chip,nav.bottom,.switch::before{border:1px solid CanvasText}
+  .switch.on::before{background:Highlight}
+  :focus-visible{outline:3px solid Highlight}
+  h1[tabindex="-1"]:focus,main[tabindex="-1"]:focus{outline:none}
+}
+</style>
+</head>
+<body>
+<div class="phone">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header>
+  <div class="logo" aria-hidden="true">
+    <!-- Approved mark redrawn: gold crescent + play button -->
+    <svg width="26" height="26" viewBox="0 0 48 48" fill="none">
+      <path d="M33.5 5.5A19 19 0 1 0 42.5 31 15.2 15.2 0 0 1 33.5 5.5Z" fill="#E8B84B"/>
+      <path d="M20 16.5v15l13-7.5-13-7.5Z" fill="#F5D67B"/>
+    </svg>
+  </div>
+  <div>
+    <div class="wordmark">Dream<span>Play</span></div>
+    <div class="tagline">LEGENDARY OPEN-SOURCE GAME PLATFORM</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="mode-toggle" role="group" aria-label="Interface mode">
+    <button id="modeSimple" class="on" aria-pressed="true" onclick="setMode(false)">Simple</button>
+    <button id="modePro" aria-pressed="false" onclick="setMode(true)">Pro</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<!-- ================= HOME / LIBRARY ================= -->
+<section class="screen" id="s-home" aria-label="Home and library">
+  <h1 class="sec" style="font-size:23px">Continue Playing</h1>
+  <p class="sub">Games you own, set up for this phone automatically. No accounts
+  needed to play what is already here.</p>
+
+  <div class="device-strip" role="list" aria-label="This device">
+    <div class="card stat"><b>Adreno 610</b><span>GPU · VULKAN 1.1</span></div>
+    <div class="card stat"><b>6 GB</b><span>RAM · 3.9 FREE</span></div>
+    <div class="card stat"><b>41.2 °C</b><span>BATTERY · 78%</span></div>
+  </div>
+
+  <article class="hero" id="heroCard" style="min-height:252px">
+    <div class="art" style="background:linear-gradient(135deg,#3A2A6B,#7A4A2B 55%,#C98A3B)"></div>
+    <span class="chip" style="position:absolute;top:14px;left:14px;background:rgba(7,10,26,.66);color:#FFE9AE;border-color:rgba(245,214,123,.35)">◷ 12h 24m played</span>
+    <div class="body">
+      <h3>Dino Storm</h3>
+      <p class="small" style="color:#E6DCC4">Online dinosaur adventure · 960×540 · last played yesterday</p>
+      <div class="row" style="margin-top:13px;align-items:flex-end">
+        <div class="grow">
+          <div class="progress" style="height:6px" role="progressbar" aria-label="Median frame rate versus cap" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><i style="width:80%"></i></div>
+          <div class="row small" style="margin-top:7px;color:#E6DCC4"><span class="grow">Median 24 FPS</span><span>of 30 FPS cap</span></div>
+        </div>
+        <button class="btn primary" style="border-radius:999px;min-width:128px" onclick="go('overlay')">▶&ensp;Play</button>
+      </div>
+    </div>
+  </article>
+
+  <h2 class="sec">My Library <button class="more" onclick="go('library')">See All ›</button></h2>
+  <div class="grid" id="homeGrid"></div>
+
+  <div class="card gold" style="margin-top:22px">
+    <div class="row">
+      <span style="width:62px;height:62px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,rgba(245,214,123,.28),rgba(232,184,75,.06));border:1.5px solid var(--line);font-size:26px;color:var(--gold2)">▣</span>
+      <span class="grow"><b style="font-size:17px">Auto Setup</b> <span class="chip gold" style="min-height:26px;font-size:10.5px;letter-spacing:1px">OPTIMIZED</span>
+      <span style="display:block;color:var(--info);font-weight:750;margin-top:3px">Ready for your phone</span>
+      <span class="small" style="display:block">Tuned for performance, storage &amp; controls.</span></span>
+    </div>
+    <div class="row" style="margin-top:15px">
+      <button class="btn ghost grow" style="border-color:var(--line);color:var(--gold2);border-radius:999px" onclick="go('repair')">⚒&ensp;Repair</button>
+      <button class="btn ghost grow" style="border-radius:999px" onclick="go('downloads')">⬇&ensp;Downloads · 1 active</button>
+    </div>
+    <p class="small" style="margin-top:11px"><span class="state-dot" style="background:var(--ok)"></span>&ensp;All systems OK — except Skyrim, below.</p>
+  </div>
+
+  <h2>Needs attention</h2>
+  <div class="notice warn">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>
+    <div><b style="color:inherit">Skyrim (Legendary Edition)</b> stopped at a black screen last time.
+    DreamPlay found a likely fix — it takes about a minute.
+    <div style="margin-top:10px"><button class="btn ghost" style="min-height:48px" onclick="go('repair')">Review the fix</button></div></div>
+  </div>
+
+  <p class="tiny" style="margin-top:22px">DreamPlay runs games you legally own. Compatibility is
+  measured per device — a game listed here is not a promise it runs well until it has been
+  tested on this phone.</p>
+</section>
+
+<!-- ================= LIBRARY ================= -->
+<section class="screen" id="s-library" aria-label="My library">
+  <div class="row"><div class="grow"><h1 class="sec" style="font-size:23px">My Library</h1>
+  <p class="sub">Everything you own, in one place.</p></div>
+  <button class="btn primary" style="min-height:50px;border-radius:999px" onclick="go('add')">+ Add</button></div>
+  <div class="search">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A8AEC9" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="libSearch" type="search" placeholder="Search your games" aria-label="Search your games" autocomplete="off" oninput="filterLibrary()">
+    <button class="icon-btn" id="libClear" aria-label="Clear search" hidden onclick="clearSearch()">✕</button>
+  </div>
+  <div class="filters" id="libFilters" role="group" aria-label="Library filters">
+    <button class="on" data-f="all" aria-pressed="true" onclick="setFilter(this)">All games</button>
+    <button data-f="ready" aria-pressed="false" onclick="setFilter(this)">Ready to play</button>
+    <button data-f="windows" aria-pressed="false" onclick="setFilter(this)">Windows</button>
+    <button data-f="linux" aria-pressed="false" onclick="setFilter(this)">Linux</button>
+    <button data-f="attention" aria-pressed="false" onclick="setFilter(this)">Needs attention</button>
+  </div>
+
+  <h2 class="sec">All games</h2>
+  <p class="small" id="libCount" role="status" style="margin:-4px 0 12px"></p>
+  <div class="grid" id="gameGrid"></div>
+  <div class="empty" id="libEmpty" hidden>
+    <div class="ring"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M33.5 5.5A19 19 0 1 0 42.5 31 15.2 15.2 0 0 1 33.5 5.5Z" fill="#E8B84B"/><path d="M20 16.5v15l13-7.5-13-7.5Z" fill="#F5D67B"/></svg></div>
+    <h3 style="font-size:17px;font-weight:800">Nothing matches that search</h3>
+    <p class="sub">Try a shorter name, or add a game you own from a file, a folder, or a store.</p>
+    <button class="btn primary" style="margin-top:16px" onclick="go('add')">Add a game</button>
+  </div>
+
+</section>
+
+<!-- ================= GAME PAGE ================= -->
+<section class="screen" id="s-game" aria-label="Game details">
+  <button class="back" onclick="go('library')">‹&ensp;Library</button>
+  <article class="hero" style="margin-top:0;min-height:170px">
+    <div class="art" id="gameArt"></div>
+    <div class="body">
+      <div class="chips" id="gameChips"></div>
+      <h1 id="gameTitle">—</h1>
+      <p class="small" id="gameMeta" style="color:#E6DCC4"></p>
+    </div>
+  </article>
+
+  <div class="row" style="margin-top:16px">
+    <button class="btn primary grow" id="gamePlayBtn" onclick="go('overlay')">▶&ensp;Play</button>
+    <button class="icon-btn" aria-label="Game options" onclick="toast('Options: rename, move, remove — removing a game never deletes another game\u2019s saves.')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="#F5D67B"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+    </button>
+  </div>
+
+  <h2>Setup for this phone</h2>
+  <div class="card gold" id="gameSetup"></div>
+
+  <h2>Performance on this device</h2>
+  <div class="card">
+    <div class="kv"><span>Median frame rate</span><b id="perfMedian">—</b></div>
+    <div class="kv"><span>1% low</span><b id="perfLow">—</b></div>
+    <div class="kv"><span>Peak temperature</span><b id="perfTemp">—</b></div>
+    <div class="kv"><span>Measured</span><b id="perfWhen">—</b></div>
+    <p class="tiny" style="margin-top:10px">Measured on this phone during your last session.
+    DreamPlay never shows performance numbers it has not measured.</p>
+  </div>
+
+  <h2>Saves &amp; files</h2>
+  <div class="card">
+    <button class="set-row" onclick="toast('Snapshot saved. Restoring never touches other games.')">
+      <span class="ic">⛨</span><span class="grow"><h3>Back up this game</h3>
+      <span class="small">Snapshot of saves and settings · 214 MB</span></span><span aria-hidden="true">›</span>
+    </button>
+    <button class="set-row" onclick="go('profiles')">
+      <span class="ic">◎</span><span class="grow"><h3>Touch controls</h3>
+      <span class="small">Layout “Action — right-hand buttons”</span></span><span aria-hidden="true">›</span>
+    </button>
+    <button class="set-row" onclick="go('mods')">
+      <span class="ic">▦</span><span class="grow"><h3>Mods &amp; load order</h3>
+      <span class="small">Conflicts named, originals backed up, rollback kept</span></span><span aria-hidden="true">›</span>
+    </button>
+    <button class="set-row" onclick="go('repair')">
+      <span class="ic">✚</span><span class="grow"><h3>Something wrong?</h3>
+      <span class="small">Diagnose and repair this game</span></span><span aria-hidden="true">›</span>
+    </button>
+  </div>
+</section>
+
+<!-- ================= ADD / IMPORT ================= -->
+<section class="screen" id="s-add" aria-label="Add or import a game">
+  <div class="eyebrow">Add a game</div>
+  <h1>Bring a game you own</h1>
+  <p class="sub">DreamPlay sets everything up for your phone. You never need to
+  pick drivers, DLLs, or registry settings yourself.</p>
+
+  <div class="list" style="margin-top:20px">
+    <button class="card gold" style="text-align:left" onclick="go('setup')">
+      <div class="row"><span class="ic" style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--gold-dim);border:1px solid var(--line);font-size:22px;color:var(--gold2)">▣</span>
+      <span class="grow"><b style="font-size:16.5px">Installer or game file</b>
+      <span class="small" style="display:block">An .exe installer, a game folder, or an archive from your storage</span></span><span aria-hidden="true">›</span></div>
+    </button>
+    <button class="card" style="text-align:left" onclick="go('stores')">
+      <span class="row"><span class="ic" style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line2);font-size:22px">⬢</span>
+      <span class="grow"><b style="font-size:16.5px">From a store library</b>
+      <span class="small" style="display:block">GOG offline installers, Epic (unofficial helper), Steam (display only)</span></span><span aria-hidden="true">›</span></span>
+    </button>
+    <button class="card" style="text-align:left" onclick="go('linux')">
+      <span class="row"><span class="ic" style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line2);font-size:22px">❖</span>
+      <span class="grow"><b style="font-size:16.5px">Linux game or program</b>
+      <span class="small" style="display:block">Native ARM64 titles and light Linux software</span></span><span aria-hidden="true">›</span></span>
+    </button>
+    <button class="card" style="text-align:left" onclick="toast('Config import: signed profiles are verified before anything is applied.')">
+      <span class="row"><span class="ic" style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line2);font-size:22px">✦</span>
+      <span class="grow"><b style="font-size:16.5px">A shared setup file</b>
+      <span class="small" style="display:block">A signed DreamPlay configuration from a friend or the community</span></span><span aria-hidden="true">›</span></span>
+    </button>
+  </div>
+
+  <div class="notice info" style="margin-top:18px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>
+    <div>Only add games you legally own. DreamPlay does not bypass DRM or anti-cheat,
+    and <b style="color:inherit">Wine is not a sandbox</b> — a game can see files you give it access to.</div>
+  </div>
+
+  <h2>Recently detected</h2>
+  <div class="card">
+    <div class="row">
+      <div class="grow"><b>Caesar III</b><div class="small">Found in Downloads · DirectDraw classic · 388 MB</div></div>
+      <button class="btn ghost" style="min-height:48px" onclick="go('setup')">Set up</button>
+    </div>
+    <div class="divider"></div>
+    <div class="row">
+      <div class="grow"><b>Unknown installer</b><div class="small">setup_final_v2.exe · DreamPlay will inspect it safely first</div></div>
+      <button class="btn ghost" style="min-height:48px" onclick="go('setup')">Inspect</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AUTO SETUP ================= -->
+<section class="screen" id="s-setup" aria-label="Automatic setup">
+  <button class="back" onclick="go('add')">‹&ensp;Add a game</button>
+  <div class="eyebrow">Auto setup</div>
+  <h1>Setting up Caesar III</h1>
+  <p class="sub">DreamPlay inspected the game and this phone, then chose the
+  configuration below. Every choice can be undone.</p>
+
+  <div class="card" style="margin-top:18px">
+    <div class="steps">
+      <div class="step done"><span class="n">✓</span><div><h3>Game recognised</h3>
+        <p class="small">DirectDraw title from 1998 · 32-bit · no DRM detected</p></div></div>
+      <div class="step done"><span class="n">✓</span><div><h3>Phone checked</h3>
+        <p class="small">Adreno 610 · Vulkan 1.1 · 6 GB RAM · 41.2 °C</p></div></div>
+      <div class="step now"><span class="n">3</span><div><h3>Best configuration chosen</h3>
+        <p class="small">WineD3D graphics path, 800×600, touch layout “Strategy”</p></div></div>
+      <div class="step"><span class="n">4</span><div><h3>Quick self-test</h3>
+        <p class="small">Starts the game once and checks picture, sound, and controls</p></div></div>
+    </div>
+  </div>
+
+  <h2>Why this configuration</h2>
+  <div class="card gold">
+    <div class="kv"><span>Graphics path</span><b>WineD3D</b></div>
+    <div class="kv"><span>Reason</span><b>DirectDraw games run best without DXVK</b></div>
+    <div class="kv"><span>Resolution</span><b>800×600 · scaled to fit</b></div>
+    <div class="kv"><span>Frame cap</span><b>30 FPS · saves battery and heat</b></div>
+    <div class="kv"><span>DirectX 12</span><b style="color:var(--warn)">Not available on Adreno 610</b></div>
+  </div>
+  <p class="small" style="margin-top:12px">If the self-test fails, DreamPlay tries the next
+  known-good option automatically and tells you what changed. The last working
+  setup is always one tap away.</p>
+
+  <button class="btn primary block" style="margin-top:20px" onclick="startInstall()">Install with this setup</button>
+  <button class="btn ghost block pro-only" style="margin-top:10px" onclick="go('pro')">Adjust manually in Pro mode</button>
+  <p class="tiny simple-note" style="text-align:center;margin-top:12px">Want full control?
+  Switch to <b>Pro</b> at the top — Simple mode keeps the safe defaults.</p>
+</section>
+
+<!-- ================= INSTALL PROGRESS ================= -->
+<section class="screen" id="s-install" aria-label="Install progress">
+  <div class="eyebrow">Installing</div>
+  <h1 id="installTitle">Caesar III</h1>
+  <p class="sub">You can leave this screen — installation continues and DreamPlay
+  will notify you when the game is ready.</p>
+
+  <div class="card gold" style="margin-top:20px">
+    <div class="row"><b class="grow" id="installPhase">Downloading components</b>
+      <b id="installPct" style="color:var(--gold2)">0%</b></div>
+    <div class="progress" id="installProgress" style="margin:14px 0 10px" role="progressbar" aria-label="Installation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="installBar" style="width:0%"></i></div>
+    <div class="row small"><span class="grow" id="installDetail">Verifying signatures…</span>
+      <span id="installEta">—</span></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="steps" id="installSteps">
+      <div class="step now"><span class="n">1</span><div><h3>Verified components</h3>
+        <p class="small">Wine, Box64 and graphics layers — signature and hash checked before use</p></div></div>
+      <div class="step"><span class="n">2</span><div><h3>Game files</h3>
+        <p class="small">Copied into this game’s own container — other games are never touched</p></div></div>
+      <div class="step"><span class="n">3</span><div><h3>Self-test</h3>
+        <p class="small">First launch check: picture, sound, controls, save folder</p></div></div>
+    </div>
+  </div>
+
+  <div class="notice ok" id="installDone" hidden style="margin-top:14px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg>
+    <div><b style="color:inherit">Ready to play.</b> The self-test passed and this setup was saved
+    as the last known-good configuration.</div>
+  </div>
+
+  <div class="row" style="margin-top:20px">
+    <button class="btn ghost grow" id="installPause" onclick="toggleInstall()">Pause</button>
+    <button class="btn primary grow" id="installPlay" disabled onclick="go('overlay')">▶&ensp;Play now</button>
+  </div>
+  <button class="btn danger block" style="margin-top:10px"
+    onclick="confirmAction(this,()=>{cancelInstall();toast('Cancelled. Partial files were removed; nothing else was changed.');go('home')})">Cancel installation</button>
+</section>
+
+<!-- ================= IN-GAME OVERLAY ================= -->
+<section class="screen" id="s-overlay" aria-label="In-game overlay and touch controls">
+  <div class="row overlay-head">
+    <div class="grow"><div class="eyebrow">Now playing</div>
+    <h1 style="font-size:22px">Dino Storm</h1></div>
+    <button class="btn ghost" style="min-height:48px" onclick="go('home')">Exit game</button>
+  </div>
+
+  <div class="stage" id="stage" aria-label="Game surface with touch controls">
+    <div class="sun"></div><div class="ridge"></div>
+    <div class="hud" aria-label="Performance heads-up display">
+      <span class="pill" id="hudFps">24 FPS</span>
+      <span class="pill" id="hudFrame">41 ms</span>
+      <span class="pill" id="hudTemp">43.6 °C</span>
+      <span class="pill">Battery 76%</span>
+    </div>
+    <button class="pause-btn" aria-label="Pause menu" onclick="toast('Paused — resume, controls, graphics, save snapshot, exit. The game keeps its state.')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.4"/><rect x="14" y="5" width="4" height="14" rx="1.4"/></svg>
+    </button>
+    <div class="stick" id="stick" tabindex="0" role="application" aria-label="Virtual joystick. Use arrow keys to move."><div class="nub" id="nub"></div></div>
+    <div class="pad" aria-label="Action buttons">
+      <button class="x" data-key="X" aria-label="X button">X</button><button class="y" data-key="Y" aria-label="Y button">Y</button>
+      <button class="a" data-key="A" aria-label="A button">A</button><button class="b" data-key="B" aria-label="B button">B</button>
+    </div>
+    <div class="quick">
+      <button onclick="toast('Virtual keyboard opened.')">Keyboard</button>
+      <button onclick="toast('Mouse mode: drag to move the pointer, tap to click.')">Mouse</button>
+      <button onclick="go('profiles')">Edit layout</button>
+    </div>
+  </div>
+
+  <div class="notice warn" id="thermalNote" style="margin-top:14px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>
+    <div>The phone is warming up. Lowering resolution to 800×600 usually keeps the
+    frame rate steadier than letting it throttle.
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary" style="min-height:48px" onclick="toast('Resolution lowered for this session. Your saved setup is unchanged.');dismissThermal()">Lower resolution</button>
+      <button class="btn ghost" style="min-height:48px" onclick="dismissThermal()">Keep as is</button>
+    </div></div>
+  </div>
+  <p class="tiny" style="margin-top:12px">Suggestions are never applied silently.
+  The HUD can be hidden in Settings; its overhead is measured, not assumed.</p>
+</section>
+
+<!-- ================= REPAIR / DIAGNOSTICS ================= -->
+<section class="screen" id="s-repair" aria-label="Repair and diagnostics">
+  <button class="back" onclick="go('home')">‹&ensp;Library</button>
+  <div class="eyebrow">Repair</div>
+  <h1>Skyrim stopped at a black screen</h1>
+  <p class="sub">DreamPlay read the game’s log and found one likely cause.
+  Nothing is changed until you approve it, and every fix can be rolled back.</p>
+
+  <div class="notice bad" style="margin-top:18px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>
+    <div><b style="color:inherit">Likely cause:</b> the DXVK version in this setup needs a newer
+    Vulkan than the Adreno 610 provides, so the game never drew its first frame.</div>
+  </div>
+
+  <h2>Suggested fix</h2>
+  <div class="card gold">
+    <b style="font-size:16px">Switch graphics path to DXVK-Sarek</b>
+    <p class="small" style="margin-top:6px">Built for Vulkan 1.1 devices like this one.
+    Resolution stays 960×540; your saves and mods are not touched.</p>
+    <div class="chips" style="margin-top:12px">
+      <span class="chip ok">Reversible</span><span class="chip">About 1 minute</span>
+      <span class="chip">Last good setup kept</span>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn primary grow" onclick="applyFix(this)">Apply fix and test</button>
+      <button class="btn ghost" onclick="toast('Rolled back to the last known-good setup instantly.')">Roll back</button>
+    </div>
+  </div>
+
+  <h2>If that does not work</h2>
+  <div class="card">
+    <div class="steps">
+      <div class="step"><span class="n">2</span><div><h3>Try WineD3D at 800×600</h3>
+        <p class="small">Slower, but the most compatible path on this GPU</p></div></div>
+      <div class="step"><span class="n">3</span><div><h3>Restore the container snapshot</h3>
+        <p class="small">From 28 December, before the last component update</p></div></div>
+      <div class="step"><span class="n">4</span><div><h3>Export a redacted log</h3>
+        <p class="small">Account names, paths and addresses are removed before sharing</p></div></div>
+    </div>
+  </div>
+
+  <h2 class="pro-only">Log excerpt (Pro)</h2>
+  <div class="log mono pro-only">info:  Game: SkyrimLE.exe (DX11)
+<span class="wrn">warn:  Vulkan 1.1.128, Adreno 610</span>
+<span class="err">err:   DXVK: device does not support required extensions</span>
+<span class="err">err:   Failed to create D3D11 device</span>
+<span class="okc">fix:   DXVK-Sarek path available for this GPU</span></div>
+  <p class="tiny" style="margin-top:12px">Diagnosis categories: graphics, missing files,
+  memory, network/login, heat. One plain-language fix first — raw logs stay in Pro mode.</p>
+</section>
+
+<!-- ================= STORES ================= -->
+<section class="screen" id="s-stores" aria-label="Stores">
+  <div class="eyebrow">Stores</div>
+  <h1>Your store libraries</h1>
+  <p class="sub">DreamPlay never asks for or stores a store password. Tokens stay in
+  Android Keystore-backed storage and can be revoked in one tap.</p>
+
+  <div class="list" style="margin-top:20px">
+    <div class="card">
+      <div class="row"><span class="ic" style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--gold-dim);border:1px solid var(--line);font-weight:900;color:var(--gold2)">GOG</span>
+        <span class="grow"><b style="font-size:16.5px">GOG</b>
+        <span class="small" style="display:block">Offline installers you downloaded — DRM-free, yours to keep</span></span>
+        <span class="chip ok">Supported</span></div>
+      <button class="btn ghost block" style="margin-top:14px" onclick="go('setup')">Import a GOG offline installer</button>
+    </div>
+
+    <div class="card">
+      <div class="row"><span class="ic" style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line2);font-weight:900">EPIC</span>
+        <span class="grow"><b style="font-size:16.5px">Epic Games</b>
+        <span class="small" style="display:block">Games you own, via the Legendary helper</span></span>
+        <span class="chip warn">Unofficial</span></div>
+      <div class="notice warn" style="margin-top:14px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>
+        <div>This is <b style="color:inherit">not an official Epic integration</b>. It can break without
+        notice, and using third-party helpers carries account risk. DreamPlay can disable
+        it instantly with a kill switch.</div>
+      </div>
+      <div class="set-row">
+        <span class="grow"><h3>I understand the risk</h3>
+        <span class="small">Required before the helper can be enabled</span></span>
+        <button class="switch" id="epicAck" role="switch" aria-checked="false" aria-label="I understand the Epic helper risk" onclick="toggleSwitch(this);syncEpic()"></button>
+      </div>
+      <p class="tiny" id="epicHint" style="margin-top:10px">The connect button unlocks after you acknowledge the risk above.</p>
+      <button class="btn ghost block" id="epicBtn" disabled aria-describedby="epicHint" onclick="toast('Epic helper would open its own sign-in in the browser. DreamPlay never sees your password.')">Connect Epic (unofficial)</button>
+    </div>
+
+    <div class="card">
+      <div class="row"><span class="ic" style="width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line2);font-weight:900">STM</span>
+        <span class="grow"><b style="font-size:16.5px">Steam</b>
+        <span class="small" style="display:block">See the games you own, through Steam’s official Web API</span></span>
+        <span class="chip info" style="color:var(--info)">Display only</span></div>
+      <p class="small" style="margin-top:12px">Display only: DreamPlay shows your owned library using
+      <b>your own</b> Steam Web API key. It does not download Steam games, and there is
+      <b>no Steam Cloud</b> access. To play a Steam title here, add its files yourself.</p>
+      <button class="btn ghost block" style="margin-top:12px" onclick="toast('Paste your own Steam Web API key. No key is built into DreamPlay.')">Add my Steam API key</button>
+    </div>
+  </div>
+
+  <p class="tiny" style="margin-top:18px">Not offered, by design: Amazon/Nile direct access,
+  Steam Cloud, official-Epic claims, or any store password field — anywhere in the app.</p>
+</section>
+
+<!-- ================= LINUX / PROGRAMS ================= -->
+<section class="screen" id="s-linux" aria-label="Linux games and programs">
+  <div class="eyebrow">Linux</div>
+  <h1>Linux games &amp; programs</h1>
+  <p class="sub">Native ARM64 titles run directly. Light x86 Linux software runs
+  through translation — DreamPlay says which is which, honestly.</p>
+
+  <div class="seg" style="margin-top:18px" role="group" aria-label="Linux mode">
+    <button class="on" aria-pressed="true" onclick="segPick(this)">Game mode</button>
+    <button aria-pressed="false" onclick="segPick(this);toast('Program mode: a small desktop for light Linux apps. Kept separate from game containers.')">Program mode</button>
+  </div>
+
+  <h2>Installed</h2>
+  <div class="grid" id="linuxGrid"></div>
+
+  <h2>Add Linux software</h2>
+  <div class="card">
+    <button class="set-row" onclick="go('setup')">
+      <span class="ic">⬇</span><span class="grow"><h3>From a file</h3>
+      <span class="small">.tar, .AppImage, or a game folder you own</span></span><span aria-hidden="true">›</span>
+    </button>
+    <button class="set-row" onclick="toast('Catalogue entries show licence and architecture before download.')">
+      <span class="ic">☰</span><span class="grow"><h3>Open-source catalogue</h3>
+      <span class="small">Free titles with licence shown up front — OpenTTD, SuperTuxKart…</span></span><span aria-hidden="true">›</span>
+    </button>
+  </div>
+
+  <div class="notice info" style="margin-top:16px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>
+    <div>Linux support is claimed only for what has been tested on real devices.
+    Heavy desktop software is out of scope for this phone class.</div>
+  </div>
+</section>
+
+<!-- ================= ADVANCED / PRO ================= -->
+<section class="screen" id="s-pro" aria-label="Advanced and Pro settings">
+  <div class="eyebrow">Advanced · Pro</div>
+  <h1>Full control, safe rails</h1>
+  <p class="sub">Every option here is validated for this device. Impossible
+  combinations are refused with a reason — never silently downgraded.</p>
+
+  <div class="notice warn" style="margin-top:18px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>
+    <div><b style="color:inherit">Adreno 610 limits:</b> DirectX 12 / VKD3D and modern DXVK are not
+    available on this GPU, even if a probe reports newer Vulkan. DX9/DX11 use
+    DXVK-Sarek; DirectDraw uses WineD3D.</div>
+  </div>
+
+  <h2>Per-game configuration — Dino Storm</h2>
+  <div class="card">
+    <label class="small" for="proEngine"><b>Translation engine</b></label>
+    <select class="sel" id="proEngine" style="margin:8px 0 16px">
+      <option>Box64 — Stability (recommended)</option>
+      <option>Box64 — Performance</option>
+      <option>FEX</option>
+    </select>
+    <label class="small" for="proGraphics"><b>Graphics path</b></label>
+    <select class="sel" id="proGraphics" style="margin:8px 0 16px" onchange="proGraphicsCheck(this)">
+      <option>DXVK-Sarek (DX9/DX11, Vulkan 1.1)</option>
+      <option>WineD3D (most compatible)</option>
+      <option>DXVK legacy</option>
+      <option value="dx12">VKD3D — DirectX 12</option>
+    </select>
+    <label class="small" for="proRes"><b>Resolution</b></label>
+    <select class="sel" id="proRes" style="margin:8px 0 4px">
+      <option>800×600 — coolest</option>
+      <option selected>960×540 — balanced</option>
+      <option>1280×720 — warmer, slower</option>
+    </select>
+    <div class="kv" style="margin-top:8px"><span>Frame cap</span><b id="capVal">30 FPS</b></div>
+    <input type="range" min="15" max="60" step="5" value="30" aria-label="Frame cap" aria-describedby="capVal"
+      oninput="document.getElementById('capVal').textContent=this.value+' FPS'">
+    <div class="row" style="margin-top:6px">
+      <button class="btn primary grow" onclick="toast('Saved as a new profile version. The previous known-good setup is kept for instant rollback.')">Save profile</button>
+      <button class="btn ghost" onclick="toast('Exported with secrets stripped — no tokens, no account names.')">Export</button>
+    </div>
+  </div>
+
+  <h2>Components</h2>
+  <div class="card">
+    <div class="kv"><span>Wine</span><b>9.22 · signed ✓</b></div>
+    <div class="kv"><span>Box64</span><b>0.3.6 · signed ✓</b></div>
+    <div class="kv"><span>DXVK-Sarek</span><b>1.10.3-sarek · signed ✓</b></div>
+    <div class="kv"><span>GPU driver</span><b>Stock Qualcomm · Turnip not proven on this device</b></div>
+    <p class="small" style="margin-top:10px">Updates install as one verified bundle. A failed
+    update rolls back automatically; downgrades are only possible through that rollback.</p>
+    <button class="btn ghost block" style="margin-top:12px" onclick="go('downloads')">Check for component updates</button>
+  </div>
+
+  <h2>Mods &amp; plugins</h2>
+  <div class="card">
+    <button class="set-row" onclick="go('mods')">
+      <span class="ic">▦</span><span class="grow"><h3>Mod load-order planner</h3>
+      <span class="small">Same-file winners, missing dependencies, cycles — named before install</span></span><span aria-hidden="true">›</span>
+    </button>
+    <button class="set-row" onclick="go('plugins')">
+      <span class="ic">⬡</span><span class="grow"><h3>Plugin permissions</h3>
+      <span class="small">Deny-by-default WASM capabilities and hard quotas</span></span><span aria-hidden="true">›</span>
+    </button>
+  </div>
+
+  <h2>Developer mode</h2>
+  <div class="card">
+    <div class="set-row">
+      <span class="grow"><h3>Verbose local logs</h3>
+      <span class="small">On-device only, redacted on capture. No telemetry in any mode.</span></span>
+      <button class="switch" role="switch" aria-checked="false" aria-label="Verbose local logs" data-pref="verboseLogs" onclick="toggleSwitch(this)"></button>
+    </div>
+    <div class="set-row">
+      <span class="grow"><h3>Allow executable mods</h3>
+      <span class="small">Off by default. Mods are data-only unless you accept the untrusted-code warning.</span></span>
+      <button class="switch" role="switch" aria-checked="false" aria-label="Allow executable mods"
+        onclick="toggleSwitch(this);if(this.classList.contains('on'))toast('Warning: executable mods run code inside the game container. Wine is not a sandbox.')"></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section class="screen" id="s-settings" aria-label="Settings">
+  <div class="eyebrow">Settings</div>
+  <h1>Settings</h1>
+  <p class="sub">Simple by default. Pro mode adds depth — it never removes safety.</p>
+
+  <h2>Playing</h2>
+  <div class="card">
+    <div class="set-row">
+      <span class="ic">◉</span><span class="grow"><h3>Performance HUD</h3>
+      <span class="small">FPS, frame time, temperature, battery in-game</span></span>
+      <button class="switch on" role="switch" aria-checked="true" aria-label="Performance HUD" data-pref="hud" onclick="toggleSwitch(this)"></button>
+    </div>
+    <div class="set-row">
+      <span class="ic">♨</span><span class="grow"><h3>Heat suggestions</h3>
+      <span class="small">Suggest lower resolution before throttling — never apply silently</span></span>
+      <button class="switch on" role="switch" aria-checked="true" aria-label="Heat suggestions" data-pref="heat" onclick="toggleSwitch(this)"></button>
+    </div>
+    <button class="set-row" onclick="go('profiles')">
+      <span class="ic">◎</span><span class="grow"><h3>Controls &amp; accessibility</h3>
+      <span class="small">Layouts, gamepad, one-handed mode, larger targets</span></span><span aria-hidden="true">›</span>
+    </button>
+  </div>
+
+  <h2>Sync &amp; streaming</h2>
+  <div class="card">
+    <button class="set-row" onclick="go('sync')">
+      <span class="ic">⇅</span><span class="grow"><h3>Encrypted sync</h3>
+      <span class="small">Conflicts are shown, never merged silently</span></span><span aria-hidden="true">›</span>
+    </button>
+    <button class="set-row" onclick="go('streaming')">
+      <span class="ic">▷</span><span class="grow"><h3>Stream from my PC</h3>
+      <span class="small">Your own computer on your home network only</span></span><span aria-hidden="true">›</span>
+    </button>
+  </div>
+
+  <h2>Storage</h2>
+  <div class="card">
+    <div class="row"><b class="grow">DreamPlay data</b><b>18.4 GB</b></div>
+    <div class="progress" style="margin:12px 0" role="progressbar" aria-label="Storage used by DreamPlay" aria-valuemin="0" aria-valuemax="100" aria-valuenow="46"><i style="width:46%"></i></div>
+    <div class="kv"><span>Games</span><b>14.1 GB · 8 titles</b></div>
+    <div class="kv"><span>Snapshots &amp; saves</span><b>2.6 GB</b></div>
+    <div class="kv"><span>Components</span><b>1.7 GB</b></div>
+    <div class="kv"><span>Free on phone</span><b>21.8 GB</b></div>
+  </div>
+
+  <h2>Privacy &amp; safety</h2>
+  <div class="card">
+    <div class="kv"><span>Analytics / tracking / ads</span><b style="color:var(--ok)">None — verified by APK scan</b></div>
+    <div class="kv"><span>Store passwords</span><b>Never requested or stored</b></div>
+    <div class="kv"><span>Sync</span><b>End-to-end encrypted, ciphertext only</b></div>
+    <button class="set-row" onclick="confirmAction(this,()=>toast('Revoked. All store tokens were wiped from Keystore-backed storage.'))">
+      <span class="ic">⚿</span><span class="grow"><h3>Revoke all store tokens</h3>
+      <span class="small">One tap disconnects every store helper</span></span><span aria-hidden="true">›</span>
+    </button>
+  </div>
+
+  <h2>About</h2>
+  <div class="card">
+    <div class="kv"><span>Version</span><b>1.0.0 (prototype UI)</b></div>
+    <div class="kv"><span>Licence</span><b>Open source · AGPL-3.0</b></div>
+    <button class="set-row" onclick="toast('Full SBOM and third-party notices ship inside the app.')">
+      <span class="ic">§</span><span class="grow"><h3>Open-source licences</h3>
+      <span class="small">Every component, its licence, and its source</span></span><span aria-hidden="true">›</span>
+    </button>
+  </div>
+</section>
+
+<!-- ================= DOWNLOADS ================= -->
+<section class="screen" id="s-downloads" aria-label="Downloads">
+  <div class="eyebrow">Downloads</div>
+  <h1>Downloads</h1>
+  <p class="sub">Every component is signature- and hash-verified before it is used.
+  A failed verification stops the install — it is never skipped.</p>
+
+  <div class="list" style="margin-top:20px" id="dlList">
+    <div class="card gold" id="dlCard">
+      <div class="row"><span class="grow"><b>Portal 2</b>
+        <span class="small" style="display:block">From your files · 11.2 GB</span></span>
+        <b style="color:var(--gold2)" id="dlPct">62%</b></div>
+      <div class="progress" id="dlProgress" style="margin:13px 0 9px" role="progressbar" aria-label="Portal 2 download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><i id="dlBar" style="width:62%"></i></div>
+      <div class="row small"><span class="grow" id="dlDetail">6.9 GB of 11.2 GB · 8.4 MB/s</span><span>≈ 9 min left</span></div>
+      <div class="row" style="margin-top:13px">
+        <button class="btn ghost grow" id="dlPause" style="min-height:48px" aria-pressed="false" onclick="toggleDownload(this)">Pause</button>
+        <button class="btn danger" style="min-height:48px" onclick="confirmAction(this,()=>{document.getElementById('dlCard').hidden=true;toast('Download cancelled and partial files removed.')})">Cancel</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row"><span class="grow"><b>Component bundle</b>
+        <span class="small" style="display:block">Wine 9.22 · Box64 0.3.6 · DXVK-Sarek — one verified bundle</span></span>
+        <span class="chip ok">Verified ✓</span></div>
+      <p class="small" style="margin-top:10px">Ready to install. The previous bundle stays
+      available for instant rollback if anything misbehaves.</p>
+      <button class="btn primary block" style="margin-top:13px" onclick="toast('Bundle installed and self-tested. Previous version kept for rollback.')">Install update</button>
+    </div>
+
+    <div class="card">
+      <div class="row"><span class="grow"><b>Factorio (Linux)</b>
+        <span class="small" style="display:block">Queued · starts when Portal 2 finishes</span></span>
+        <span class="chip">Queued</span></div>
+    </div>
+  </div>
+
+  <h2>Completed</h2>
+  <div class="card">
+    <div class="kv"><span>Stardew Valley 1.6</span><b style="color:var(--ok)">Installed ✓</b></div>
+    <div class="kv"><span>Touch layout pack “Strategy”</span><b style="color:var(--ok)">Installed ✓</b></div>
+    <div class="kv"><span>Unknown file (hash mismatch)</span><b style="color:var(--bad)">Blocked — not installed</b></div>
+  </div>
+</section>
+
+<!-- ================= PROFILES / CONTROLS ================= -->
+<section class="screen" id="s-profiles" aria-label="Control profiles">
+  <button class="back" onclick="go('settings')">‹&ensp;Settings</button>
+  <div class="eyebrow">Controls</div>
+  <h1>Control profiles</h1>
+  <p class="sub">Per-game touch layouts, gamepad mapping, and accessibility —
+  remapping never loses a binding: swapping two buttons swaps them.</p>
+
+  <div class="list" style="margin-top:20px">
+    <div class="card gold">
+      <div class="row"><span class="grow"><b style="font-size:16px">Action — right-hand buttons</b>
+        <span class="small" style="display:block">Dino Storm · Portal 2 · joystick left, A/B/X/Y right</span></span>
+        <span class="chip gold">Active</span></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary grow" style="min-height:48px" onclick="go('overlay')">Try it in-game</button>
+        <button class="btn ghost" style="min-height:48px" onclick="toast('Layout editor: drag any control, resize it, set opacity. Targets stay at least 48dp.')">Edit layout</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="grow"><b style="font-size:16px">Strategy — mouse &amp; keys</b>
+        <span class="small" style="display:block">Caesar III · Age of Empires II · pointer + hotkeys</span></span>
+        <button class="btn ghost" style="min-height:48px" onclick="toast('Strategy layout will be used for strategy games.')">Use</button></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="grow"><b style="font-size:16px">Gamepad — Xbox layout</b>
+        <span class="small" style="display:block">Bluetooth controller · deadzone 0.12 · rumble on</span></span>
+        <span class="chip ok">Connected</span></div>
+    </div>
+  </div>
+
+  <h2>Accessibility</h2>
+  <div class="card">
+    <div class="set-row">
+      <span class="grow"><h3>One-handed mode</h3>
+      <span class="small">Mirrors controls to one side of the screen</span></span>
+      <button class="switch" role="switch" aria-checked="false" aria-label="One-handed mode" data-pref="oneHanded" onclick="toggleSwitch(this)"></button>
+    </div>
+    <div class="set-row">
+      <span class="grow"><h3>Sticky buttons</h3>
+      <span class="small">Tap to hold, tap again to release</span></span>
+      <button class="switch" role="switch" aria-checked="false" aria-label="Sticky buttons" data-pref="sticky" onclick="toggleSwitch(this)"></button>
+    </div>
+    <div class="kv" style="margin-top:6px"><span>Control size</span><b id="ctlSize">100%</b></div>
+    <input type="range" min="80" max="150" step="10" value="100" aria-label="Control size" aria-describedby="ctlSize"
+      oninput="document.getElementById('ctlSize').textContent=this.value+'%'">
+    <div class="kv"><span>Control opacity</span><b id="ctlOpacity">85%</b></div>
+    <input type="range" min="30" max="100" step="5" value="85" aria-label="Control opacity" aria-describedby="ctlOpacity"
+      oninput="document.getElementById('ctlOpacity').textContent=this.value+'%'">
+    <p class="tiny">Menus and settings work with TalkBack and Switch Access.
+    The game surface itself is not claimed to be screen-reader accessible.</p>
+  </div>
+</section>
+
+<!-- ================= MODS / LOAD ORDER ================= -->
+<section class="screen" id="s-mods" aria-label="Mods and load order">
+  <button class="back" onclick="go('game')">‹&ensp;Game</button>
+  <div class="eyebrow">Mods</div>
+  <h1>Mods &amp; load order</h1>
+  <p class="sub">Mods are data-only by default. DreamPlay stages every file,
+  backs up any original it would overwrite, and keeps a rollback plan —
+  nothing is installed while a conflict is unresolved.</p>
+
+  <div class="notice warn" style="margin-top:18px" role="alert">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>
+    <div><b style="color:inherit">1 conflict to review:</b> “HD Textures” and “Classic UI” both
+    replace <span class="mono">data/ui/menu.dds</span>. The later-loading mod wins —
+    currently <b style="color:inherit">Classic UI</b>. Reorder below to change the winner.</div>
+  </div>
+
+  <h2>Load order <span class="small">(later wins)</span></h2>
+  <div class="list" id="modList" aria-label="Mods in load order"></div>
+  <p class="small" id="modAnnounce" role="status" style="margin-top:10px"></p>
+
+  <h2>Before anything installs</h2>
+  <div class="card">
+    <div class="steps">
+      <div class="step done"><span class="n">✓</span><div><h3>Staged &amp; hash-verified</h3>
+        <p class="small">Every file copied to staging and checked against its SHA-256</p></div></div>
+      <div class="step now" aria-current="step"><span class="n">2</span><div><h3>Originals backed up</h3>
+        <p class="small">Any game file a mod overwrites is backed up first</p></div></div>
+      <div class="step"><span class="n">3</span><div><h3>Installed in load order</h3>
+        <p class="small">Rollback restores originals and deletes only files the mod added</p></div></div>
+    </div>
+  </div>
+
+  <div class="notice info" style="margin-top:16px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>
+    <div>Missing dependencies and dependency cycles block installation with the
+    mod named. Executable mods stay off unless you accept the untrusted-code
+    warning in Pro — <b style="color:inherit">Wine is not a sandbox</b>.</div>
+  </div>
+  <div class="row" style="margin-top:18px">
+    <button class="btn primary grow" onclick="toast('Plan ready: stage, back up 1 original, install 3 mods in this order. Nothing runs yet.')">Review install plan</button>
+    <button class="btn ghost" onclick="confirmAction(this,()=>toast('Rolled back: originals restored, mod files removed, staging cleared.'))">Roll back all</button>
+  </div>
+</section>
+
+<!-- ================= PLUGIN PERMISSIONS ================= -->
+<section class="screen" id="s-plugins" aria-label="Plugin permissions">
+  <button class="back" onclick="go('pro')">‹&ensp;Pro</button>
+  <div class="eyebrow">Plugins · Pro</div>
+  <h1>Plugin permissions</h1>
+  <p class="sub">“Save Sync Helper” 1.2.0 asks for the capabilities below.
+  Plugins get nothing by default: a capability works only if the plugin
+  requested it, it can be granted at all, and you grant it here.</p>
+
+  <h2>Requested — your choice</h2>
+  <div class="card" id="pluginCaps">
+    <div class="set-row"><span class="grow"><h3>Read game metadata</h3>
+      <span class="small">Titles and setup names, never your files</span></span>
+      <button class="switch" role="switch" aria-checked="false" data-cap="READ_GAME_METADATA" aria-label="Grant read game metadata" onclick="toggleSwitch(this);syncPlugin()"></button></div>
+    <div class="set-row"><span class="grow"><h3>Write its own storage</h3>
+      <span class="small">Up to 10 MB, visible only to this plugin</span></span>
+      <button class="switch" role="switch" aria-checked="false" data-cap="WRITE_OWN_STORAGE" aria-label="Grant write own storage" onclick="toggleSwitch(this);syncPlugin()"></button></div>
+    <div class="set-row"><span class="grow"><h3>Network</h3>
+      <span class="small">Only these exact hosts, no wildcards: saves.example.com</span></span>
+      <button class="switch" role="switch" aria-checked="false" data-cap="NETWORK" aria-label="Grant network to saves.example.com" onclick="toggleSwitch(this);syncPlugin()"></button></div>
+    <div class="set-row"><span class="grow"><h3>Show notifications</h3>
+      <span class="small">Through DreamPlay, never directly</span></span>
+      <button class="switch" role="switch" aria-checked="false" data-cap="SHOW_NOTIFICATION" aria-label="Grant show notifications" onclick="toggleSwitch(this);syncPlugin()"></button></div>
+  </div>
+
+  <h2>Never granted to any plugin</h2>
+  <div class="card">
+    <div class="kv"><span>Run programs / native code</span><b style="color:var(--bad)">Refused</b></div>
+    <div class="kv"><span>Read credentials or store tokens</span><b style="color:var(--bad)">Refused</b></div>
+    <div class="kv"><span>Files outside its sandbox</span><b style="color:var(--bad)">Refused</b></div>
+    <div class="kv"><span>Modify game files / other plugins’ data</span><b style="color:var(--bad)">Refused</b></div>
+    <p class="tiny" style="margin-top:10px">If a plugin asks for these, DreamPlay shows the
+    refusal here instead of hiding it — and there is no switch to override it.</p>
+  </div>
+
+  <h2>Hard quotas</h2>
+  <div class="card">
+    <div class="kv"><span>Memory</span><b>64 MB max</b></div>
+    <div class="kv"><span>Runtime per call</span><b>5 s max</b></div>
+    <div class="kv"><span>Own storage</span><b>10 MB max</b></div>
+    <div class="kv"><span>Network hosts</span><b>8 exact hosts max</b></div>
+    <p class="small" style="margin-top:10px">Over-quota plugins are stopped and named,
+    never silently clamped. Grants can be revoked here at any time.</p>
+  </div>
+  <p class="small" id="pluginSummary" role="status" style="margin-top:16px">Nothing granted yet — the plugin cannot run.</p>
+  <button class="btn danger block" style="margin-top:10px"
+    onclick="confirmAction(this,()=>{document.querySelectorAll('#pluginCaps .switch.on').forEach(x=>toggleSwitch(x));syncPlugin();toast('All grants revoked. The plugin is stopped.')})">Revoke everything</button>
+</section>
+
+<!-- ================= STREAMING (OWN PC) ================= -->
+<section class="screen" id="s-streaming" aria-label="Stream from your own PC">
+  <button class="back" onclick="go('settings')">‹&ensp;Settings</button>
+  <div class="eyebrow">Streaming</div>
+  <h1>Stream from my PC</h1>
+  <p class="sub">Play on this phone, run on <b>your own</b> Windows or Linux PC
+  on your home network. No cloud service, no account, no relay — rented or
+  public hosts are refused.</p>
+
+  <div class="card" style="margin-top:18px">
+    <label class="small" for="streamAddr"><b>PC address on your network</b></label>
+    <input class="text-input" id="streamAddr" style="margin:8px 0 6px" inputmode="url"
+      autocomplete="off" autocapitalize="none" spellcheck="false"
+      placeholder="192.168.1.20 or gaming-pc.local" aria-describedby="streamAddrHint streamAddrErr">
+    <p class="tiny" id="streamAddrHint">Private/local addresses only: 192.168.x.x, 10.x.x.x,
+    172.16–31.x.x, a .local name, or a LAN hostname. URLs and public IPs are refused.</p>
+    <p class="small" id="streamAddrErr" role="alert" hidden style="color:var(--bad);margin-top:8px"></p>
+    <div class="divider"></div>
+    <label class="small" for="streamPin"><b>Pairing PIN shown on the PC</b></label>
+    <input class="text-input" id="streamPin" style="margin:8px 0 6px" inputmode="numeric"
+      autocomplete="one-time-code" maxlength="6" placeholder="4–6 digits"
+      aria-describedby="streamPinHint">
+    <p class="tiny" id="streamPinHint">Entered once to pair. The PIN is never stored —
+    only the paired/not-paired state is kept.</p>
+    <button class="btn primary block" style="margin-top:16px" onclick="pairStream()">Pair with this PC</button>
+    <p class="small" id="streamState" role="status" style="margin-top:12px">Not paired yet.</p>
+  </div>
+
+  <h2>Recommended for this phone</h2>
+  <div class="card gold">
+    <div class="kv"><span>Resolution</span><b>1280×720</b></div>
+    <div class="kv"><span>Frame rate</span><b>30 FPS — above this can overheat</b></div>
+    <div class="kv"><span>Bitrate</span><b>20 Mbps max on this screen</b></div>
+    <div class="kv"><span>Codec</span><b>H.264 / H.265 — AV1 is not reliable on Adreno 610</b></div>
+    <p class="small" style="margin-top:10px">Asking for more is warned about with the reason,
+    never silently changed. HDR streaming is not recommended on this device.</p>
+  </div>
+</section>
+
+<!-- ================= ENCRYPTED SYNC / CONFLICT ================= -->
+<section class="screen" id="s-sync" aria-label="Encrypted sync">
+  <button class="back" onclick="go('settings')">‹&ensp;Settings</button>
+  <div class="eyebrow">Encrypted sync</div>
+  <h1>Sync conflict</h1>
+  <p class="sub">Your setups are end-to-end encrypted — only ciphertext leaves
+  this phone. Both sides changed since the last sync, so DreamPlay stops and
+  asks. No winner is ever picked for you.</p>
+
+  <div class="notice warn" style="margin-top:18px" role="alert">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>
+    <div><b style="color:inherit">This phone</b> is at revision 14 and the
+    <b style="color:inherit">synced copy</b> is at revision 13; both moved past revision 12.
+    Whichever you choose, the other version is kept aside — not deleted.</div>
+  </div>
+
+  <h2>Choose what happens</h2>
+  <div class="list" role="group" aria-label="Conflict resolution choices">
+    <button class="card choice" style="text-align:left" aria-pressed="false" data-sync="local" onclick="pickSync(this)">
+      <b style="font-size:16px">Keep this phone’s version</b>
+      <span class="small" style="display:block;margin-top:4px">Uploads revision 15 from here.
+      The synced copy is kept aside, not deleted.</span></button>
+    <button class="card choice" style="text-align:left" aria-pressed="false" data-sync="remote" onclick="pickSync(this)">
+      <b style="font-size:16px">Keep the synced version</b>
+      <span class="small" style="display:block;margin-top:4px">Downloads it here.
+      This phone’s version is kept aside, not deleted.</span></button>
+    <button class="card choice" style="text-align:left" aria-pressed="false" data-sync="both" onclick="pickSync(this)">
+      <b style="font-size:16px">Keep both, merge by hand</b>
+      <span class="small" style="display:block;margin-top:4px">Both versions stay side by side.
+      Nothing is uploaded or overwritten until you finish.</span></button>
+  </div>
+  <p class="small" id="syncHint" style="margin-top:12px">Pick an option to continue — sync stays paused until you do.</p>
+  <button class="btn primary block" id="syncApply" disabled aria-describedby="syncHint"
+    style="margin-top:12px" onclick="applySync()">Apply my choice</button>
+
+  <div class="card" style="margin-top:18px">
+    <div class="kv"><span>Encryption</span><b>Passphrase-derived key, on-device</b></div>
+    <div class="kv"><span>What leaves the phone</span><b>Ciphertext only</b></div>
+    <div class="kv"><span>Forgotten passphrase</span><b style="color:var(--warn)">Cannot be recovered by DreamPlay</b></div>
+  </div>
+</section>
+</main>
+
+<nav class="bottom" aria-label="Main navigation">
+  <button data-nav="home" onclick="go('home')">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 8-7 8 7v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20Z"/></svg>Home</button>
+  <button data-nav="library" onclick="go('library')">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16M10.5 4v16M15 5.2l3.4 14.6M4.5 20h15"/></svg>Library</button>
+  <button data-nav="stores" onclick="go('stores')">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5 5.4 4h13.2L20 8.5a3.4 3.4 0 0 1-6.8 0 3.4 3.4 0 0 1-6.4 0A3.4 3.4 0 0 1 4 8.5Z"/><path d="M5.5 12.5V20h13v-7.5"/></svg>Stores</button>
+  <button data-nav="linux" onclick="go('linux')">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.2"/><path d="M7.5 21c.6-3.4 2.3-5 4.5-5s3.9 1.6 4.5 5M9.8 7.6h.1M14.1 7.6h.1M10.8 10.2c.8.6 1.6.6 2.4 0"/></svg>Linux</button>
+  <button data-nav="settings" onclick="go('settings')">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M18 6l-2.1 2.1M8.1 15.9 6 18"/></svg>Settings</button>
+</nav>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* Sample data — mirrors core Library.Entry + CompatProfile + PerfMetrics.
+   Performance values are illustrative design data, labelled as measured
+   in-app only when a real session produced them. */
+const GAMES = [
+ {id:"dino", title:"Dino Storm", platform:"windows", kind:"DX9 · online", state:"ready",
+  art:"linear-gradient(135deg,#3A2A6B,#7A4A2B 55%,#C98A3B)", size:"2.1 GB",
+  setup:"DXVK-Sarek · 960×540 · 30 FPS cap", why:"DX9 title on Vulkan 1.1 — Sarek is the supported path for Adreno 610.",
+  median:"24 FPS", low:"15 FPS", temp:"44.1 °C", when:"Yesterday, 32 min session"},
+ {id:"caesar", title:"Caesar III", platform:"windows", kind:"DirectDraw · classic", state:"ready",
+  art:"linear-gradient(135deg,#5B3A1E,#A9743B 60%,#D9B36A)", size:"388 MB",
+  setup:"WineD3D · 800×600 · 30 FPS cap", why:"DirectDraw games run best without DXVK.",
+  median:"30 FPS (capped)", low:"29 FPS", temp:"39.8 °C", when:"3 days ago, 48 min session"},
+ {id:"aoe", title:"Age of Empires II", platform:"windows", kind:"DX9 · strategy", state:"ready",
+  art:"linear-gradient(135deg,#1E3A5B,#2E6B8A 60%,#7FB2F0)", size:"4.6 GB",
+  setup:"DXVK-Sarek · 960×540 · mouse + hotkeys", why:"DX9 with a strategy layout; pointer precision over frame rate.",
+  median:"28 FPS", low:"21 FPS", temp:"42.3 °C", when:"Last week, 55 min session"},
+ {id:"skyrim", title:"Skyrim — Legendary Ed.", platform:"windows", kind:"DX11 · light", state:"attention",
+  art:"linear-gradient(135deg,#14243E,#33507A 55%,#9DB8D9)", size:"7.9 GB",
+  setup:"Needs repair — wrong DXVK build", why:"Current setup needs newer Vulkan than Adreno 610 provides. See Repair.",
+  median:"Not measured", low:"—", temp:"—", when:"Last launch failed at black screen"},
+ {id:"witcher", title:"The Witcher", platform:"windows", kind:"DX9 · RPG", state:"ready",
+  art:"linear-gradient(135deg,#2A2A32,#5B4A3A 60%,#B08A5A)", size:"9.4 GB",
+  setup:"DXVK-Sarek · 800×600 · 30 FPS cap", why:"Heavy DX9 scenes: lower resolution keeps heat and frame time steady.",
+  median:"22 FPS", low:"14 FPS", temp:"45.0 °C", when:"5 days ago, 40 min session"},
+ {id:"portal", title:"Portal 2", platform:"windows", kind:"DX9 · puzzle", state:"installing",
+  art:"linear-gradient(135deg,#123A4A,#1E7A8A 60%,#F0A84B)", size:"11.2 GB",
+  setup:"Installing — 62%", why:"Setup is chosen after files verify; nothing runs unverified.",
+  median:"Not measured yet", low:"—", temp:"—", when:"First launch pending"},
+ {id:"stardew", title:"Stardew Valley", platform:"linux", kind:"Linux · native ARM64", state:"ready",
+  art:"linear-gradient(135deg,#2E5B34,#6BA84B 60%,#F5D67B)", size:"640 MB",
+  setup:"Native ARM64 · no translation", why:"A native build exists, so DreamPlay prefers it over translation.",
+  median:"60 FPS (capped)", low:"58 FPS", temp:"38.4 °C", when:"Yesterday, 1 h session"},
+ {id:"factorio", title:"Factorio", platform:"linux", kind:"Linux · x86 translated", state:"queued",
+  art:"linear-gradient(135deg,#4A2E1E,#8A5A2E 60%,#E8B84B)", size:"1.8 GB",
+  setup:"Queued download", why:"Light x86 Linux title via translation; measured after install.",
+  median:"Not measured yet", low:"—", temp:"—", when:"—"},
+];
+const STATE = {ready:["Ready","var(--ok)"],attention:["Needs attention","var(--warn)"],
+  installing:["Installing","var(--info)"],queued:["Queued","var(--faint)"]};
+let libFilter = "all";
+
+function cardHTML(g){
+  const [label,color] = STATE[g.state];
+  return `<button class="game-card" data-id="${g.id}" onclick="openGame('${g.id}')" aria-label="${g.title}, ${label}">
+    <span class="cover" style="background:${g.art};display:flex">
+      <span class="initial">${g.title[0]}</span>
+      <span class="chip" style="background:rgba(7,10,26,.66);color:#FFE9AE;border-color:rgba(245,214,123,.35)">${g.kind}</span>
+    </span>
+    <span class="meta" style="display:block">
+      <span class="card-title">${g.title}</span>
+      <span class="row" style="margin-top:7px">
+        <span class="small grow" style="display:flex;align-items:center;gap:7px">
+        <span class="state-dot" style="background:${color}"></span>${label}<br>${g.size}</span>
+        ${g.state==="ready" ? '<span class="play-circle" aria-hidden="true">▶</span>' : ''}</span>
+    </span></button>`;
+}
+function renderLibrary(){
+  const q = (document.getElementById("libSearch").value || "").toLowerCase();
+  const list = GAMES.filter(g =>
+    (libFilter==="all" || g.platform===libFilter ||
+     (libFilter==="ready" && g.state==="ready") ||
+     (libFilter==="attention" && g.state==="attention")) &&
+    g.title.toLowerCase().includes(q));
+  document.getElementById("gameGrid").innerHTML = list.map(cardHTML).join("");
+  document.getElementById("libEmpty").hidden = list.length > 0;
+  document.getElementById("gameGrid").hidden = list.length === 0;
+  document.getElementById("libCount").textContent =
+    list.length + (list.length===1 ? " game" : " games") +
+    (q ? ' matching \u201c'+q+'\u201d' : "");
+  document.getElementById("libClear").hidden = !q;
+  try{ localStorage.setItem("dreamplay.lib", JSON.stringify({q:q,f:libFilter})); }catch(e){}
+}
+function filterLibrary(){ renderLibrary(); }
+function setFilter(btn){
+  document.querySelectorAll("#libFilters button").forEach(b=>{
+    b.classList.toggle("on", b===btn);
+    b.setAttribute("aria-pressed", b===btn);
+  });
+  libFilter = btn.dataset.f; renderLibrary();
+}
+function clearSearch(){
+  const i = document.getElementById("libSearch"); i.value = "";
+  renderLibrary(); i.focus();
+}
+document.getElementById("homeGrid").innerHTML =
+  GAMES.filter(g=>g.state==="ready").slice(0,4).map(cardHTML).join("");
+document.getElementById("linuxGrid").innerHTML =
+  GAMES.filter(g=>g.platform==="linux").map(cardHTML).join("");
+
+let currentGame = GAMES[0];
+function openGame(id){ location.hash = "game/" + id; }
+function fillGame(id){
+  const g = GAMES.find(x=>x.id===id) || GAMES[0]; currentGame = g;
+  document.getElementById("gameArt").style.background = g.art;
+  document.getElementById("gameTitle").textContent = g.title;
+  document.getElementById("gameMeta").textContent =
+    `${g.kind} · ${g.size} · ${STATE[g.state][0]}`;
+  document.getElementById("gameChips").innerHTML =
+    `<span class="chip gold">${g.platform==="linux"?"Linux":"Windows"}</span>` +
+    (g.state==="attention" ? `<span class="chip warn">Needs repair</span>` : `<span class="chip ok">Set up for this phone</span>`);
+  document.getElementById("gameSetup").innerHTML =
+    `<div class="kv"><span>Configuration</span><b>${g.setup}</b></div>
+     <div class="kv"><span>Why</span><b>${g.why}</b></div>
+     <p class="tiny" style="margin-top:10px">Chosen automatically from the game and this
+     device. The last known-good setup is kept for instant rollback.</p>`;
+  document.getElementById("perfMedian").textContent = g.median;
+  document.getElementById("perfLow").textContent = g.low;
+  document.getElementById("perfTemp").textContent = g.temp;
+  document.getElementById("perfWhen").textContent = g.when;
+  const play = document.getElementById("gamePlayBtn");
+  if(g.state==="attention"){ play.textContent="Repair first"; play.onclick=()=>go("repair"); }
+  else if(g.state!=="ready"){ play.textContent="See download"; play.onclick=()=>go("downloads"); }
+  else { play.innerHTML="▶&ensp;Play"; play.onclick=()=>go("overlay"); }
+}
+
+/* ---------- navigation (hash-routed, deep-linkable for screenshots) ---------- */
+const SCREENS = ["home","library","game","add","setup","install","overlay","repair","stores",
+  "linux","pro","settings","downloads","profiles","mods","plugins","streaming","sync"];
+const NAV_FOR = {home:"home",library:"library",game:"library",add:"library",setup:"library",
+  install:"home",overlay:"home",repair:"home",stores:"stores",linux:"linux",pro:"settings",
+  settings:"settings",downloads:"home",profiles:"settings",mods:"library",
+  plugins:"settings",streaming:"settings",sync:"settings"};
+function go(name){ location.hash = name; }
+function show(route, moveFocus){
+  const parts = String(route || "home").split("/");
+  let name = parts[0];
+  if(!SCREENS.includes(name)){ name = "home"; if(route) toast("That screen does not exist — showing Home.", true); }
+  if(name === "game") fillGame(parts[1] || currentGame.id);
+  document.body.dataset.screen = name;
+  document.querySelectorAll(".screen").forEach(s =>
+    s.classList.toggle("active", s.id === "s-"+name));
+  document.querySelectorAll("nav.bottom button").forEach(b => {
+    const on = b.dataset.nav === NAV_FOR[name];
+    b.classList.toggle("on", on);
+    if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+  });
+  window.scrollTo(0,0);
+  if(moveFocus){
+    const h = document.querySelector("#s-"+name+" h1");
+    if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+  }
+  if(name==="install") runInstall();
+}
+addEventListener("hashchange", ()=>show(location.hash.replace("#","") || "home", true));
+
+/* ---------- Simple / Pro ---------- */
+function setMode(pro, quiet){
+  document.body.classList.toggle("pro", pro);
+  document.getElementById("modeSimple").classList.toggle("on", !pro);
+  document.getElementById("modePro").classList.toggle("on", pro);
+  document.getElementById("modeSimple").setAttribute("aria-pressed", !pro);
+  document.getElementById("modePro").setAttribute("aria-pressed", pro);
+  try{ localStorage.setItem("dreamplay.mode", pro ? "pro" : "simple"); }catch(e){}
+  if(quiet) return;
+  toast(pro ? "Pro mode: full control, still validated for this device."
+            : "Simple mode: safe defaults, plain language.");
+}
+function segPick(btn){
+  btn.parentElement.querySelectorAll("button").forEach(b=>{
+    b.classList.toggle("on", b===btn);
+    b.setAttribute("aria-pressed", b===btn);
+  });
+}
+function toggleSwitch(sw){
+  const on = sw.classList.toggle("on");
+  sw.setAttribute("aria-checked", on);
+  if(sw.dataset.pref){
+    try{ localStorage.setItem("dreamplay.pref."+sw.dataset.pref, on ? "1" : "0"); }catch(e){}
+  }
+}
+/* Destructive actions need a second, deliberate tap. */
+function confirmAction(btn, fn){
+  if(btn.dataset.armed){
+    delete btn.dataset.armed; btn.innerHTML = btn.dataset.label; fn(); return;
+  }
+  btn.dataset.armed = "1"; btn.dataset.label = btn.innerHTML;
+  btn.textContent = "Tap again to confirm";
+  toast("This cannot be undone from here. Tap again to confirm.", true);
+  setTimeout(()=>{ if(btn.dataset.armed){ delete btn.dataset.armed;
+    btn.innerHTML = btn.dataset.label; } }, 4000);
+}
+function dismissThermal(){
+  document.getElementById("thermalNote").hidden = true;
+  try{ sessionStorage.setItem("dreamplay.thermalDismissed","1"); }catch(e){}
+}
+function toggleDownload(btn){
+  const paused = btn.getAttribute("aria-pressed") !== "true";
+  btn.setAttribute("aria-pressed", paused);
+  btn.textContent = paused ? "Resume" : "Pause";
+  document.getElementById("dlDetail").textContent = paused
+    ? "Paused at 6.9 GB of 11.2 GB — resumes where it stopped, even after a restart"
+    : "6.9 GB of 11.2 GB · 8.4 MB/s";
+  toast(paused ? "Download paused." : "Download resumed.");
+}
+function syncEpic(){
+  const ok = document.getElementById("epicAck").classList.contains("on");
+  document.getElementById("epicBtn").disabled = !ok;
+}
+function proGraphicsCheck(sel){
+  if(sel.value === "dx12"){
+    toast("Refused: DirectX 12 / VKD3D is not available on Adreno 610. Keeping DXVK-Sarek.", true);
+    sel.selectedIndex = 0;
+  }
+}
+function applyFix(btn){
+  btn.disabled = true; btn.setAttribute("aria-busy","true");
+  btn.textContent = "Applying and testing…";
+  setTimeout(()=>{ btn.removeAttribute("aria-busy");
+    btn.textContent = "Fixed — self-test passed ✓";
+    toast("Skyrim now reaches the menu at 960×540. New setup saved as last known-good.");
+  }, 1400);
+}
+
+/* ---------- install simulation ---------- */
+let installTimer = null, installPct = 0, installPaused = false;
+function startInstall(){ installPct = 0; go("install"); }
+function runInstall(){
+  clearInterval(installTimer); installPaused = false;
+  document.getElementById("installPause").textContent = "Pause";
+  document.getElementById("installDone").hidden = true;
+  document.getElementById("installPlay").disabled = true;
+  const phases = [[0,"Verifying components","Signatures and hashes checked before use"],
+    [34,"Copying game files","Into this game’s own container"],
+    [78,"Running self-test","Picture, sound, controls, save folder"]];
+  installTimer = setInterval(()=>{
+    if(installPaused) return;
+    installPct = Math.min(100, installPct + 2);
+    const phase = [...phases].reverse().find(p=>installPct>=p[0]);
+    document.getElementById("installBar").style.width = installPct+"%";
+    document.getElementById("installProgress").setAttribute("aria-valuenow", installPct);
+    document.getElementById("installPct").textContent = installPct+"%";
+    document.getElementById("installPhase").textContent = phase[1];
+    document.getElementById("installDetail").textContent = phase[2];
+    document.getElementById("installEta").textContent =
+      installPct>=100 ? "Done" : "≈ "+Math.max(1,Math.round((100-installPct)/14))+" min left";
+    document.querySelectorAll("#installSteps .step").forEach((s,i)=>{
+      const doneAt = [34,78,100][i];
+      s.className = "step" + (installPct>=doneAt ? " done" :
+        (i===0 || installPct>=[34,78][i-1]) ? " now" : "");
+      if(s.classList.contains("now")) s.setAttribute("aria-current","step");
+      else s.removeAttribute("aria-current");
+      if(installPct>=doneAt) s.querySelector(".n").textContent = "✓";
+    });
+    if(installPct>=100){
+      clearInterval(installTimer);
+      document.getElementById("installDone").hidden = false;
+      document.getElementById("installPlay").disabled = false;
+      const p = document.getElementById("installPause");
+      p.textContent = "Installed ✓"; p.disabled = true;
+    }
+  }, 110);
+}
+function cancelInstall(){
+  clearInterval(installTimer); installTimer = null; installPct = 0;
+}
+function toggleInstall(){
+  if(installPct>=100) return;
+  installPaused = !installPaused;
+  document.getElementById("installPause").textContent = installPaused ? "Resume" : "Pause";
+}
+
+/* ---------- overlay: joystick, buttons, HUD ---------- */
+(function(){
+  const stick = document.getElementById("stick"), nub = document.getElementById("nub");
+  let drag = null;
+  stick.addEventListener("pointerdown", e=>{ drag = e.pointerId; stick.setPointerCapture(drag); move(e); });
+  stick.addEventListener("pointermove", e=>{ if(drag===e.pointerId) move(e); });
+  const end = ()=>{ drag = null; nub.style.transform = "translate(-50%,-50%)"; };
+  stick.addEventListener("pointerup", end); stick.addEventListener("pointercancel", end);
+  let kx = 0, ky = 0;
+  stick.addEventListener("keydown", e=>{
+    const step = 14, max = stick.getBoundingClientRect().width/2 - 30;
+    if(e.key==="ArrowLeft") kx = Math.max(-max, kx-step);
+    else if(e.key==="ArrowRight") kx = Math.min(max, kx+step);
+    else if(e.key==="ArrowUp") ky = Math.max(-max, ky-step);
+    else if(e.key==="ArrowDown") ky = Math.min(max, ky+step);
+    else return;
+    e.preventDefault();
+    nub.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
+  });
+  function move(e){
+    const r = stick.getBoundingClientRect(), max = r.width/2 - 30;
+    let dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2);
+    const d = Math.hypot(dx,dy); if(d > max){ dx *= max/d; dy *= max/d; }
+    nub.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  }
+  document.querySelectorAll(".pad button").forEach(b=>{
+    const on = e=>{ e.preventDefault(); b.classList.add("pressed"); };
+    const off = ()=>b.classList.remove("pressed");
+    b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off);
+    b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off);
+  });
+  let t = 0;
+  setInterval(()=>{
+    if(!document.getElementById("s-overlay").classList.contains("active")) return;
+    t++;
+    const fps = 24 + Math.round(Math.sin(t/3)*2);
+    document.getElementById("hudFps").textContent = fps + " FPS";
+    document.getElementById("hudFrame").textContent = Math.round(1000/fps) + " ms";
+    const temp = 43.6 + Math.min(1.8, t*0.02);
+    const el = document.getElementById("hudTemp");
+    el.textContent = temp.toFixed(1) + " °C";
+    el.classList.toggle("hot", temp >= 45);
+  }, 900);
+})();
+
+/* ---------- toast ---------- */
+let toastTimer = null;
+function toast(msg, assertive){
+  const el = document.getElementById("toast");
+  el.setAttribute("aria-live", assertive ? "assertive" : "polite");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 3400);
+}
+
+
+/* ---------- mods: load-order planner (Mods core) ---------- */
+let MODS = [
+ {id:"hd-textures", name:"HD Textures", ver:"2.1", files:412, size:"860 MB", note:"Data-only"},
+ {id:"classic-ui", name:"Classic UI", ver:"1.4", files:38, size:"12 MB",
+  note:"Wins data/ui/menu.dds at this order"},
+ {id:"extra-quests", name:"Extra Quests", ver:"0.9", files:96, size:"44 MB",
+  note:"Needs HD Textures — present"},
+];
+function renderMods(){
+  document.getElementById("modList").innerHTML = MODS.map((m,i)=>`
+    <div class="card"><div class="row">
+      <span class="chip gold" aria-hidden="true">${i+1}</span>
+      <span class="grow"><b>${m.name}</b> <span class="small">v${m.ver} · ${m.files} files · ${m.size}</span>
+      <span class="small" style="display:block">${m.note}</span></span>
+      <button class="order-btn" aria-label="Move ${m.name} earlier in load order"
+        ${i===0?"disabled":""} onclick="moveMod(${i},-1)">↑</button>
+      <button class="order-btn" aria-label="Move ${m.name} later in load order"
+        ${i===MODS.length-1?"disabled":""} onclick="moveMod(${i},1)">↓</button>
+    </div></div>`).join("");
+}
+function moveMod(i, d){
+  const j = i + d; if(j < 0 || j >= MODS.length) return;
+  [MODS[i], MODS[j]] = [MODS[j], MODS[i]];
+  const winner = MODS.findIndex(m=>m.id==="classic-ui") >
+                 MODS.findIndex(m=>m.id==="hd-textures") ? "Classic UI" : "HD Textures";
+  MODS.forEach(m=>{ if(m.id==="classic-ui"||m.id==="hd-textures")
+    m.note = (m.name===winner ? "Wins" : "Loses") + " data/ui/menu.dds at this order"; });
+  renderMods();
+  document.getElementById("modAnnounce").textContent =
+    "Load order: " + MODS.map(m=>m.name).join(", ") +
+    ". " + winner + " now wins data/ui/menu.dds.";
+  const btns = document.querySelectorAll("#modList .order-btn");
+  if(btns[j*2 + (d>0?1:0)] && !btns[j*2 + (d>0?1:0)].disabled)
+    btns[j*2 + (d>0?1:0)].focus();
+}
+
+/* ---------- plugins: deny-by-default grants (WasmPluginPolicy core) ---------- */
+function syncPlugin(){
+  const granted = [...document.querySelectorAll("#pluginCaps .switch.on")]
+    .map(x=>x.dataset.cap);
+  document.getElementById("pluginSummary").textContent = granted.length
+    ? "Granted: " + granted.join(", ") +
+      ". Everything else stays denied, with the reason shown above."
+    : "Nothing granted yet — the plugin cannot run.";
+}
+
+/* ---------- streaming: own PC, private address only (StreamingConfig core) ---------- */
+function streamAddressError(a){
+  a = (a || "").trim().toLowerCase();
+  if(!a) return "Enter your PC's address on your home network.";
+  if(/:\/\//.test(a) || /[\/@:?# ]/.test(a))
+    return "That looks like a URL. Enter a plain private IP or local hostname — no scheme, path, or credentials.";
+  if(/(amazonaws|azure|googleusercontent|cloudfront|geforce|stadia|xcloud|shadow\.tech|paperspace|vortex)/.test(a))
+    return "Cloud streaming services are not supported. Stream only from a PC you own.";
+  if(a === "localhost" || a.endsWith(".local")) return "";
+  const p = a.split(".");
+  if(p.length === 4 && p.every(x=>/^\d{1,3}$/.test(x) && +x <= 255)){
+    const o1 = +p[0], o2 = +p[1];
+    const priv = o1===10 || (o1===172 && o2>=16 && o2<=31) ||
+      (o1===192 && o2===168) || (o1===100 && o2>=64 && o2<=127) || o1===127;
+    return priv ? "" :
+      "Only private/local network addresses are allowed, not a public IP.";
+  }
+  if(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(a)) return "";
+  return "Use a private IP, a .local name, or a LAN hostname like gaming-pc.";
+}
+function pairStream(){
+  const addr = document.getElementById("streamAddr");
+  const pin = document.getElementById("streamPin");
+  const err = document.getElementById("streamAddrErr");
+  const problem = streamAddressError(addr.value);
+  if(problem){
+    err.textContent = problem; err.hidden = false;
+    addr.setAttribute("aria-invalid","true"); addr.focus();
+    toast("Address refused: " + problem, true); return;
+  }
+  err.hidden = true; addr.removeAttribute("aria-invalid");
+  if(!/^[0-9]{4,6}$/.test(pin.value)){
+    pin.setAttribute("aria-invalid","true"); pin.focus();
+    toast("The pairing PIN is 4–6 digits, shown on your PC.", true); return;
+  }
+  pin.removeAttribute("aria-invalid"); pin.value = "";
+  document.getElementById("streamState").textContent =
+    "Paired with " + addr.value.trim() + " at 1280×720, 30 FPS, H.265. " +
+    "The PIN was not stored.";
+  toast("Paired. Streaming stays on your home network.");
+}
+
+/* ---------- sync conflict: explicit choice only (EncryptedSync core) ---------- */
+let syncChoice = null;
+function pickSync(btn){
+  document.querySelectorAll("[data-sync]").forEach(b=>
+    b.setAttribute("aria-pressed", b===btn));
+  syncChoice = btn.dataset.sync;
+  document.getElementById("syncApply").disabled = false;
+  document.getElementById("syncHint").textContent = {
+    local:"This phone uploads as revision 15; the synced copy is kept aside.",
+    remote:"The synced version downloads here; this phone's copy is kept aside.",
+    both:"Both versions stay side by side; nothing uploads until you merge."
+  }[syncChoice];
+}
+function applySync(){
+  if(!syncChoice) return;
+  toast("Done — " + document.getElementById("syncHint").textContent);
+  document.getElementById("syncHint").textContent =
+    "Resolved. The version you did not pick is kept aside, not deleted.";
+  document.getElementById("syncApply").disabled = true;
+}
+
+/* ---------- restore persisted UI state ---------- */
+try{
+  const lib = JSON.parse(localStorage.getItem("dreamplay.lib") || "null");
+  if(lib){
+    document.getElementById("libSearch").value = lib.q || "";
+    const b = document.querySelector('#libFilters button[data-f="'+lib.f+'"]');
+    if(b) setFilter(b);
+  }
+  document.querySelectorAll(".switch[data-pref]").forEach(sw=>{
+    const v = localStorage.getItem("dreamplay.pref."+sw.dataset.pref);
+    if(v !== null && (v === "1") !== sw.classList.contains("on")) toggleSwitch(sw);
+  });
+  if(sessionStorage.getItem("dreamplay.thermalDismissed"))
+    document.getElementById("thermalNote").hidden = true;
+}catch(e){}
+document.querySelector(".search").addEventListener("click", e => {
+  if(!e.target.closest("button")) document.getElementById("libSearch").focus();
+});
+renderMods();
+renderLibrary();
+fillGame("dino");
+show(location.hash.replace("#","") || "home", false);
+if(new URLSearchParams(location.search).get("pro")==="1") setMode(true, true);
+else { try{ if(localStorage.getItem("dreamplay.mode")==="pro") setMode(true, true); }catch(e){} }
+</script>
+</body>
+</html>

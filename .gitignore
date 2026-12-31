@@ -1,0 +1,33 @@
+# DreamPlay — never commit secrets or local build state
+*.keystore
+*.jks
+*.password
+*password*
+local.properties
+.env
+.env.*
+*.pem
+*.key
+# Build outputs
+build/
+app/app/build/
+.gradle/
+# Dropped installable components (do not re-add; see SBOM verdict dropped)
+installable_components/box64/box64-0.3.5.tzst
+installable_components/box64/box64-0.3.7.tzst
+installable_components/turnip/turnip-24.1.0.tzst
+installable_components/turnip/turnip-25.0.0.tzst
+installable_components/turnip/turnip-26.0.3.tzst
+installable_components/wined3d/wined3d-10.0.tzst
+installable_components/wined3d/wined3d-4.21.tzst
+installable_components/wined3d/wined3d-7.8.tzst
+*.p12
+*.pfx
+id_rsa*
+
+# Fetched helper tools (tools/fetch_tools.py; pinned in tools/tools.json,
+# binaries/archives are never committed)
+tools/bin/
+tools/downloads/
+tools/lane-index.json
+__pycache__/

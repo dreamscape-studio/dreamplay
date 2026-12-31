@@ -1,0 +1,9 @@
+# Opt-in syntax-aware merge driver (Mergiraf, separate GPL-3.0-only
+# binary, not vendored). Without the local git config in
+# patches/README.md of the tools lane, Git falls back to its default
+# line merge. Compile/test after every auto-resolved merge.
+*.java merge=mergiraf
+*.json merge=mergiraf
+*.yaml merge=mergiraf
+*.yml merge=mergiraf
+*.xml merge=mergiraf
