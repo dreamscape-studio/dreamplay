@@ -80,9 +80,11 @@ file; nothing is written).
   and corrected.
 - Bundle missing licence files: **0** (10 X11 `COPYING` vendored
   byte-identical from hash+PGP-verified candidate tarballs
-  2026-12-31, bundle 10 -> 0 measured; components stay UNPINNED /
-  candidate-not-pinned, shipped-binary equivalence NOT proven until
-  the rebuild swap); `--require-pinned` still fails on the unpinned
+  2026-12-31, bundle 10 -> 0 measured; pins/env flipped to pinned /
+  pinned-source 2026-12-31 Q67 after x11-rebuild run 52990451682
+  GREEN symbol-gate 10/10, verified SPDX 10/10 with LicenseRef forms
+  for libxext/libxi; rootfs-manifest components + shipped binaries
+  not yet swapped, B3 repack owed); `--require-pinned` still fails on the unpinned
   components. X11 rebuild packet in-repo: `build_x11.sh`,
   `x11-rebuild-pins.json`, `symbol_gate.py`, `x11-rebuild.yml`
   (paste source; workflow push 403) — see
@@ -97,8 +99,8 @@ file; nothing is written).
   esync SHA-256 3e76e6009b30e2c4af17134672f332e7ae29b6e6861628da98868df621132269
   at wine-tkg-git 1213b9c9, 57 patches, PGP step included) — see
   `docs/WINE-ROUTE.md`; apply/build/device NOT TESTED.
-  X11 candidates fetch-verified 10/10 hash+PGP in staging, manifest
-  pinning waits for the rebuild. Coverage is not a licence;
+  X11 candidates fetch-verified 10/10 hash+PGP in staging; pins/env
+  pin-flip done Q67, manifest swap waits for the B3 repack. Coverage is not a licence;
   device NOT TESTED.
 
 ## Landing / next steps

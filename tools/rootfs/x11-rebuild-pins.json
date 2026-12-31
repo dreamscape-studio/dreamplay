@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "status": "candidate-not-pinned",
- "note": "Provenance only after Actions rebuild replaces shipped binaries and symbol-superset gate passes 10/10. COPYING vendored 2026-12-31 byte-identical from hash+PGP-verified candidate tarballs (bundle missing 10 -> 0); licence-text vendoring only, no provenance flip. SPDX expressions are Q01 block-by-block candidate readings; libxext DEC block is an X11-form variant with no exact template claimed, flag at rebuild review.",
+ "status": "pinned",
+ "note": "Pinned-source 2026-12-31: x11-rebuild Actions run 52990451682 GREEN, symbol-gate 10/10, COPYING vendored 10/10 byte-identical from hash+PGP-verified tarballs (bundle missing 10 -> 0, 418a085). Verified SPDX = Q01 candidate for 8/10; libxext/libxi use block-exact LicenseRef forms (DEC-1996 X11-variant + HP-1986-88 HPND-variant; Hutterer MIT-open-group-variant, HP-1989) because the Q01 candidate collapses blocks and is NOT exact for those two. HP-1989/HPND-sgi/HPND-doc/HPND-doc-sell are SPDX name/template matches, not machine template-diffed (residual). Shipped-binary swap/repack (B3) and build-dep provenance (B1) still owed; no release from this flip alone.",
  "source_packets": [
   "dreamplay-staging/lane-x11-actions-packet/pins.json",
   "dreamplay-staging/lane-q01-x11-copying/INVENTORY.md"
@@ -26,8 +26,8 @@
     "libxau/COPYING"
    ],
    "licence_spdx_candidate_exact_q01": "MIT-open-group",
-   "licence_spdx_verified": "UNPINNED",
-   "manifest_status": "UNPINNED"
+   "licence_spdx_verified": "MIT-open-group",
+   "manifest_status": "pinned-source"
   },
   {
    "id": "libxdmcp",
@@ -48,8 +48,8 @@
     "libxdmcp/COPYING"
    ],
    "licence_spdx_candidate_exact_q01": "MIT-open-group",
-   "licence_spdx_verified": "UNPINNED",
-   "manifest_status": "UNPINNED"
+   "licence_spdx_verified": "MIT-open-group",
+   "manifest_status": "pinned-source"
   },
   {
    "id": "libxext",
@@ -70,8 +70,8 @@
     "libxext/COPYING"
    ],
    "licence_spdx_candidate_exact_q01": "MIT-open-group AND HPND AND HPND-sell-variant AND X11 AND MIT AND HPND-doc AND HPND-doc-sell AND ISC",
-   "licence_spdx_verified": "UNPINNED",
-   "manifest_status": "UNPINNED"
+   "licence_spdx_verified": "MIT-open-group AND LicenseRef-DEC-1996-X11-variant AND HPND-sgi AND HPND-sell-variant AND HPND AND LicenseRef-HP-1986-88-HPND-variant AND X11 AND HPND-doc-sell AND MIT AND HPND-doc AND ISC",
+   "manifest_status": "pinned-source"
   },
   {
    "id": "libxfixes",
@@ -92,8 +92,8 @@
     "libxfixes/COPYING"
    ],
    "licence_spdx_candidate_exact_q01": "HPND-sell-variant AND MIT",
-   "licence_spdx_verified": "UNPINNED",
-   "manifest_status": "UNPINNED"
+   "licence_spdx_verified": "HPND-sell-variant AND MIT",
+   "manifest_status": "pinned-source"
   },
   {
    "id": "libxrender",
@@ -114,8 +114,8 @@
     "libxrender/COPYING"
    ],
    "licence_spdx_candidate_exact_q01": "HPND-sell-variant",
-   "licence_spdx_verified": "UNPINNED",
-   "manifest_status": "UNPINNED"
+   "licence_spdx_verified": "HPND-sell-variant",
+   "manifest_status": "pinned-source"
   },
   {
    "id": "libxrandr",
@@ -136,8 +136,8 @@
     "libxrandr/COPYING"
    ],
    "licence_spdx_candidate_exact_q01": "HPND-sell-variant",
-   "licence_spdx_verified": "UNPINNED",
-   "manifest_status": "UNPINNED"
+   "licence_spdx_verified": "HPND-sell-variant",
+   "manifest_status": "pinned-source"
   },
   {
    "id": "libxi",
@@ -158,8 +158,8 @@
     "libxi/COPYING"
    ],
    "licence_spdx_candidate_exact_q01": "MIT-open-group AND HPND AND MIT",
-   "licence_spdx_verified": "UNPINNED",
-   "manifest_status": "UNPINNED"
+   "licence_spdx_verified": "MIT-open-group AND HP-1989 AND LicenseRef-Hutterer-MIT-open-group-variant AND MIT",
+   "manifest_status": "pinned-source"
   },
   {
    "id": "libxcomposite",
@@ -180,8 +180,8 @@
     "libxcomposite/COPYING"
    ],
    "licence_spdx_candidate_exact_q01": "HPND-sell-variant AND MIT",
-   "licence_spdx_verified": "UNPINNED",
-   "manifest_status": "UNPINNED"
+   "licence_spdx_verified": "HPND-sell-variant AND MIT",
+   "manifest_status": "pinned-source"
   },
   {
    "id": "libxxf86vm",
@@ -202,8 +202,8 @@
     "libxxf86vm/COPYING"
    ],
    "licence_spdx_candidate_exact_q01": "X11",
-   "licence_spdx_verified": "UNPINNED",
-   "manifest_status": "UNPINNED"
+   "licence_spdx_verified": "X11",
+   "manifest_status": "pinned-source"
   },
   {
    "id": "libxcursor",
@@ -224,8 +224,8 @@
     "libxcursor/COPYING"
    ],
    "licence_spdx_candidate_exact_q01": "HPND-sell-variant",
-   "licence_spdx_verified": "UNPINNED",
-   "manifest_status": "UNPINNED"
+   "licence_spdx_verified": "HPND-sell-variant",
+   "manifest_status": "pinned-source"
   }
  ]
 }

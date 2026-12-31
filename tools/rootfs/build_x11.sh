@@ -10,7 +10,7 @@
 #
 # tools/rootfs/x11-stack.env is the shell-sourceable mirror of the pins
 # JSON (10 libs: version/url/size/SHA-256/signer/COPYING hash+bytes/exact
-# Q01 SPDX candidate, verified SPDX UNPINNED). It was missing from the
+# Q01 SPDX candidate, verified SPDX pinned 2026-12-31). It was missing from the
 # e6cbd3d packet (nothing referenced it; signers were hardcoded below),
 # so it is now created from the pins and validated field-by-field
 # against them on every run: missing/mismatched env fails closed
@@ -78,8 +78,9 @@ if bad or len(comps) != 10:
     if len(comps) != 10:
         print(f"FAIL pins: {len(comps)} components, want 10", file=sys.stderr)
     sys.exit(3)
+spdx = sum(1 for c in comps if c["licence_spdx_verified"] != "UNPINNED")
 print(f"x11-stack.env OK: {len(comps)}/10 libs, {len(want)} fields match pins, "
-      f"status={pins['status']}, SPDX verified UNPINNED 10/10")
+      f"status={pins['status']}, SPDX verified {spdx}/10")
 PYEOF
 }
 

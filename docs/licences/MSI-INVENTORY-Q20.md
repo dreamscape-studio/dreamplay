@@ -108,3 +108,20 @@ MojoShader gitlink `6c90330d...` zlib; FNA3D links SDL3 per
 `ENABLE_SDL3=1`). See `docs/licences/Q35-FAUDIO-FNA3D.md`.
 Inventory numbers unchanged; remaining native deps
 FNAMF/btls/wpfgfx etc. still undecided.
+
+Q39 addendum (2026-12-31): shipped `FNAMF.dll` (both arches)
+pinned — MIT (`main.c`) AND LGPL-2.1-or-later (bundled Wine
+`debug.c`/`debug.h`/`heap.h`), no upstream version number, pin
+FNA `ff4b9c46...`; Media Foundation `tf_*` implementation, no
+Theorafile/libtheora code in the DLL. See
+`docs/licences/Q39-FNAMF.md`. Inventory numbers unchanged;
+remaining native deps btls/wpfgfx etc. still undecided.
+
+Q65 addendum (2026-12-31): shipped `libmono-btls-shared.dll`
+(both arches) pinned — MIT (mono btls wrapper) AND (OpenSSL AND
+SSLeay) AND ISC (BoringSSL gitlink `2153da68...`), no upstream
+version number; Intel BSD-3-Clause part not compiled under
+`OPENSSL_NO_ASM=1`; Code Project TLS snippet in `thread_win.c`
+exact SPDX not stated upstream. See
+`docs/licences/Q65-BTLS.md`. Inventory numbers unchanged;
+remaining native deps wpfgfx etc. still undecided.

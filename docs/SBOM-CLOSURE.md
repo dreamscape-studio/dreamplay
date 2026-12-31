@@ -402,3 +402,75 @@ wine-gecko other-14-DLL assortment. SBOM `version` 11 → 12,
 counts unchanged: 42 components, 32 verified-spdx / 10
 partial-not-verified, strict FAIL 13 (10 partial + 3 source-only).
 Checker + planted tests re-measured at merge; device NOT TESTED.
+
+## 15. Q39 FNAMF pinned (2026-12-31, strict 13 → 13)
+
+One wine-mono native dep pinned; no component resolved. Full
+evidence: `docs/licences/Q39-FNAMF.md`.
+
+- Pin chain: tag `wine-mono-10.1.0` → `fnamf.make` (included
+  unconditionally, x86+x86_64) builds `FNA/lib/FNAMF`, installs
+  `lib/$(arch)/FNAMF.dll`; `lib/FNAMF` is a plain directory in the
+  pinned FNA tree `ff4b9c46...`, not a separate project/submodule.
+- Shipped `FNAMF.dll` (x86+x86_64) = **MIT AND LGPL-2.1-or-later,
+  no upstream version number** — its `Makefile` compiles only
+  `main.c` (11504 bytes, SHA-256 `2f58df89...`, MIT header 2020
+  Rémi Bernon/CodeWeavers, header vendored 1126 bytes SHA-256
+  `04ddb338...`) + `wine/debug.c` with `wine/debug.h`/`wine/heap.h`
+  (all LGPL-2.1-or-later headers; `wine/LICENSE` vendored 824
+  bytes, SHA-256 `f3ca909e...`), links only Win32
+  mfplat/mfreadwrite/mfuuid/uuid. It is a Media Foundation
+  implementation of the Theorafile `tf_*` API: no
+  Theorafile/libtheora code ships in it, so COPYING's Theorafile
+  zlib line does not describe this DLL. No version macro exists
+  (only Win32 `MF_VERSION`); the FNA commit is the pin.
+  `Theorafile.cs` (zlib managed binding) is not compiled into
+  this DLL and is not claimed.
+
+Remaining: wine-mono native deps btls/wpfgfx etc. and wine-gecko
+other-14-DLL assortment. SBOM `version` 12 → 13, counts
+unchanged: 42 components, 32 verified-spdx / 10
+partial-not-verified, strict FAIL 13 (10 partial + 3 source-only).
+Checker + planted tests re-measured at merge; device NOT TESTED.
+
+## 16. Q65 libmono-btls-shared pinned (2026-12-31, strict 13 → 13)
+
+One wine-mono native dep pinned; no component resolved. Full
+evidence: `docs/licences/Q65-BTLS.md`.
+
+- Pin chain: tag `wine-mono-10.1.0` → `mono.make` BTLS section
+  (per-arch template, x86+x86_64) configures `mono/mono/btls`
+  with CMake `-DOPENSSL_NO_ASM=1
+  -DBTLS_ROOT=mono/external/boringssl`, installs
+  `lib/$(arch)/libmono-btls-shared.dll`. Mono pinned
+  `c9082e42...`; its `external/boringssl` gitlink is
+  `2153da68cbe3a3afe5416b4373edc7a64146da13`
+  (gitlab.winehq.org/mono/boringssl, branch `mono`, 2025-04-11;
+  not present in the `mono/boringssl` GitHub mirror).
+- Shipped `libmono-btls-shared.dll` (x86+x86_64) = **MIT AND
+  (OpenSSL AND SSLeay) AND ISC, no upstream version number** —
+  btls `CMakeLists.txt` compiles the 34 `btls-*.c/.h` wrapper
+  sources (Xamarin copyright, mono runtime MIT per vendored
+  mono LICENSE; `btls-time64.c` own MIT header) plus
+  `${BORINGSSL_OBJECTS}` (crypto-objects + ssl-objects only;
+  decrepit/tool/fuzz/tests off) statically into the DLL, links
+  only wsock32/ws2_32. BoringSSL `LICENSE` vendored (9287
+  bytes, SHA-256 `2404801e...`): OpenSSL-fork parts under both
+  OpenSSL and SSLeay conditions (dual, both apply), new Google
+  code ISC. The Intel BSD-3-Clause grant in that LICENSE is
+  not claimed: the only Intel-copyright files at the pin are
+  `crypto/bn/asm/rsaz-*.pl` perlasm generators, disabled by
+  `OPENSSL_NO_ASM=1`. Residual sub-blocker: the Code Project
+  TLS snippet in compiled `crypto/thread_win.c` is attributed
+  in vendored `THIRD-PARTY-NOTICES.TXT` (853 bytes, SHA-256
+  `69edb922...`) under the Code Project EULA with no licence
+  version named — exact SPDX not stated upstream, not claimed.
+  No version macro beyond `BORINGSSL_API_VERSION 1` / the
+  OpenSSL compatibility number; the gitlinks are the pin.
+
+Remaining: wine-mono native deps wpfgfx etc. (plus the Code
+Project snippet question) and wine-gecko other-14-DLL
+assortment. SBOM `version` 13 → 14, counts unchanged: 42
+components, 32 verified-spdx / 10 partial-not-verified, strict
+FAIL 13 (10 partial + 3 source-only). Checker + planted tests
+re-measured at merge; device NOT TESTED.
