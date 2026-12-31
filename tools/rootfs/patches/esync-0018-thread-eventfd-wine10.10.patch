@@ -1,0 +1,101 @@
+From f1a2beed6d2e4e72eb5e1366736336ae757e3bfd Mon Sep 17 00:00:00 2001
+From: Zebediah Figura <z.figura12@gmail.com>
+Date: Fri, 8 Jun 2018 22:04:29 -0500
+Subject: [PATCH] server: Create eventfd file descriptors for thread objects.
+
+[DreamPlay refresh for Wine 10.10, 2026-12-31: context only, no
+semantic change. Original patch f72b878cf5dcf8f20d485f7b3e75d86e303393e7
+in the pinned esync mbox (Frogging-Family/wine-tkg-git
+1213b9c9c81f2fd7e66cc2c47f879fc7e54ea2ae, mbox sha256
+3e76e6009b30e2c4af17134672f332e7ae29b6e6861628da98868df621132269)
+fails on Wine 10.10 because upstream removed thread->exit_poll:
+destroy_thread() no longer calls remove_timeout_user() and
+thread_signaled() is now 'return (mythread->state == TERMINATED);'.
+Those two context blocks are updated; every added/removed line is
+identical to the original (17 insertions, 1 deletion, same files).
+Authorship, date and licence (LGPL-2.1-or-later, as Wine/esync)
+unchanged.]
+
+---
+ server/thread.c | 17 ++++++++++++++++-
+ server/thread.h |  1 +
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/server/thread.c b/server/thread.c
+index 25781b5..ccb1cce 100644
+--- a/server/thread.c
++++ b/server/thread.c
+@@ -187,6 +187,7 @@ struct type_descr thread_type =
+ 
+ static void dump_thread( struct object *obj, int verbose );
+ static int thread_signaled( struct object *obj, struct wait_queue_entry *entry );
++static int thread_get_esync_fd( struct object *obj, enum esync_type *type );
+ static unsigned int thread_map_access( struct object *obj, unsigned int access );
+ static void thread_poll_event( struct fd *fd, int event );
+ static struct list *thread_get_kernel_obj_list( struct object *obj );
+@@ -200,7 +201,7 @@ static const struct object_ops thread_ops =
+     add_queue,                  /* add_queue */
+     remove_queue,               /* remove_queue */
+     thread_signaled,            /* signaled */
+-    NULL,                       /* get_esync_fd */
++    thread_get_esync_fd,        /* get_esync_fd */
+     no_satisfied,               /* satisfied */
+     no_signal,                  /* signal */
+     no_get_fd,                  /* get_fd */
+@@ -398,6 +399,7 @@ static inline void init_thread_structure( struct thread *thread )
+     thread->context         = NULL;
+     thread->teb             = 0;
+     thread->entry_point     = 0;
++    thread->esync_fd        = -1;
+     thread->system_regs     = 0;
+     thread->queue           = NULL;
+     thread->wait            = NULL;
+@@ -546,6 +548,9 @@ struct thread *create_thread( int fd, struct process *process, const struct secu
+         }
+     }
+ 
++    if (do_esync())
++        thread->esync_fd = esync_create_fd( 0, 0 );
++
+     set_fd_events( thread->request_fd, POLLIN );  /* start listening to events */
+     add_process_thread( thread->process, thread );
+     return thread;
+@@ -625,6 +630,9 @@ static void destroy_thread( struct object *obj )
+     release_object( thread->process );
+     if (thread->id) free_ptid( thread->id );
+     if (thread->token) release_object( thread->token );
++
++    if (do_esync())
++        close( thread->esync_fd );
+ }
+ 
+ /* dump a thread on stdout for debugging purposes */
+@@ -643,6 +651,13 @@ static int thread_signaled( struct object *obj, struct wait_queue_entry *entry )
+     return (mythread->state == TERMINATED);
+ }
+ 
++static int thread_get_esync_fd( struct object *obj, enum esync_type *type )
++{
++    struct thread *thread = (struct thread *)obj;
++    *type = ESYNC_MANUAL_SERVER;
++    return thread->esync_fd;
++}
++
+ static unsigned int thread_map_access( struct object *obj, unsigned int access )
+ {
+     access = default_map_access( obj, access );
+diff --git a/server/thread.h b/server/thread.h
+index 7fdae3a..1b1e34f 100644
+--- a/server/thread.h
++++ b/server/thread.h
+@@ -56,6 +56,7 @@ struct thread
+     struct process        *process;
+     thread_id_t            id;            /* thread id */
+     struct list            mutex_list;    /* list of currently owned mutexes */
++    int                    esync_fd;      /* esync file descriptor (signalled on exit) */
+     unsigned int           system_regs;   /* which system regs have been set */
+     struct msg_queue      *queue;         /* message queue */
+     struct thread_wait    *wait;          /* current wait condition if sleeping */
+-- 
+2.43.0
+

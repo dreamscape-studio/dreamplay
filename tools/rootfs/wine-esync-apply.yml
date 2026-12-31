@@ -27,6 +27,13 @@ env:
   ESYNC_BYTES: "276355"
   ESYNC_PATCH_COUNT: "57"
   ESYNC_SHA256: "3e76e6009b30e2c4af17134672f332e7ae29b6e6861628da98868df621132269"
+  # Patch 0018 as pinned does not apply to Wine 10.10 (upstream removed
+  # thread->exit_poll; reproduced locally 2026-12-31, 1-17 apply, 0018
+  # fails server/thread.c). Vendored context-only refresh, same author/
+  # date/subject and identical added/removed lines; replaces split/0018
+  # after the pinned mbox hash check above. Original pin unchanged.
+  ESYNC_0018_REFRESHED: "tools/rootfs/patches/esync-0018-thread-eventfd-wine10.10.patch"
+  ESYNC_0018_REFRESHED_SHA256: "889c3c295bf47fea4c5649d6f58df6d98d645efe042eabc32f8834b9888952cf"
 jobs:
   apply-check:
     runs-on: ubuntu-24.04
@@ -68,6 +75,8 @@ jobs:
             printf '%s\t%s\t%s\n' "$i" "$auth" "$subj" >> ../../evidence/patch-list.tsv
           done
           cat ../../evidence/patch-list.tsv
+          echo "$ESYNC_0018_REFRESHED_SHA256  ../../$ESYNC_0018_REFRESHED" | sha256sum -c -
+          cp "../../$ESYNC_0018_REFRESHED" ./0018
       - name: Sequential git am on stock Wine 10.10 (stop at first failure)
         run: |
           cd work
@@ -75,7 +84,7 @@ jobs:
           git init -q && git add -A && git -c user.email=ci@dreamplay.invalid \
             -c user.name=dreamplay-ci commit -qm "stock wine $WINE_VERSION"
           if git -c user.email=ci@dreamplay.invalid -c user.name=dreamplay-ci \
-               am ../esync.patch > ../../evidence/apply-log.txt 2>&1; then
+               am ../split/[0-9][0-9][0-9][0-9] > ../../evidence/apply-log.txt 2>&1; then
             echo "APPLY: $ESYNC_PATCH_COUNT/$ESYNC_PATCH_COUNT clean" >> ../../evidence/apply-log.txt
           else
             echo "APPLY: FAILED, first failing patch named above" >> ../../evidence/apply-log.txt
