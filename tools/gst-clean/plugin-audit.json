@@ -1,0 +1,688 @@
+{
+  "archive": "rootfs.tzst",
+  "archive_sha256": "aeea2938cc63b0708cb2da999b5a0e3915229b6ab4eac13de061c87f34ffc1dc",
+  "embedded_configure_line": "-Dprefix=/data/data/com.winlator/files/rootfs/usr -Dbuildtype=release -Dauto_features=disabled -Dintrospection=disabled -Dtests=disabled -Dexamples=disabled -Dnls=disabled -Dbase=enabled -Dgood=enabled -Dbad=enabled -Dugly=enabled -Dlibav=enabled -Dgpl=enabled -Dgst-plugins-base:typefind=enabled -Dgst-plugins-base:app=enabled -Dgst-plugins-base:playback=enabled -Dgst-plugins-base:volume=enabled -Dgst-plugins-base:videoconvertscale=enabled -Dgst-plugins-base:videorate=enabled -Dgst-plugins-base:audioconvert=enabled -Dgst-plugins-base:audiomixer=enabled -Dgst-plugins-base:audioresample=enabled -Dgst-plugins-base:compositor=enabled -Dgst-plugins-base:ogg=enabled -Dgst-plugins-base:encoding=enabled -Dgst-plugins-base:rawparse=enabled -Dgst-plugins-good:audioparsers=enabled -Dgst-plugins-good:wavparse=enabled -Dgst-plugins-good:isomp4=enabled -Dgst-plugins-good:avi=enabled -Dgst-plugins-good:matroska=enabled -Dgst-plugins-good:mpg123=enabled -Dgst-plugins-good:deinterlace=enabled -Dgst-plugins-good:audiofx=enabled -Dgst-plugins-good:videobox=enabled -Dgst-plugins-good:videocrop=enabled -Dgst-plugins-good:videofilter=enabled -Dgst-plugins-good:videomixer=enabled -Dgst-plugins-good:id3demux=enabled -Dgst-plugins-good:apetag=enabled -Dgst-plugins-bad:videoparsers=enabled -Dgst-plugins-bad:mpegdemux=enabled -Dgst-plugins-bad:fdkaac=enabled -Dgst-plugins-ugly:asfdemux=enabled -Dgst-plugins-ugly:mpeg2dec=enabled -DFFmpeg:mpegvideo_decoder=enabled -DFFmpeg:mpegvideo_demuxer=enabled -DFFmpeg:mpegvideo_parser=enabled -DFFmpeg:h263_decoder=enabled -DFFmpeg:h263_parser=enabled -DFFmpeg:h263_demuxer=enabled -DFFmpeg:h264_decoder=enabled -DFFmpeg:h264_parser=enabled -DFFmpeg:h264_demuxer=enabled -DFFmpeg:hevc_decoder=enabled -DFFmpeg:hevc_parser=enabled -DFFmpeg:mpeg4_decoder=enabled -DFFmpeg:msmpeg4v1_decoder=enabled -DFFmpeg:msmpeg4v2_decoder=enabled -DFFmpeg:msmpeg4v3_decoder=enabled -DFFmpeg:mpeg4video_parser=enabled -DFFmpeg:mov_demuxer=enabled -DFFmpeg:vp3_decoder=enabled -DFFmpeg:vp3_parser=enabled -DFFmpeg:vp8_decoder=enabled -DFFmpeg:vp8_parser=enabled -DFFmpeg:vp9_decoder=enabled -DFFmpeg:vc1_decoder=enabled -DFFmpeg:vc1_demuxer=enabled -DFFmpeg:vc1_parser=enabled -DFFmpeg:mjpeg_decoder=enabled -DFFmpeg:mjpeg_demuxer=enabled -DFFmpeg:mjpeg_parser=enabled -DFFmpeg:wmalossless_decoder=enabled -DFFmpeg:wmapro_decoder=enabled -DFFmpeg:wmav1_decoder=enabled -DFFmpeg:wmav2_decoder=enabled -DFFmpeg:wmv1_decoder=enabled -DFFmpeg:wmv2_decoder=enabled -DFFmpeg:wmv3_decoder=enabled -DFFmpeg:cinepak_decoder=enabled -DFFmpeg:aac_decoder=enabled -DFFmpeg:aac_fixed_decoder=enabled -DFFmpeg:aac_parser=enabled -DFFmpeg:aac_demuxer=enabled",
+  "plugin_count": 34,
+  "plugins": [
+    {
+      "bytes": 67960,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgsttag-1.0.so.0"
+      ],
+      "file": "libgstapetag.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "apetag",
+      "sha256": "0b90af9fcaccf6aac44e808727d674e11dd447ccf36f7f03e4ca6302c948e979",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 67384,
+      "dt_needed": [
+        "libgstapp-1.0.so.0",
+        "libgstreamer-1.0.so.0"
+      ],
+      "file": "libgstapp.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "app",
+      "sha256": "3e25cd7a6c70a26f30a559aeca47955a1b4959b2d9d30c6b9bc8da20c17b6791",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, no external codec library"
+    },
+    {
+      "bytes": 135576,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstriff-1.0.so.0",
+        "libgstrtp-1.0.so.0",
+        "libgstrtsp-1.0.so.0",
+        "libgstsdp-1.0.so.0",
+        "libgsttag-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstasf.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-ugly",
+      "plugin": "asf",
+      "sha256": "0cd4825bc488e20ee6649838f5b8c04ca53b4fcedb03ca4da0a45f45fc751f7f",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 68760,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0"
+      ],
+      "file": "libgstaudioconvert.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "audioconvert",
+      "sha256": "6e922f09c2f24aff97208c9406f3e021499079d430f9f6b0d644cccf99fca74e",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 134376,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstfft-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libm.so.6"
+      ],
+      "file": "libgstaudiofx.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "audiofx",
+      "sha256": "83479f0f32df946591ab3e9944f6449e75ae3ab005825b4d63db5c22c0dab845",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 68488,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstreamer-1.0.so.0"
+      ],
+      "file": "libgstaudiomixer.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "audiomixer",
+      "sha256": "9314aefdbd2f98d0599fdeccab69102c5fc371dbd4103b3c09d4968ee01f607f",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 200904,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgsttag-1.0.so.0"
+      ],
+      "file": "libgstaudioparsers.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "audioparsers",
+      "sha256": "522f3b75a36581ef6564b44fe7bc8149988f89eac99db085f99e79de62f6ec0e",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 68360,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0"
+      ],
+      "file": "libgstaudioresample.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "audioresample",
+      "sha256": "93f6ce4534b2e5eed382972e8675310772d6b76914d898ceae7bc45383ce89ae",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 201352,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstriff-1.0.so.0",
+        "libgsttag-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstavi.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "avi",
+      "sha256": "7e9cc2c8cd676a66e05301f9a2b693ccd029eadc819f10e8c43e49613ce74d56",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 134200,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstcompositor.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "compositor",
+      "sha256": "32ba077bf26445888cd42b58db9d140fb328d7e538f909070474231f37366230",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 467096,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0"
+      ],
+      "file": "libgstcoreelements.so",
+      "licence_field": "LGPL",
+      "module": "gstreamer-core",
+      "plugin": "coreelements",
+      "sha256": "ccd146d3dd80b111155824ad8b17f0ce3deb83cb048ea1e5c606df884597984f",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 134600,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstdeinterlace.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "deinterlace",
+      "sha256": "2cf7629df3b98ff36b85a373abf37af6a28b93107db3c4aa2b963ea663a876e8",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 135736,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstencoding.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "encoding",
+      "sha256": "7e59eeae46fa32e7de1f11471e7fb533687edf62d7de50a729a547424ab3a304",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 68536,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libfdk_aac.so",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0"
+      ],
+      "file": "libgstfdkaac.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-bad",
+      "plugin": "fdkaac",
+      "sha256": "a4a7081a9c848ea790b2afdf5965e1fa4d4005525a07b2455a9831a9efdd50bd",
+      "verdict": "DROP",
+      "verdict_reason": "plugin field LGPL but links libfdk_aac (Fraunhofer FDK, no patent grant, GPL-incompatible); replace with native avdec_aac in clean rebuild"
+    },
+    {
+      "bytes": 67848,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgsttag-1.0.so.0"
+      ],
+      "file": "libgstid3demux.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "id3demux",
+      "sha256": "7c3d4e9dca65f5ccccc5ad2d866ec7e31352f4758f22a3017e4516ee8ca06a40",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 664008,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstriff-1.0.so.0",
+        "libgstrtp-1.0.so.0",
+        "libgsttag-1.0.so.0",
+        "libgstvideo-1.0.so.0",
+        "libz.so.1"
+      ],
+      "file": "libgstisomp4.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "isomp4",
+      "sha256": "fb85fca8c4cd82a686ef6e9e8d780609d73a2e7280e3e2795eb5fcb0ef345c32",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 3943104,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0",
+        "libm.so.6"
+      ],
+      "file": "libgstlibav.so",
+      "licence_field": "LGPL",
+      "module": "gst-libav",
+      "plugin": "libav",
+      "sha256": "a301f9b8f1024c7276df3a6da5746955357e81ad0100f3559e5021bd2c4df2da",
+      "verdict": "REBUILD-CLEAN",
+      "verdict_reason": "LGPL; FFmpeg meson-ports commit 09b72853350894a490466b8809e3ab8713357024 (7.1.1) pinned 2026-12-31; rebuild-clean still required"
+    },
+    {
+      "bytes": 399544,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstriff-1.0.so.0",
+        "libgsttag-1.0.so.0",
+        "libgstvideo-1.0.so.0",
+        "libm.so.6",
+        "libz.so.1"
+      ],
+      "file": "libgstmatroska.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "matroska",
+      "sha256": "98037f1285d34cdb7a96f6d283cca11abe95cb8914a2bc5ecbd12e902fb34a96",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 68408,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0",
+        "libmpeg2.so.0"
+      ],
+      "file": "libgstmpeg2dec.so",
+      "licence_field": "GPL",
+      "module": "gst-plugins-ugly",
+      "plugin": "mpeg2dec",
+      "sha256": "51f46f1985f6a6870f6e0b28875e1ffea97d205d5db4cd53af1060e4940eebf9",
+      "verdict": "DROP",
+      "verdict_reason": "licence field GPL, links libmpeg2 (GPL-2.0-or-later); replace with avdec_mpeg2video in clean rebuild"
+    },
+    {
+      "bytes": 134456,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0"
+      ],
+      "file": "libgstmpegpsdemux.so",
+      "licence_field": "unknown",
+      "module": "gst-plugins-bad",
+      "plugin": "mpegpsdemux",
+      "sha256": "db22bedefd4d008768009879316db6628f9d00665ad101446a1bddf6532e4755",
+      "verdict": "KEEP",
+      "verdict_reason": "licence field 'unknown' in binary (GST_LICENSE_UNKNOWN) but pinned gst-plugins-bad 1.25.1 source header dual MPL-1.1 OR LGPL-2.0-or-later; resolved 2026-12-31"
+    },
+    {
+      "bytes": 68200,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libmpg123.so.0"
+      ],
+      "file": "libgstmpg123.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "mpg123",
+      "sha256": "25c20faabc872f51b6f5329757e8a66b6b0f20252c4ce5644e674c92bbe51b10",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1, libmpg123.so.0 (see that component)"
+    },
+    {
+      "bytes": 267304,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstriff-1.0.so.0",
+        "libgsttag-1.0.so.0",
+        "libogg.so.0"
+      ],
+      "file": "libgstogg.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "ogg",
+      "sha256": "b87050b7ea572ffc2bec7f9fd6abac38efb28b81f20fa540e7596eee99486f10",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1, libogg.so.0 (see that component)"
+    },
+    {
+      "bytes": 664232,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstplayback.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "playback",
+      "sha256": "d152e5ec57f23df942763f8a44f164020620f7301f5c14a5986096cc3da0edbc",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 68968,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstrawparse.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "rawparse",
+      "sha256": "754e05367d3b0168efee7a70af3bd541fa57f096474f60bc775abbba0e689a80",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 139176,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0"
+      ],
+      "file": "libgsttypefindfunctions.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "typefindfunctions",
+      "sha256": "e10ea7c635690e950aebdbf22d8f155e21e673b313be160195f77c56cdef03e8",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 68232,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstvideobox.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "videobox",
+      "sha256": "d392b3028348f7389264fd945370c398d151247124c1eb83149d5a5f46af4f99",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 68664,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstvideoconvertscale.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "videoconvertscale",
+      "sha256": "b6b12500123210673c9b62d67000f1d7b161708811dafba7648f341efc59d6d2",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 68648,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstvideocrop.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "videocrop",
+      "sha256": "60704ecfc374ef10d1fa08985d5f702cfc6ee899369edf6be9413e53b4bdc59b",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 68808,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0",
+        "libm.so.6"
+      ],
+      "file": "libgstvideofilter.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "videofilter",
+      "sha256": "1b958977e338471baff8fefa7b5d0f322c1232cf7934a95d225c7b48721e4066",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 134664,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstvideomixer.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "videomixer",
+      "sha256": "a11a5e801b649c4bf246b824f83705d1880d72e1ee0e55892b3869b4b083adb7",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 334648,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstcodecparsers-1.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstvideoparsersbad.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-bad",
+      "plugin": "videoparsersbad",
+      "sha256": "a65d5ed8eea15495530a968d101700f59352126a6ddc2b50ae624987780b9806",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 68616,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstvideo-1.0.so.0"
+      ],
+      "file": "libgstvideorate.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "videorate",
+      "sha256": "1c1299e3b174b12ddd6f9c927f3ee4c1ee5686dcb2f808fecbc02c1ddb1692bd",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 67904,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstaudio-1.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstreamer-1.0.so.0"
+      ],
+      "file": "libgstvolume.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-base",
+      "plugin": "volume",
+      "sha256": "1e75c2a04d64f387352e0808761c4e7b4bd28382d6b2c72d63f9d8520a6f7b28",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    },
+    {
+      "bytes": 68904,
+      "dt_needed": [
+        "ld-linux-aarch64.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgstbase-1.0.so.0",
+        "libgstpbutils-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgstriff-1.0.so.0"
+      ],
+      "file": "libgstwavparse.so",
+      "licence_field": "LGPL",
+      "module": "gst-plugins-good",
+      "plugin": "wavparse",
+      "sha256": "2c9217b3e9981c89f86883768cf91e9aac7c9d2f99a6acaa0b22e4bc00478124",
+      "verdict": "KEEP",
+      "verdict_reason": "LGPL field, links ld-linux-aarch64.so.1 (see that component)"
+    }
+  ],
+  "summary_by_verdict": {
+    "DROP": 2,
+    "KEEP": 30,
+    "REBUILD-CLEAN": 1,
+    "UNVERIFIED": 1
+  }
+}

@@ -1,0 +1,24 @@
+# DreamPlay helper-tool recipes. Run from repo root:
+#   tools/bin/just -f tools/justfile <recipe>   (after: python3 tools/fetch_tools.py)
+# or: cd tools && ./bin/just <recipe>
+set shell := ["bash", "-cu"]
+
+default:
+    @./bin/just --list
+
+fetch:
+    python3 fetch_tools.py
+
+wiring:
+    python3 wiring_check.py
+
+wiring-gate:
+    python3 wiring_gate.py --root ../app/app/src/main/java/com/dreamscape --entry com.dreamscape.dreamplay.DreamPlayActivity --require-package com.dreamscape.dreamplay.compat2 --require-package com.dreamscape.dreamplay.diag --require-package com.dreamscape.dreamplay.input --require-package com.dreamscape.dreamplay.stream --require-package com.dreamscape.dreamplay.mods
+
+rescore:
+    python3 rescore.py
+
+wiring-freshness:
+    python3 wiring_freshness_check.py
+
+checks: wiring wiring-gate rescore

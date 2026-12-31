@@ -1,0 +1,96 @@
+# tools/rootfs — rootfs manifest, coverage gate, licence bundle
+
+Phase A option A tooling for `rootfs.tzst` (see `docs/ROOTFS-REBUILD-PLAN.md`
+and `docs/SBOM-CLOSURE.md` §4). Original code, Python 3 stdlib only; the
+system `zstd` binary is used to stream-list `.tzst` archives. Nothing here
+extracts or executes archive contents, and nothing downloads binaries.
+
+## Files
+
+- `rootfs-manifest.json` — every archive entry category/component (C1–C11)
+  as 51 components. Each component records `version` (+ evidence),
+  `source.url/commit/sha256`, `licence_spdx_candidate`,
+  `licence_spdx_verified`, `licence_files` (bundle paths), and disjoint
+  `paths` patterns covering its files. Unknowns are `UNPINNED`, never
+  invented. Measured entry/byte counts per component are dated
+  `measured_2026_12_31`.
+- `build_rootfs.py` — `inventory` / `check` / `bundle` subcommands.
+- `test_build_rootfs.py` — planted tests (uncovered fails, covered passes,
+  ambiguous fails, bundle generated + deterministic, missing licence fails
+  closed, `--require-pinned` gate, shipped-manifest honesty).
+- `fetch_gate.py` + `fetch-keys.json` + `keys/` — fetch verification:
+  SHA-256 pin for every pinned component, PGP VALIDSIG against the pinned
+  fingerprint where upstream signs; signed-but-unpinned-key fails closed.
+- `vendor_licences.py` + `licences/` — licence texts for the
+  pinned-source components (44 files), extracted only from
+  fetch-gate-verified archives; `licences/PROVENANCE.json` records
+  archive/member/file hashes and verification level per file.
+- `test_fetch_gate.py` — planted tests (tamper/wrong-fingerprint/
+  missing-key/UNPINNED/http fail; vendored keys and licences match pins).
+
+## Commands
+
+```bash
+python3 tools/rootfs/build_rootfs.py inventory app/app/src/main/assets/rootfs.tzst
+python3 tools/rootfs/build_rootfs.py check \
+    --manifest tools/rootfs/rootfs-manifest.json \
+    --archive app/app/src/main/assets/rootfs.tzst
+# Release gate (must pass before any rebuilt rootfs ships):
+python3 tools/rootfs/build_rootfs.py check --require-pinned \
+    --manifest tools/rootfs/rootfs-manifest.json \
+    --archive build/rootfs.tzst
+# Licence bundle for usr/share/licenses/dreamplay/ inside the rebuilt archive:
+python3 tools/rootfs/build_rootfs.py bundle \
+    --manifest tools/rootfs/rootfs-manifest.json \
+    --licence-dir tools/rootfs/licences \
+    --out build/licence-bundle
+python3 tools/rootfs/test_build_rootfs.py
+```
+
+Exit codes: 0 ok, 2 coverage failure (uncovered/ambiguous entries listed),
+3 pin failure under `--require-pinned`, 4 bundle failure (missing licence
+file; nothing is written).
+
+## Gate semantics (fail closed, by design)
+
+- Coverage: every archive entry must match **exactly one** component.
+  Overlap is an error, not a precedence rule.
+- `--require-pinned`: any `UNPINNED` version/commit/url/sha256, unverified
+  licence SPDX, or missing licence-file declaration fails. Two components
+  are `pin_exempt` with recorded reasons (`skeleton`,
+  `generated-ldso-cache`); everything else must be pinned.
+- Bundle: deterministic (sorted, no timestamps, per-file SHA-256 recorded
+  in `ROOTFS-MANIFEST.json`); refuses to emit while any declared licence
+  file is absent from `--licence-dir`.
+
+## Current state (2026-12-31, measured)
+
+- Coverage vs shipped `rootfs.tzst`: **3,309/3,309 entries, 0 uncovered,
+  0 ambiguous**, 51 components, 412,624,766 bytes uncompressed.
+- 34/51 components pinned-source (GStreamer split per-module x6, x11
+  split per-library x11 with libX11 pinned, Wine base + FFmpeg
+  meson-ports commit pinned 2026-12-31); licence files vendored for
+  all 34 (44 files). Fetch gate measured 34/34 pass: 9 PGP-verified
+  (glibc/gcc-runtime/gnutls/nettle/alsa/freetype/expat/libdrm/libx11,
+  TOFU-pinned fingerprints), 25 hash-only incl. the FFmpeg additional
+  pin. Two repack-hash pin defects (gcc, brotli) found by fetching
+  and corrected.
+- Bundle still fails closed (17 missing licence files: 10 unpinned X
+  libraries, fdk-aac/mpeg2dec/mesa-glapi/android-bionic-bits/
+  dreamplay-config, `wine/PATCHES.txt`, `glibc/PATCHES.txt`);
+  `--require-pinned` reports 108 problems (per-library unknowns +
+  commit-field-only tarball pins). Coverage is not a licence;
+  device NOT TESTED.
+
+## Landing / next steps
+
+1. Copy this directory to repo `tools/rootfs/` (no other repo change needed
+   for the gate to run in CI).
+2. Phase 1 provenance: pin each component's exact source archive
+   (url+commit+sha256), vendor its licence text under
+   `tools/rootfs/licences/<component-id>/`, set `licence_spdx_verified`
+   from that text. Decide fdk-aac (terms vs replace) and gst-libav/FFmpeg
+   (flags vs drop). Recover/vendor the Wine custom patch set.
+3. Rebuild, bundle licences into `usr/share/licenses/dreamplay/`, add the
+   SBOM row, bump `RootFSInstaller.LATEST_VERSION`. Device NOT TESTED
+   until Nero's phone test.

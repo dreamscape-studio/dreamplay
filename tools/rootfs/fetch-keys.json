@@ -1,0 +1,60 @@
+{
+  "description": "Pinned OpenPGP signing keys for rootfs fetch gate. Fingerprint is the trust anchor; key_file is the vendored public key (export-minimal). Trust basis recorded per key: fingerprint taken from the detached signature's issuer subpacket (gcc: issuer key ID, full fingerprint from the fetched key), key fetched by fingerprint from a public keyserver, UID matches the upstream maintainer/release team, VALIDSIG verified 2026-12-31. This is TOFU pinning: fingerprints were NOT cross-checked against an upstream-published fingerprint page, so a future lane should corroborate each fingerprint through an independent upstream channel before first public release. Once pinned here, any different signer fails the gate.",
+  "keys": {
+    "alsa": {
+      "fingerprint": "F04DF50737AC1A884C4B3D718380596DA6E59C91",
+      "key_file": "keys/alsa.asc",
+      "key_source": "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xF04DF50737AC1A884C4B3D718380596DA6E59C91",
+      "uid": "ALSA Release Team (Package Signing Key v1) <release@alsa-project.org>"
+    },
+    "expat": {
+      "fingerprint": "3D7E959D89FACFEE38371921B00BC66A401A1600",
+      "key_file": "keys/expat.asc",
+      "key_source": "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x3D7E959D89FACFEE38371921B00BC66A401A1600",
+      "uid": "Sebastian Pipping (sping) <sping@gentoo.org>"
+    },
+    "freetype": {
+      "fingerprint": "E30674707856409FF1948010BE6C3AAC63AD8E3F",
+      "key_file": "keys/freetype.asc",
+      "key_source": "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xE30674707856409FF1948010BE6C3AAC63AD8E3F",
+      "uid": "Werner Lemberg <wl@gnu.org>"
+    },
+    "gcc-runtime": {
+      "fingerprint": "D3A93CAD751C2AF4F8C7AD516C35B99309B5FA62",
+      "key_file": "keys/gcc-runtime.asc",
+      "key_source": "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x6C35B99309B5FA62",
+      "uid": "Jakub Jelinek <jakub@redhat.com>"
+    },
+    "glibc": {
+      "fingerprint": "7273542B39962DF7B299931416792B4EA25340F8",
+      "key_file": "keys/glibc.asc",
+      "key_source": "https://keys.openpgp.org/vks/v1/by-fingerprint/7273542B39962DF7B299931416792B4EA25340F8",
+      "uid": "Carlos O'Donell <carlos@systemhalted.org>"
+    },
+    "gnutls": {
+      "fingerprint": "5D46CB0F763405A7053556F47A75A648B3F9220C",
+      "key_file": "keys/gnutls.asc",
+      "key_source": "https://keys.openpgp.org/vks/v1/by-fingerprint/5D46CB0F763405A7053556F47A75A648B3F9220C",
+      "uid": "Zoltan Fridrich <zfridric@redhat.com>"
+    },
+    "libdrm": {
+      "fingerprint": "3BB639E56F861FA2E86505690FDD682D974CA72A",
+      "key_file": "keys/libdrm.asc",
+      "key_source": "https://keys.openpgp.org/vks/v1/by-fingerprint/16238A7D92448B02B7B10344B6B1CEAE5103DB07 (signing subkey; primary fingerprint from fetched key)",
+      "uid": "Matt Turner <mattst88@freedesktop.org>"
+    },
+    "libx11": {
+      "fingerprint": "4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E",
+      "key_file": "keys/libx11.asc",
+      "key_source": "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E",
+      "uid": "Alan Coopersmith <alan.coopersmith@oracle.com>"
+    },
+    "nettle": {
+      "fingerprint": "343C2FF0FBEE5EC2EDBEF399F3599FF828C67298",
+      "key_file": "keys/nettle.asc",
+      "key_source": "https://keys.openpgp.org/vks/v1/by-fingerprint/343C2FF0FBEE5EC2EDBEF399F3599FF828C67298",
+      "uid": "Niels M\u00f6ller <nisse@lysator.liu.se>"
+    }
+  },
+  "pinned_date": "2026-12-31"
+}
