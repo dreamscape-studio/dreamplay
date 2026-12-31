@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Vendor licence texts for pinned rootfs components, verified first.
+
+For every pinned-source component, the archive in --cache must pass the
+fetch gate (SHA-256 pin, plus PGP VALIDSIG against the pinned key where
+upstream signs) before any licence member is extracted. Members are an
+explicit map below: a missing/renamed member fails closed, nothing is
+guessed. Output: licences/<component>/<file> exactly as declared in the
+manifest licence_files, plus licences/PROVENANCE.json recording archive
+hash, member name, licence-file hash and verification level per file.
+
+Components not pinned-source are never vendored from an unverified
+archive; their licence files stay missing and the bundle gate keeps
+failing closed for them.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import tarfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from fetch_gate import load_json, verify_component  # noqa: E402
+
+# component id -> [(archive member, vendored path relative to licences/)]
+MEMBERS = {
+    "glibc": [("glibc-2.39/COPYING", "glibc/COPYING"),
+              ("glibc-2.39/COPYING.LIB", "glibc/COPYING.LIB")],
+    "gcc-runtime": [("gcc-13.2.0/COPYING.RUNTIME",
+                     "gcc-runtime/COPYING.RUNTIME")],
+    "glib": [("glib-2.82.2/COPYING", "glib/COPYING")],
+    "gnutls": [("gnutls-3.8.5/LICENSE", "gnutls/LICENSE"),
+               ("gnutls-3.8.5/doc/COPYING", "gnutls/COPYING"),
+               ("gnutls-3.8.5/doc/COPYING.LESSER", "gnutls/COPYING.LESSER")],
+    "nettle": [("nettle-3.10/COPYINGv2", "nettle/COPYINGv2"),
+               ("nettle-3.10/COPYINGv3", "nettle/COPYINGv3"),
+               ("nettle-3.10/COPYING.LESSERv3", "nettle/COPYING.LESSERv3")],
+    "krb5": [("krb5-1.21.3/NOTICE", "krb5/NOTICE")],
+    "xcb": [("libxcb-1.16.1/COPYING", "xcb/COPYING")],
+    "alsa": [("alsa-lib-1.2.13/COPYING", "alsa/COPYING")],
+    "pulseaudio": [("pulseaudio-17.0/LICENSE", "pulseaudio/LICENSE")],
+    "freetype": [("freetype-2.13.3/LICENSE.TXT", "freetype/LICENSE.TXT"),
+                 ("freetype-2.13.3/docs/FTL.TXT", "freetype/FTL.TXT"),
+                 ("freetype-2.13.3/docs/GPLv2.TXT", "freetype/GPLv2.TXT")],
+    "fontconfig": [("fontconfig-2.15.0/COPYING", "fontconfig/COPYING")],
+    "expat": [("expat-2.2.6/COPYING", "expat/COPYING")],
+    "libpng": [("libpng-1.6.44/LICENSE", "libpng/LICENSE")],
+    "mpg123": [("mpg123-1.32.7/COPYING", "mpg123/COPYING")],
+    "libsndfile": [("libsndfile-1.2.2/COPYING", "libsndfile/COPYING")],
+    "libogg": [("libogg-1.3.5/COPYING", "libogg/COPYING")],
+    "zlib": [("zlib-1.3.1/LICENSE", "zlib/LICENSE")],
+    "zstd": [("zstd-1.5.6/LICENSE", "zstd/LICENSE"),
+             ("zstd-1.5.6/COPYING", "zstd/COPYING")],
+    "bzip2": [("bzip2-1.0.8/LICENSE", "bzip2/LICENSE")],
+    "brotli": [("brotli-1.1.0/LICENSE", "brotli/LICENSE")],
+    "libffi": [("libffi-3.3/LICENSE", "libffi/LICENSE")],
+    "libdrm": [("libdrm-2.4.123/xf86drm.h", "libdrm/xf86drm.h")],
+    "libjpeg": [("libjpeg-turbo-3.0.4/LICENSE.md", "libjpeg/LICENSE.md")],
+    "vulkan-loader": [("Vulkan-Loader-1.3.301/LICENSE.txt",
+                       "vulkan-loader/LICENSE.txt")],
+    "com-err": [("krb5-1.21.3/NOTICE", "com-err/NOTICE")],
+    "verto": [("krb5-1.21.3/NOTICE", "verto/NOTICE")],
+    "wine": [("wine-10.10/LICENSE", "wine/LICENSE"),
+             ("wine-10.10/COPYING.LIB", "wine/COPYING.LIB")],
+    "gstreamer": [("gstreamer-1.25.1/COPYING", "gstreamer/COPYING")],
+    "gst-plugins-base": [("gst-plugins-base-1.25.1/COPYING",
+                          "gst-plugins-base/COPYING")],
+    "gst-plugins-good": [("gst-plugins-good-1.25.1/COPYING",
+                          "gst-plugins-good/COPYING")],
+    "gst-plugins-bad": [("gst-plugins-bad-1.25.1/COPYING",
+                         "gst-plugins-bad/COPYING")],
+    "gst-plugins-ugly": [("gst-plugins-ugly-1.25.1/COPYING",
+                          "gst-plugins-ugly/COPYING")],
+    # 3-tuples: (additional-pin id, member, dest) -- licence text lives in
+    # the additional pin's verified archive, not the component archive.
+    "gst-libav": [("gst-libav-1.25.1/COPYING", "gst-libav/COPYING"),
+                  ("ffmpeg",
+                   "ffmpeg-09b72853350894a490466b8809e3ab8713357024/LICENSE.md",
+                   "gst-libav/FFmpeg-LICENSE.md")],
+    "libx11": [("libX11-1.8.10/COPYING", "libx11/COPYING")],
+}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--manifest", default=str(HERE / "rootfs-manifest.json"))
+    ap.add_argument("--keys", default=str(HERE / "fetch-keys.json"))
+    ap.add_argument("--cache", required=True,
+                    help="fetch cache holding the pinned archives")
+    ap.add_argument("--out", default=str(HERE / "licences"))
+    ap.add_argument("--offline", action="store_true")
+    args = ap.parse_args(argv)
+    manifest = load_json(Path(args.manifest))
+    keys = load_json(Path(args.keys)).get("keys", {})
+    out = Path(args.out)
+    provenance, failures = [], []
+    pinned = [c for c in manifest["components"]
+              if c.get("version_status") == "pinned-source"]
+    for comp in pinned:
+        cid = comp["id"]
+        if cid not in MEMBERS:
+            failures.append(f"{cid}: pinned but no licence member map")
+            continue
+        declared = set(comp.get("licence_files") or [])
+        mapped = {entry[-1] for entry in MEMBERS[cid]}
+        # PATCHES.txt-style declarations stay unvendored on purpose.
+        extra = {d for d in mapped if d not in declared}
+        if extra:
+            failures.append(f"{cid}: mapped licence files not declared "
+                            f"in manifest: {sorted(extra)}")
+            continue
+        result = verify_component(comp, keys, Path(args.cache), args.offline)
+        if result["failures"]:
+            failures.extend(result["failures"])
+            continue
+        archives = {None: (Path(result["archive"]),
+                           comp["source"]["sha256"], result["pgp"])}
+        pins = {p["id"]: p for p in
+                comp["source"].get("additional_pins") or []}
+        for sub in result.get("additional") or []:
+            pin_id = sub["id"].split("+", 1)[1]
+            archives[pin_id] = (Path(sub["archive"]),
+                                pins[pin_id]["sha256"], sub["pgp"])
+        for entry in MEMBERS[cid]:
+            pin_id, member, dest = ((None, entry[0], entry[1])
+                                    if len(entry) == 2 else entry)
+            if pin_id not in archives:
+                failures.append(f"{cid}: licence member {member} names "
+                                f"unknown additional pin {pin_id!r}")
+                continue
+            archive, archive_sha, pgp = archives[pin_id]
+            with tarfile.open(archive) as tf:
+                if member not in set(tf.getnames()):
+                    failures.append(f"{cid}: member {member} absent from "
+                                    f"verified archive {archive.name}")
+                    continue
+                data = tf.extractfile(member).read()
+            target = out / dest
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            provenance.append({
+                "component": cid, "version": comp["version"],
+                "archive": archive.name,
+                "archive_sha256": archive_sha,
+                "verification": ("sha256+pgp" if pgp.startswith("ok")
+                                 else "sha256-only (no signature pinned)"),
+                "member": member, "vendored_as": dest,
+                "bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+            })
+    if failures:
+        for f in failures:
+            print(f"FAIL: {f}", file=sys.stderr)
+        return 3
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "PROVENANCE.json").write_text(
+        json.dumps({"generated_by": "tools/rootfs/vendor_licences.py",
+                    "files": sorted(provenance,
+                                    key=lambda r: r["vendored_as"])},
+                   indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"vendored {len(provenance)} licence files for "
+          f"{len(pinned)} pinned components into {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

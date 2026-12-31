@@ -1,0 +1,109 @@
+{
+  "checked": "2026-12-31",
+  "schema": 1,
+  "tools": [
+    {
+      "archive": "mergiraf_x86_64-unknown-linux-gnu.tar.gz",
+      "binary": "mergiraf",
+      "licence": "GPL-3.0-only",
+      "member": "mergiraf",
+      "name": "mergiraf",
+      "sha256": "4341127da8d1da29eced669fbacc1e5d6e530115098de0b82cc9dc551a1acf37",
+      "upstream_digest": null,
+      "url": "https://codeberg.org/mergiraf/mergiraf/releases/download/v0.20.0/mergiraf_x86_64-unknown-linux-gnu.tar.gz",
+      "use": "separate unmodified merge-driver binary only; do not link or vendor into DreamPlay",
+      "version": "0.20.0"
+    },
+    {
+      "archive": "app-x86_64-unknown-linux-gnu.zip",
+      "binary": "ast-grep",
+      "licence": "MIT",
+      "member": "ast-grep",
+      "name": "ast-grep",
+      "sha256": "d45e3e09868fe7feda84a8d3ea507529c651b5a251e4a39b628a4030180b02e1",
+      "upstream_digest": "d45e3e09868fe7feda84a8d3ea507529c651b5a251e4a39b628a4030180b02e1",
+      "url": "https://github.com/ast-grep/ast-grep/releases/download/0.51.4/app-x86_64-unknown-linux-gnu.zip",
+      "version": "0.51.4"
+    },
+    {
+      "archive": "fd-v10.5.2-x86_64-unknown-linux-gnu.tar.gz",
+      "binary": "fd",
+      "licence": "MIT OR Apache-2.0",
+      "member": "fd-v10.5.2-x86_64-unknown-linux-gnu/fd",
+      "name": "fd",
+      "sha256": "985e24041e9ef6e9a38e9e088743405dde23d7220aa96740f091862167d9ff28",
+      "upstream_digest": "985e24041e9ef6e9a38e9e088743405dde23d7220aa96740f091862167d9ff28",
+      "url": "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-gnu.tar.gz",
+      "version": "10.5.2"
+    },
+    {
+      "archive": "hyperfine-v2.0.0-x86_64-unknown-linux-gnu.tar.gz",
+      "binary": "hyperfine",
+      "licence": "MIT OR Apache-2.0",
+      "member": "hyperfine-v2.0.0-x86_64-unknown-linux-gnu/hyperfine",
+      "name": "hyperfine",
+      "sha256": "ae2beda2ac99c098427e4f755244552daf20e514422889cca6d44421e2d93c87",
+      "upstream_digest": "ae2beda2ac99c098427e4f755244552daf20e514422889cca6d44421e2d93c87",
+      "url": "https://github.com/sharkdp/hyperfine/releases/download/v2.0.0/hyperfine-v2.0.0-x86_64-unknown-linux-gnu.tar.gz",
+      "version": "2.0.0"
+    },
+    {
+      "name": "just",
+      "version": "1.60.0",
+      "licence": "CC0-1.0",
+      "url": "https://github.com/casey/just/releases/download/1.60.0/just-1.60.0-x86_64-unknown-linux-musl.tar.gz",
+      "archive": "just-1.60.0-x86_64-unknown-linux-musl.tar.gz",
+      "sha256": "c8f0c3c43a4ad4061857a491dce23427f2828f24cff2ebb6dd8d8024ba79a131",
+      "upstream_digest": "c8f0c3c43a4ad4061857a491dce23427f2828f24cff2ebb6dd8d8024ba79a131",
+      "member": "just",
+      "binary": "just"
+    },
+    {
+      "name": "lefthook",
+      "version": "2.3.3",
+      "licence": "MIT",
+      "url": "https://github.com/evilmartians/lefthook/releases/download/v2.3.3/lefthook_2.3.3_Linux_x86_64.gz",
+      "archive": "lefthook_2.3.3_Linux_x86_64.gz",
+      "sha256": "bea48e8c288466c8cd8a4dfbda120ccbab011c69d1b567f799f9f439f1df62f8",
+      "upstream_digest": "bea48e8c288466c8cd8a4dfbda120ccbab011c69d1b567f799f9f439f1df62f8",
+      "member": null,
+      "binary": "lefthook"
+    },
+    {
+      "name": "sccache",
+      "version": "0.23.0",
+      "licence": "Apache-2.0",
+      "url": "https://github.com/mozilla/sccache/releases/download/v0.23.0/sccache-v0.23.0-x86_64-unknown-linux-musl.tar.gz",
+      "archive": "sccache-v0.23.0-x86_64-unknown-linux-musl.tar.gz",
+      "sha256": "14a7dbbc66390341a5107c442d01e2c79b384d9730eaa5e480c7fbb75133fecb",
+      "upstream_digest": "14a7dbbc66390341a5107c442d01e2c79b384d9730eaa5e480c7fbb75133fecb",
+      "member": "sccache-v0.23.0-x86_64-unknown-linux-musl/sccache",
+      "binary": "sccache"
+    },
+    {
+      "name": "difftastic",
+      "version": "0.72.0",
+      "licence": "MIT",
+      "url": "https://github.com/Wilfred/difftastic/releases/download/0.72.0/difft-0.72.0-x86_64-unknown-linux-gnu.tar.gz",
+      "archive": "difft-0.72.0-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "33ea1f003081e9f2422299a434e6040c89085bd9f102b08f3fe30393720d5d4a",
+      "upstream_digest": "33ea1f003081e9f2422299a434e6040c89085bd9f102b08f3fe30393720d5d4a",
+      "member": "difft",
+      "binary": "difft"
+    }
+  ],
+  "rejected_after_trial": [
+    {
+      "archive": "syft_1.58.0_linux_amd64.tar.gz",
+      "binary": "syft",
+      "licence": "Apache-2.0",
+      "member": "syft",
+      "name": "syft",
+      "sha256": "8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8",
+      "upstream_digest": "8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8",
+      "url": "https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz",
+      "version": "1.58.0",
+      "reason": "12.6s scan of app source found only gradle-wrapper; 8.5s APK scan found 0 packages. Custom audit_tree.py + check_sbom.py remain primary."
+    }
+  ]
+}
