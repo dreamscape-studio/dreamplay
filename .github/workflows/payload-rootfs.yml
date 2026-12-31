@@ -26,9 +26,9 @@ jobs:
   payload:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          submodules: false
+          persist-credentials: false
       - name: Install cross toolchains
         run: |
           sudo apt-get update
@@ -42,7 +42,7 @@ jobs:
       - name: Cross-build payload (winhandler.exe + winpreexec)
         run: sh tools/payload-cleanroom/build_payload.sh build/payload
       - name: Upload payload artifact (not a release)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: dreamplay-payload-cleanroom
           path: build/payload/
@@ -50,9 +50,9 @@ jobs:
   rootfs-sbom-gates:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          submodules: false
+          persist-credentials: false
       - name: SBOM checker (manifest mode, before restore; non-strict must pass; strict count recorded)
         run: |
           python3 docs/check_sbom.py docs/sbom-dreamplay-1.2.0.cdx.json --repo . \
@@ -87,3 +87,7 @@ jobs:
         run: |
           python3 tools/rootfs/test_build_rootfs.py
           python3 tools/rootfs/test_fetch_gate.py
+
+
+permissions:
+  contents: read
