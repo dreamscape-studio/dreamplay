@@ -1,34 +1,53 @@
-name: x11-rebuild
+# DreamPlay X11 10-lib rebuild-evidence workflow (paste source, NOT active here)
+# Paste target: .github/workflows/x11-rebuild.yml (workflow_dispatch ONLY).
+# Workflow files cannot be pushed with the current App permission (403),
+# so this tracked copy is pasted via the GitHub web UI by Leader; the
+# script/pins/gate it calls are already in the repo. Evidence only:
+# no release, no rootfs repack, no manifest pin. See
+# docs/X11-REBUILD-DISPATCH.md for blockers B1-B3 and the checklist.
+name: DreamPlay X11 rebuild evidence
 on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: x11-rebuild
+  cancel-in-progress: false
 jobs:
-  rebuild:
+  x11:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Install toolchain
+        with:
+          submodules: false
+      - name: Install build deps (UNPINNED apt headers - blocker B1, recorded)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            build-essential pkg-config python3-pip meson ninja-build \
-            libxcb1-dev libx11-dev libxext-dev libxfixes-dev libxi-dev \
-            libxrandr-dev libxrender-dev libxshmfence-dev libxxf86vm-dev \
-            libxkbcommon-dev libdrm-dev libegl-dev libgles-dev
-      - name: Build pinned xcb/x11 stack
-        run: |
-          set -euo pipefail
-          test -f tools/rootfs/x11-stack.env
-          set -a; . tools/rootfs/x11-stack.env; set +a
-          bash tools/rootfs/build-x11.sh
-      - name: Verify no system linkage surprises
-        run: |
-          set -euo pipefail
-          find out/x11 -name '*.so*' -exec sh -c 'echo == $1; readelf -d "$1" | grep -E "SONAME|NEEDED" || true' _ {} \;
-      - uses: actions/upload-artifact@v4
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config \
+            x11proto-dev libx11-dev libxcb1-dev libxau-dev xtrans-dev zstd gnupg curl xz-utils
+          mkdir -p build/x11
+          dpkg-query -W -f='${Package} ${Version}\n' x11proto-dev libx11-dev libxcb1-dev xtrans-dev | tee build/x11/apt-deps.txt
+          gcc --version | head -1 | tee -a build/x11/apt-deps.txt
+      - name: Check x11-stack.env vs pins (fail closed, light)
+        run: sh tools/rootfs/build_x11.sh --check-env
+      - name: Fetch-verify + build 10 libs + symbol-superset gate (fail closed)
+        env:
+          DP_X11_ACTIONS: "1"
+        run: sh tools/rootfs/build_x11.sh build/x11
+      - name: Upload evidence only (no release)
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: x11-rebuild-${{ github.sha }}
-          path: out/x11
-          if-no-files-found: error
+          name: x11-rebuild-evidence
+          if-no-files-found: warn
+          path: |
+            build/x11/pins.txt
+            tools/rootfs/x11-stack.env
+            tools/rootfs/x11-rebuild-pins.json
+            build/x11/apt-deps.txt
+            build/x11/built-libs.txt
+            build/x11/symbol-gate.txt
+            build/x11/fetch/*.log
+            build/x11/fetch/*.COPYING
+            build/x11/stage/usr/lib/libX*.so*
