@@ -52,11 +52,11 @@
     },
     {
      "name": "dreamplay:licence-source",
-     "value": "https://gitlab.winehq.org/wine/wine/-/wikis/Licensing"
+     "value": "https://gitlab.winehq.org/wine/wine-gecko/-/blob/wine-gecko-2.47.4/LICENSE"
     },
     {
      "name": "dreamplay:licence-evidence-af1",
-     "value": "WineHQ: bulk MPL-2.0 but parts under assortment of other licences; exact per-file SPDX NOT VERIFIED. Stays partial."
+     "value": "Upstream LICENSE at tag wine-gecko-2.47.4 (commit 557ea0c2e9f9ebd621323b3dbfbdd18c2528759c) vendored docs/licences/wine-gecko-2.47.4/LICENSE (389 bytes, sha256 a799adf18bfb1911f16086dc0e2a6d1cd0e31272f47e7ee6841b465b74d249de) points to toolkit/content/license.html (252621 bytes, sha256 18412e6665fd12c854c85aef601a564bda44363845828b158e7e93e0c2d8f177 at same tag): most code MPL-2.0, remainder under a variety of other licences (~90 listed, incl. LGPL-2.1/LGPL-3.0/GPL-3.0/Apache-2.0/BSD-family), with explicit note a given copy may not contain code under one or more listed licences. Exact shipped-MSI expression NOT VERIFIED. Stays partial."
     },
     {
      "name": "dreamplay:closure-verdict",
@@ -64,11 +64,11 @@
     },
     {
      "name": "dreamplay:closure-evidence",
-     "value": "In-tree: MSI hash/size match recorded docs/LICENSE-RESOLUTION.md:24; no licence/copying file in wine_addons/ and none in MSI file table (strings scan 2026-12-31)."
+     "value": "MSI hash/size match recorded docs/LICENSE-RESOLUTION.md; upstream LICENSE + license.html at exact tag wine-gecko-2.47.4 retrieved/vendored 2026-12-31 (see licence-evidence-af1); no licence file in wine_addons/ or MSI file table. Corresponding source archive wine-gecko-2.47.4-src.tar.xz at dl.winehq.org/wine/wine-gecko/2.47.4/ is 197407844 bytes (HEAD 2026-12-31), not vendored (snapshot cannot carry it)."
     },
     {
      "name": "dreamplay:missing-evidence",
-     "value": "Archived corresponding source at tag wine-gecko-2.47.4 + per-file licence list resolving MPL-2.0 bulk vs GPL/LGPL assortment into one SPDX expression."
+     "value": "Shipped-MSI file inventory mapped to source directories/per-file licence headers at tag wine-gecko-2.47.4, resolving which of the license.html assortment is actually compiled into this MSI, combined into one SPDX expression. Bulk MPL-2.0 alone does not decide it."
     }
    ],
    "type": "library",
@@ -125,11 +125,11 @@
     },
     {
      "name": "dreamplay:licence-source",
-     "value": "https://gitlab.winehq.org/wine/wine/-/wikis/Licensing"
+     "value": "https://gitlab.winehq.org/wine/wine-gecko/-/blob/wine-gecko-2.47.4/LICENSE"
     },
     {
      "name": "dreamplay:licence-evidence-af1",
-     "value": "WineHQ: bulk MPL-2.0 but parts under assortment of other licences; exact per-file SPDX NOT VERIFIED. Stays partial."
+     "value": "Upstream LICENSE at tag wine-gecko-2.47.4 (commit 557ea0c2e9f9ebd621323b3dbfbdd18c2528759c) vendored docs/licences/wine-gecko-2.47.4/LICENSE (389 bytes, sha256 a799adf18bfb1911f16086dc0e2a6d1cd0e31272f47e7ee6841b465b74d249de) points to toolkit/content/license.html (252621 bytes, sha256 18412e6665fd12c854c85aef601a564bda44363845828b158e7e93e0c2d8f177 at same tag): most code MPL-2.0, remainder under a variety of other licences (~90 listed, incl. LGPL-2.1/LGPL-3.0/GPL-3.0/Apache-2.0/BSD-family), with explicit note a given copy may not contain code under one or more listed licences. Exact shipped-MSI expression NOT VERIFIED. Stays partial."
     },
     {
      "name": "dreamplay:closure-verdict",
@@ -137,11 +137,11 @@
     },
     {
      "name": "dreamplay:closure-evidence",
-     "value": "In-tree: MSI hash/size match recorded docs/LICENSE-RESOLUTION.md:25; no licence/copying file in wine_addons/ and none in MSI file table (strings scan 2026-12-31)."
+     "value": "MSI hash/size match recorded docs/LICENSE-RESOLUTION.md; upstream LICENSE + license.html at exact tag wine-gecko-2.47.4 retrieved/vendored 2026-12-31 (see licence-evidence-af1); no licence file in wine_addons/ or MSI file table. Corresponding source archive wine-gecko-2.47.4-src.tar.xz at dl.winehq.org/wine/wine-gecko/2.47.4/ is 197407844 bytes (HEAD 2026-12-31), not vendored (snapshot cannot carry it)."
     },
     {
      "name": "dreamplay:missing-evidence",
-     "value": "Archived corresponding source at tag wine-gecko-2.47.4 + per-file licence list resolving MPL-2.0 bulk vs GPL/LGPL assortment into one SPDX expression."
+     "value": "Shipped-MSI file inventory mapped to source directories/per-file licence headers at tag wine-gecko-2.47.4, resolving which of the license.html assortment is actually compiled into this MSI, combined into one SPDX expression. Bulk MPL-2.0 alone does not decide it."
     }
    ],
    "type": "library",
@@ -158,7 +158,7 @@
    "licenses": [
     {
      "license": {
-      "name": "mixed MIT/LGPL-2.1-or-later/GPL-2.0-or-later/Ms-PL/Apache-2.0/BSD (exact expression NOT VERIFIED)"
+      "name": "mixed MIT/LGPL/GPL-with-exception/Ms-PL/zlib/BSD (exact versions/expression NOT VERIFIED)"
      }
     }
    ],
@@ -198,11 +198,11 @@
     },
     {
      "name": "dreamplay:licence-source",
-     "value": "https://github.com/void-linux/void-packages/blob/master/srcpkgs/wine-mono/files/COPYING"
+     "value": "https://gitlab.winehq.org/mono/wine-mono/-/blob/wine-mono-10.1.0/COPYING"
     },
     {
      "name": "dreamplay:licence-evidence-af1",
-     "value": "Wine Mono COPYING: several projects, GPL/LGPL/MIT/Ms-PL/Apache-2.0/BSD parts incl. SharpZipLib GPL-with-exception; exact expression for shipped MSI NOT VERIFIED. Stays partial."
+     "value": "Upstream COPYING at tag wine-mono-10.1.0 (commit 6315586d79e0ad7381ecd8f96b12ab736e2bdc1d) vendored docs/licences/wine-mono-10.1.0/COPYING (2356 bytes, sha256 16c16ab3546f79efc33d86129d85584b2a7e26afa1c2724a31e1e95f54fe8859): Mono parts LGPL or MIT X11 except SharpZipLib GPL-with-exception, mcs/jay BSD, mono-basic MIT + compiler LGPL v2, FNA Ms-PL/MIT with zlib deps (FAudio/MojoShader/Theorafile/SDL), winforms/wpf MIT, non-submodule MIT. Versions/only-or-later not stated, so exact SPDX expression NOT VERIFIED. Stays partial."
     },
     {
      "name": "dreamplay:closure-verdict",
@@ -210,11 +210,11 @@
     },
     {
      "name": "dreamplay:closure-evidence",
-     "value": "In-tree: hash identity to dl.winehq.org download recorded in SBOM evidence; no COPYING/licence file in wine_addons/ or readable in MSI (strings scan 2026-12-31); docs/LICENSE-RESOLUTION.md:26 mixed-licence summary only."
+     "value": "MSI hash identity to dl.winehq.org recorded in SBOM; upstream COPYING at exact tag wine-mono-10.1.0 vendored 2026-12-31 (see licence-evidence-af1) but it names licence families without versions/only-or-later and no per-assembly map; tag tree submodule pins: mono c9082e42bd6a32eb7cd791ecc3c4e3ee39c6aae9, mono-basic 2a453c14aeeecb32f86f4da5b17d83433ad74ff8, FNA ff4b9c46a81e6dc00c7c41f4374f05c129aea1eb, FNA.NetStub 68c0af20c386bf70c298a8df9154bd22c5f0ff88, winforms 4fd545e1abbb0d84117ed6333f9941dd2aa0e065, wpf 796ed72512228245922018318df7073e4e763862, monoDX 997bee1932e7957d30c4eeafe01e2bffd4b417b7. Corresponding source archive wine-mono-10.1.0-src.tar.xz at dl.winehq.org/wine/wine-mono/10.1.0/ is 388441420 bytes (HEAD 2026-12-31), not vendored (snapshot cannot carry it)."
     },
     {
      "name": "dreamplay:missing-evidence",
-     "value": "Vendored upstream COPYING + per-assembly licence map for 10.1.0 resolving MIT/LGPL-2.1-or-later/GPL-2.0-or-later/Ms-PL/Apache-2.0/BSD + SharpZipLib exception into one SPDX expression; archived corresponding source."
+     "value": "Per-submodule licence files/headers at the pinned commits above resolving LGPL/GPL versions and only-or-later (incl. SharpZipLib exception text, mono-basic compiler LGPL v2 scope, SDL2/SDL3 zlib scope) + shipped-MSI file inventory mapped to submodules, combined into one SPDX expression. COPYING alone does not decide it."
     }
    ],
    "type": "library",
@@ -1520,9 +1520,7 @@
    ],
    "licenses": [
     {
-     "license": {
-      "name": "GPL-2 (only/or-later NOT VERIFIED)"
-     }
+     "expression": "GPL-2.0-only"
     }
    ],
    "name": "TimGM6mb.sf2 (replaces sonivox-soundfont)",
@@ -1541,11 +1539,11 @@
     },
     {
      "name": "dreamplay:licence-status",
-     "value": "partial-not-verified"
+     "value": "verified-spdx"
     },
     {
      "name": "dreamplay:evidence",
-     "value": "TimGM6mb.sf2 GPL-2 sha256 c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854"
+     "value": "TimGM6mb.sf2 GPL-2.0-only sha256 c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854 (5969788 bytes); byte-identical to usr/share/sounds/sf2/TimGM6mb.sf2 in Debian timgm6mb-soundfont_1.3-5_all.deb (deb sha256 034abdfb296d9353433513dad5dbdcab46425ee6008fc02fe7039b46e75edc54, verified 2026-12-31)"
     },
     {
      "name": "dreamplay:original-name",
@@ -1569,23 +1567,11 @@
     },
     {
      "name": "dreamplay:licence-source",
-     "value": "https://musescore.org/en/print/book/export/html/101"
+     "value": "https://deb.debian.org/debian/pool/main/t/timgm6mb-soundfont/timgm6mb-soundfont_1.3-5_all.deb"
     },
     {
      "name": "dreamplay:licence-evidence-af1",
-     "value": "Distributor records GPL version 2, courtesy Tim Brechbill; no upstream author grant resolving only/or-later found. Stays partial (GPL-2.0-only is the conventional reading, not verified here)."
-    },
-    {
-     "name": "dreamplay:closure-verdict",
-     "value": "stays-partial"
-    },
-    {
-     "name": "dreamplay:closure-evidence",
-     "value": "In-tree: only GPL-2 assertions are project records (app DefaultVersion.java:19 comment 'GPL-2'; docs/REBUILD-MERGE-L.md:26; docs/THIRD_PARTY_NOTICES.md:331 Tim Brechbill/David Bolton); sf2 strings scan 2026-12-31 found no copyright/licence grant inside file; no licence file beside it in assets/soundfont/."
-    },
-    {
-     "name": "dreamplay:missing-evidence",
-     "value": "Author/distributor grant text for this exact file (sha256 c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854) resolving GPL-2.0-only vs GPL-2.0-or-later, vendored beside the .sf2."
+     "value": "Debian copyright for the byte-identical file (vendored docs/licences/timgm6mb-soundfont-1.3/copyright, 2307 bytes, sha256 6ef01652619cf29b289a9403cd2ab59550fa3e2c30844c67292eea5421f993e9): Files: TimGM6mb.sf2, Copyright 2004 Tim Brechbill / 2010 David Bolton, License: GPL-2, grant text \"under the terms of the GNU General Public License version 2\" with no or-later; same file uses GPL-3+ notation for debian/*, so GPL-2 is version-2-only in Debian notation. Author comment quoted there: samples own/public-domain/GPL. Resolved GPL-2.0-only 2026-12-31, strict 14->13."
     }
    ],
    "type": "library",
@@ -2626,7 +2612,7 @@
    },
    {
     "name": "dreamplay:licence-status-counts",
-    "value": "{\"partial-not-verified\": 11, \"verified-spdx\": 31}"
+    "value": "{\"partial-not-verified\": 10, \"verified-spdx\": 32}"
    },
    {
     "name": "dreamplay:blockers-not-in-sbom",
@@ -2638,7 +2624,7 @@
    },
    {
     "name": "dreamplay:sbom-closure",
-    "value": "Phase A2 2026-12-31: 42 components, 30 verified-spdx / 12 partial-not-verified; 10 stays-partial, 2 exclude-from-release; box64 remapped to rebuilt APK asset cd1fbf05. libinstpatch resolved 2026-12-31 (LGPL-2.1-only, vendored COPYING docs/licences/libinstpatch-1.1.6/COPYING): 31 verified-spdx / 11 partial-not-verified, strict FAIL 14 (11 partial + 3 source-only)."
+    "value": "Phase A2 2026-12-31: 42 components, 30 verified-spdx / 12 partial-not-verified; 10 stays-partial, 2 exclude-from-release; box64 remapped to rebuilt APK asset cd1fbf05. libinstpatch resolved 2026-12-31 (LGPL-2.1-only, vendored COPYING docs/licences/libinstpatch-1.1.6/COPYING): 31 verified-spdx / 11 partial-not-verified, strict FAIL 14 (11 partial + 3 source-only). TimGM6mb.sf2 resolved 2026-12-31 (GPL-2.0-only, byte-identical to Debian timgm6mb-soundfont 1.3-5, vendored copyright docs/licences/timgm6mb-soundfont-1.3/copyright): 32 verified-spdx / 10 partial-not-verified, strict FAIL 13 (10 partial + 3 source-only). wine-mono/wine-gecko upstream COPYING/LICENSE vendored at exact tags, still partial (versions/assortment undecided)."
    },
    {
     "name": "dreamplay:sbom-closure-rootfs",
@@ -2664,5 +2650,5 @@
   ]
  },
  "specVersion": "1.5",
- "version": 7
+ "version": 8
 }

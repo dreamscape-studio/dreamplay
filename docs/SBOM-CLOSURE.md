@@ -228,3 +228,51 @@ public-domain `md5.c`; the only GPL-2.0-only file
 42 components, 31 verified-spdx / 11 partial-not-verified. Checker
 re-measured at merge (normal / `--strict` / snapshot manifest mode);
 device NOT TESTED.
+
+## 10. TimGM6mb resolved; wine-mono/wine-gecko blockers refined (2026-12-31, strict 14 → 13)
+
+§2.9 / §8 #14 closed: shipped `TimGM6mb.sf2` (5,969,788 bytes, SHA-256
+`c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854`) is
+byte-identical to `usr/share/sounds/sf2/TimGM6mb.sf2` in Debian
+`timgm6mb-soundfont_1.3-5_all.deb` (deb SHA-256
+`034abdfb296d9353433513dad5dbdcab46425ee6008fc02fe7039b46e75edc54`,
+extracted and hashed this lane). Its copyright file, vendored at
+`docs/licences/timgm6mb-soundfont-1.3/copyright` (2,307 bytes, SHA-256
+`6ef01652619cf29b289a9403cd2ab59550fa3e2c30844c67292eea5421f993e9`),
+grants `Files: TimGM6mb.sf2` (Copyright 2004 Tim Brechbill, 2010 David
+Bolton) under `License: GPL-2`, grant text "under the terms of the GNU
+General Public License version 2" with no or-later; the same file uses
+`GPL-3+` for `debian/*`, so `GPL-2` is version-2-only in Debian
+notation → **GPL-2.0-only**. SBOM `version` 7 → 8: 42 components,
+32 verified-spdx / 10 partial-not-verified.
+
+wine-mono 10.1.0 (§2.3) stays partial, blocker narrowed: upstream
+COPYING at tag `wine-mono-10.1.0` (commit
+`6315586d79e0ad7381ecd8f96b12ab736e2bdc1d`) vendored at
+`docs/licences/wine-mono-10.1.0/COPYING` (2,356 bytes, SHA-256
+`16c16ab3546f79efc33d86129d85584b2a7e26afa1c2724a31e1e95f54fe8859`).
+It names families only — Mono LGPL-or-MIT except SharpZipLib
+GPL-with-exception and BSD `mcs/jay`, mono-basic MIT + compiler
+"LGPL v2", FNA Ms-PL/MIT with zlib dependencies, winforms/wpf MIT —
+with no versions or only/or-later, and the old SBOM list missed the
+zlib parts (licence name corrected in SBOM). Missing: per-submodule
+licence files at the tag's pinned submodule commits (recorded in the
+SBOM closure-evidence) + shipped-MSI inventory mapped to submodules.
+Corresponding source `wine-mono-10.1.0-src.tar.xz` is 388,441,420
+bytes at dl.winehq.org (HEAD this lane), not vendored.
+
+wine-gecko 2.47.4 x86+x86_64 (§2.1–2) stay partial, blocker narrowed:
+upstream LICENSE at tag `wine-gecko-2.47.4` (commit
+`557ea0c2e9f9ebd621323b3dbfbdd18c2528759c`) vendored at
+`docs/licences/wine-gecko-2.47.4/LICENSE` (389 bytes, SHA-256
+`a799adf18bfb1911f16086dc0e2a6d1cd0e31272f47e7ee6841b465b74d249de`);
+it points to `toolkit/content/license.html` at the same tag
+(252,621 bytes, SHA-256
+`18412e6665fd12c854c85aef601a564bda44363845828b158e7e93e0c2d8f177`):
+most code MPL-2.0, remainder under ~90 other listed licences, with
+Mozilla's own note that a given copy may not contain code under one
+or more of them. Missing: shipped-MSI inventory mapped to source
+directories/per-file headers at the tag. Corresponding source
+`wine-gecko-2.47.4-src.tar.xz` is 197,407,844 bytes at dl.winehq.org
+(HEAD this lane), not vendored. Checker re-measured at merge
+(normal / `--strict` / snapshot manifest mode); device NOT TESTED.

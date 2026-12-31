@@ -3,8 +3,9 @@
 
 Each test mutates a copy of the real SBOM (or a temp tree) and asserts
 the gate FAILs for the planted reason; the unmutated SBOM must PASS
-with exactly the strict-14 warns (11 partial + 3 source-only;
-libinstpatch resolved LGPL-2.1-only 2026-12-31, strict 15->14).
+with exactly the strict-13 warns (10 partial + 3 source-only;
+libinstpatch LGPL-2.1-only strict 15->14, TimGM6mb GPL-2.0-only
+14->13, both 2026-12-31).
 Run: python3 -m unittest docs.test_check_sbom  (from repo root)
  or: python3 docs/test_check_sbom.py
 """
@@ -44,10 +45,10 @@ def set_prop(c, key, value):
 
 
 class PinInventoryGate(unittest.TestCase):
-    def test_real_sbom_passes_strict14(self):
+    def test_real_sbom_passes_strict13(self):
         fails, warns, infos = run()
         self.assertEqual(fails, [])
-        self.assertEqual(len(warns), 14)
+        self.assertEqual(len(warns), 13)
         self.assertTrue(any("rootfs.tzst" in i for i in infos))
         self.assertTrue(any("installable_components/box64" in i
                             for i in infos), infos)
@@ -62,7 +63,7 @@ class PinInventoryGate(unittest.TestCase):
 
     def test_partial_without_closure_record_fails(self):
         def mut(d):
-            set_prop(comp(d, "TimGM6mb.sf2 (replaces sonivox-soundfont)"),
+            set_prop(comp(d, "wine-mono"),
                      "dreamplay:missing-evidence", "")
         fails, _, _ = run(mut)
         self.assertTrue(any("missing-evidence" in f for f in fails), fails)
@@ -129,13 +130,13 @@ class PinInventoryGate(unittest.TestCase):
     def test_snapshot_manifest_mode_passes_without_binaries(self):
         # GitHub snapshot tree: no binaries, no gitlinks (fails=42
         # without manifest mode). Manifest + recorded pins must pass
-        # with the same strict-14 warns, approximations as INFO.
+        # with the same strict-13 warns, approximations as INFO.
         d = json.load(open(SBOM))
         man, pins = self._manifest(d)
         with tempfile.TemporaryDirectory() as repo:
             fails, warns, infos = check_sbom.check(SBOM, repo, man, pins)
         self.assertEqual(fails, [])
-        self.assertEqual(len(warns), 14)
+        self.assertEqual(len(warns), 13)
         self.assertTrue(any("upstream approximation" in i
                             for i in infos), infos)
 

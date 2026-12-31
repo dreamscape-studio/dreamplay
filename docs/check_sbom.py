@@ -9,7 +9,8 @@ Licence partial-not-verified and source-only no-hash entries are WARN
 --strict turns those WARNs into FAIL for a release gate.
 
 Pin/inventory gate (2026-12-31, SBOM strict closure; 15->14 after
-libinstpatch LGPL-2.1-only resolution 2026-12-31):
+libinstpatch LGPL-2.1-only, 14->13 after TimGM6mb GPL-2.0-only,
+both 2026-12-31):
 - Source-only pins (winlator-app/vortek/gladio) must equal the HEAD
   gitlink for app/vortek/gladio; a stale pin FAILs instead of silently
   describing an older tree than the one that ships. This caught
@@ -26,7 +27,7 @@ libinstpatch LGPL-2.1-only resolution 2026-12-31):
   wine_addons/, installable_components/, app assets or jniLibs must be
   listed in the SBOM. Known exceptions are pinned by SHA-256 + size and
   reported as INFO so the strict WARN count stays exactly the
-  11 partial licences + 3 source-only entries; any *new* unlisted
+  10 partial licences + 3 source-only entries; any *new* unlisted
   binary, or a known exception whose bytes changed, FAILs:
   rootfs.tzst (physically in APK assets, excluded from the licence
   record, see docs/SBOM-CLOSURE.md section 4) and the superseded
