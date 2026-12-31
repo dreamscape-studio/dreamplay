@@ -102,6 +102,18 @@
       "member": "betterleaks",
       "binary": "betterleaks",
       "use": "secret-content scan of DreamPlay + Majlis before push; ALWAYS --redact, NEVER -v/--validate or -a/--analyze (sends credentials to providers), never revoke"
+    },
+    {
+      "name": "zizmor",
+      "version": "1.34.0",
+      "licence": "MIT",
+      "url": "https://github.com/zizmorcore/zizmor/releases/download/v1.34.0/zizmor-x86_64-unknown-linux-gnu.tar.gz",
+      "archive": "zizmor-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "00033f081cb32597a3b65c1eb127d463fa2ea3a568ff3f0c0a0b7eeb4c0fed50",
+      "upstream_digest": "00033f081cb32597a3b65c1eb127d463fa2ea3a568ff3f0c0a0b7eeb4c0fed50",
+      "member": "zizmor",
+      "binary": "zizmor",
+      "use": "GitHub Actions workflow security lint of Majlis + DreamPlay .github/workflows; ALWAYS --offline (no token, no online audits), regular persona, no severity filter, no ignore config"
     }
   ],
   "rejected_after_trial": [
