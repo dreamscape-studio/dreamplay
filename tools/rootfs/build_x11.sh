@@ -143,6 +143,14 @@ while read -r id name ver size sha signer csha; do
 done < "$WORK/pins.txt"
 
 export PKG_CONFIG_PATH="$WORK/stage/usr/lib/pkgconfig:$WORK/stage/usr/share/pkgconfig:${PKG_CONFIG_PATH:-}"
+# Later libs compile/link against earlier staged libs (libXrandr needs
+# Xext.h/extutil.h from libXext and Xrender.h from libXrender, and
+# -lXext/-lXrender; libXi/libXcomposite/libXcursor likewise). Their
+# .pc files carry prefix=/usr, so pkg-config alone points at the
+# system tree, where the workflow deliberately installs no
+# libxext-dev/libxrender-dev. Put the stage first for headers/libs.
+export CPPFLAGS="-I$WORK/stage/usr/include ${CPPFLAGS:-}"
+export LDFLAGS="-L$WORK/stage/usr/lib -Wl,-rpath-link,$WORK/stage/usr/lib ${LDFLAGS:-}"
 while read -r id name ver size sha signer csha; do
   tar -xf "$WORK/fetch/$name-$ver.tar.xz" -C "$WORK/src"
   ( cd "$WORK/src/$name-$ver" && \
