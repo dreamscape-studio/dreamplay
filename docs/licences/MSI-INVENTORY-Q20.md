@@ -125,3 +125,14 @@ version number; Intel BSD-3-Clause part not compiled under
 exact SPDX not stated upstream. See
 `docs/licences/Q65-BTLS.md`. Inventory numbers unchanged;
 remaining native deps wpfgfx etc. still undecided.
+
+Q68 addendum (2026-12-31): shipped `PresentationNative_cor3.dll`
++ `wpfgfx_cor3.dll` (both arches) pinned — PresentationNative
+MIT (wpf `796ed725...`, no version; Unicode 12.1.0 UCD-derived
+`class_table.h` data licence not in-tree residual), wpfgfx
+MIT AND LGPL-2.1-or-later Wine debug part (450 sources, 20/20
+header sample; static unwind/libstdc++ unpinned residual);
+wpf THIRD-PARTY-NOTICES vendored. See
+`docs/licences/Q68-WPFGFX-PRESENTATIONNATIVE.md`. Inventory
+numbers unchanged; remaining native dep wmwpfdwhelper etc.
+still undecided.

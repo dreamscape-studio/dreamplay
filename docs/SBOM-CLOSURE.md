@@ -474,3 +474,58 @@ assortment. SBOM `version` 13 → 14, counts unchanged: 42
 components, 32 verified-spdx / 10 partial-not-verified, strict
 FAIL 13 (10 partial + 3 source-only). Checker + planted tests
 re-measured at merge; device NOT TESTED.
+
+## 17. Q68 wpfgfx_cor3 / PresentationNative_cor3 pinned (2026-12-31, strict 13 → 13)
+
+Two wine-mono native deps pinned; no component resolved. Full
+evidence: `docs/licences/Q68-WPFGFX-PRESENTATIONNATIVE.md`.
+
+- Pin chain: tag `wine-mono-10.1.0` → `GNUmakefile` sets
+  `ENABLE_DOTNET_CORE_WPF=1` + `ENABLE_DOTNET_CORE_WPFGFX=1`,
+  includes `wpf.make` (blob `b59b7c14...`, 19113 bytes, SHA-256
+  `4b1d9f44...`); wpf gitlink
+  `796ed72512228245922018318df7073e4e763862`. Shipped
+  `wpfgfx_cor3.dll` is therefore the netcore
+  `src/Microsoft.DotNet.Wpf/src/WpfGfx` build, not the legacy
+  `wpf/wpfgfx/` stub; `PresentationNative_cor3.dll` builds from
+  `wpf/PresentationNative/Makefile`. Both install
+  `lib/$(arch)/` for x86+x86_64.
+- Shipped `PresentationNative_cor3.dll` = **MIT, no upstream
+  version number, plus Unicode-data residual** — Makefile
+  compiles only `wrappers.c` + `classification.c`, links
+  uuid/gdi32 only; no per-file headers, MIT per wpf
+  `LICENSE.TXT` already vendored byte-identical
+  (`submodules/wpf-LICENSE.TXT`, 1115 bytes, SHA-256
+  `ae48df11...`) and COPYING "wpf libraries are MIT".
+  `classification.c` includes generated `class_table.h`
+  (159987 bytes, SHA-256 `d050f2cd...`) derived from Unicode
+  12.1.0 UCD via `gen_classification.py`; no Unicode data
+  licence text is in-tree, so exact SPDX for the derived
+  tables is not claimed — residual sub-blocker.
+- Shipped `wpfgfx_cor3.dll` = **MIT AND LGPL-2.1-or-later, no
+  upstream version number, plus unpinned toolchain runtime** —
+  WpfGfx `Makefile` compiles `sources.list` 450 sources
+  (438 .cpp + 11 .cxx + `wine/debug.c`) + `core/hw/hw.rc`,
+  links Win32 gdi32/ntdll/d3dx9/windowscodecs/winmm/uuid/
+  dwrite/ole32/oleaut32 and statically unwind + libstdc++.
+  449 WpfGfx/Shared sources MIT (20/20 stratified header
+  sample, tree licence vendored; not an exhaustive 449/449
+  header audit) AND `wine/debug.c`/`debug.h`/`heap.h`
+  LGPL-2.1-or-later (`wine/LICENSE` 824 bytes, SHA-256
+  `f3ca909e...`, byte-identical to vendored
+  `FNAMF-wine-LICENSE`). wpf `THIRD-PARTY-NOTICES.TXT`
+  vendored (`WPF-THIRD-PARTY-NOTICES.TXT`, 2703 bytes,
+  SHA-256 `d23dba2f...`) lists only zlib/Json.NET, neither in
+  `sources.list`, not claimed. Static `-lunwind` +
+  `-static-libstdc++` toolchain runtime licence unpinned —
+  residual, named because the static link is explicit.
+
+Remaining: wine-mono native dep wmwpfdwhelper, Code Project
+snippet question (Q65), Unicode UCD data licence, static
+unwind/libstdc++ runtime, and wine-gecko other-14-DLL
+assortment. SBOM `version` 14 → 15, counts unchanged: 42
+components, 32 verified-spdx / 10 partial-not-verified, strict
+FAIL 13 (10 partial + 3 source-only) plus 1 pre-existing
+stale winlator-app pin fail (app gitlink moved in 8128e93,
+SBOM pin not yet updated; not part of this slice). Checker +
+planted tests re-measured at merge; device NOT TESTED.
