@@ -3,12 +3,17 @@ name: DreamPlay payload + rootfs gates (no release)
 # payload + light rootfs/SBOM gates. Artifact only: no archive swap, no
 # release, no publishing. Swap into rootfs_patches.tzst happens in a
 # separate reviewed commit carrying the measured SHA256SUMS + SBOM update.
+# Snapshot/CI mode: submodules are vendored (no gitlinks) and binary
+# payloads are excluded from the snapshot, so checkout uses
+# submodules: false, binaries are restored from pinned upstream, and
+# the SBOM checker runs in binary-manifest mode.
 on:
   workflow_dispatch:
   push:
     paths:
       - "tools/payload-cleanroom/**"
       - "tools/rootfs/**"
+      - "tools/ci/**"
       - "docs/check_sbom.py"
       - "docs/sbom-dreamplay-1.2.0.cdx.json"
       - ".github/workflows/payload-rootfs.yml"
@@ -18,12 +23,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
+          submodules: false
       - name: Install cross toolchains
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            mingw-w64 gcc-aarch64-linux-gnu zstd file
+            mingw-w64 gcc-aarch64-linux-gnu libc6-dev-arm64-cross \
+            zstd file timgm6mb-soundfont
+      - name: Restore binary assets from pinned upstream
+        run: bash tools/ci/restore-binaries.sh
       - name: Host clean-room tests
         run: sh tools/payload-cleanroom/tests/run_tests.sh
       - name: Cross-build payload (winhandler.exe + winpreexec)
@@ -39,13 +47,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
+          submodules: false
       - name: Install zstd
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zstd
-      - name: SBOM checker (non-strict must pass; strict count recorded)
         run: |
-          python3 docs/check_sbom.py docs/sbom-dreamplay-1.2.0.cdx.json --repo .
-          python3 docs/check_sbom.py docs/sbom-dreamplay-1.2.0.cdx.json --repo . --strict || true
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            zstd timgm6mb-soundfont
+      - name: Restore binary assets from pinned upstream
+        run: bash tools/ci/restore-binaries.sh
+      - name: SBOM checker (manifest mode; non-strict must pass; strict count recorded)
+        run: |
+          python3 docs/check_sbom.py docs/sbom-dreamplay-1.2.0.cdx.json --repo . \
+            --binary-manifest tools/ci/binary-manifest.json \
+            --source-pins tools/ci/source-pins.json
+          python3 docs/check_sbom.py docs/sbom-dreamplay-1.2.0.cdx.json --repo . \
+            --binary-manifest tools/ci/binary-manifest.json \
+            --source-pins tools/ci/source-pins.json --strict || true
       - name: Rootfs coverage vs shipped archive
         run: |
           python3 tools/rootfs/build_rootfs.py check \
@@ -54,9 +71,9 @@ jobs:
       - name: Licence bundle must fail closed until missing files land
         run: |
           if python3 tools/rootfs/build_rootfs.py bundle \
-              --manifest tools/rootfs/rootfs-manifest.json \
-              --licence-dir tools/rootfs/licences \
-              --out build/licence-bundle; then
+            --manifest tools/rootfs/rootfs-manifest.json \
+            --licence-dir tools/rootfs/licences \
+            --out build/licence-bundle; then
             echo "bundle unexpectedly complete: update docs/ROOTFS-PHASE1-PINNING.md counts in the same commit"
           else
             echo "bundle fails closed as expected (missing licence files listed above)"
