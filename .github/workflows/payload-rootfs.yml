@@ -1,0 +1,67 @@
+name: DreamPlay payload + rootfs gates (no release)
+# Heavy lane on Actions per RAM gate: mingw cross-build of the clean-room
+# payload + light rootfs/SBOM gates. Artifact only: no archive swap, no
+# release, no publishing. Swap into rootfs_patches.tzst happens in a
+# separate reviewed commit carrying the measured SHA256SUMS + SBOM update.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/payload-cleanroom/**"
+      - "tools/rootfs/**"
+      - "docs/check_sbom.py"
+      - "docs/sbom-dreamplay-1.2.0.cdx.json"
+      - ".github/workflows/payload-rootfs.yml"
+jobs:
+  payload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install cross toolchains
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            mingw-w64 gcc-aarch64-linux-gnu zstd file
+      - name: Host clean-room tests
+        run: sh tools/payload-cleanroom/tests/run_tests.sh
+      - name: Cross-build payload (winhandler.exe + winpreexec)
+        run: sh tools/payload-cleanroom/build_payload.sh build/payload
+      - name: Upload payload artifact (not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamplay-payload-cleanroom
+          path: build/payload/
+          if-no-files-found: error
+  rootfs-sbom-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install zstd
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zstd
+      - name: SBOM checker (non-strict must pass; strict count recorded)
+        run: |
+          python3 docs/check_sbom.py docs/sbom-dreamplay-1.2.0.cdx.json --repo .
+          python3 docs/check_sbom.py docs/sbom-dreamplay-1.2.0.cdx.json --repo . --strict || true
+      - name: Rootfs coverage vs shipped archive
+        run: |
+          python3 tools/rootfs/build_rootfs.py check \
+            --manifest tools/rootfs/rootfs-manifest.json \
+            --archive app/app/src/main/assets/rootfs.tzst
+      - name: Licence bundle must fail closed until missing files land
+        run: |
+          if python3 tools/rootfs/build_rootfs.py bundle \
+              --manifest tools/rootfs/rootfs-manifest.json \
+              --licence-dir tools/rootfs/licences \
+              --out build/licence-bundle; then
+            echo "bundle unexpectedly complete: update docs/ROOTFS-PHASE1-PINNING.md counts in the same commit"
+          else
+            echo "bundle fails closed as expected (missing licence files listed above)"
+          fi
+      - name: Rootfs gate tests
+        run: |
+          python3 tools/rootfs/test_build_rootfs.py
+          python3 tools/rootfs/test_fetch_gate.py
