@@ -238,3 +238,40 @@ manifest untouched: candidate pins become provenance only with the
 rebuild + symbol-superset gate, vendoring early would falsely claim
 coverage. Bundle missing stays 11 (10 X11 COPYING + wine/PATCHES.txt)
 until that rebuild. Device NOT TESTED.
+
+## WineHQ release key pinned 2026-12-31 (sha512sums.asc PGP-verified)
+
+Closes the "PGP signature NOT verified -- no WineHQ key pinned" gap on
+the Wine 10.10 base hash. The source-release signer is not the
+WineHQ packages key: `dl.winehq.org/wine-builds/winehq.key`
+(WineHQ packages <wine-devel@winehq.org>,
+`D43F640145369C51D786DDEA76F1A20FF987672F`) signs binary packages and
+cannot check `sha512sums.asc` (measured: NO_PUBKEY). The clearsigned
+`https://dl.winehq.org/wine/source/10.x/sha512sums.asc` (signature
+made 2025-11-28) issuer fingerprint is
+`DA23579A74D4AD9AF9D3F945CEFAC8EAAF17519D` -- Alexandre Julliard
+<julliard@winehq.org>, rsa4096 2015-11-03. Key fetched 2026-12-31
+from the official WineHQ source
+`https://gitlab.winehq.org/julliard.gpg`; fetched fingerprint matches
+the signature issuer subpacket exactly. Vendored export-minimal as
+`tools/rootfs/keys/wine.asc` (3,082 bytes, SHA-256
+`5a089944d06785a4d6a97a61d2fb6b7ec94bf55daaecbeec05c364b4639f646e`),
+same form as the 9 existing fetch keys. Verification in an isolated
+keyring holding only the vendored key: GOODSIG + VALIDSIG
+`DA23579A74D4AD9AF9D3F945CEFAC8EAAF17519D`, exit 0; planted negative
+(one hex digit flipped in the wine-10.10.tar.xz SHA-512 line) gives
+BADSIG, exit 1. The verified sums entry for wine-10.10.tar.xz is the
+SHA-512 already recorded in the manifest, so the upstream 10.10 base
+hash is now PGP-authenticated, not just hash-matched.
+
+Still owed (outside this lane's exclusive paths): fetch-gate wiring --
+a `wine` entry in `tools/rootfs/fetch-keys.json` plus manifest
+`signature_url` set to the detached
+`https://dl.winehq.org/wine/source/10.x/wine-10.10.tar.xz.sign`
+(same issuer fingerprint, measured) so the gate PGP-verifies the
+tarball itself at fetch; `signature_url` deliberately stays null
+until then, since the gate fails closed on a signature_url with no
+pinned key entry. This authenticates the upstream base only: the
+custom patch set is still NOT recovered, `wine/PATCHES.txt` stays
+missing, bundle still fails closed missing 11, stock 10.10 is not
+claimed equal to the shipped custom build. Device NOT TESTED.
