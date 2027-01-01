@@ -21,10 +21,11 @@ extracts or executes archive contents, and nothing downloads binaries.
 - `fetch_gate.py` + `fetch-keys.json` + `keys/` — fetch verification:
   SHA-256 pin for every pinned component, PGP VALIDSIG against the pinned
   fingerprint where upstream signs; signed-but-unpinned-key fails closed.
-- `vendor_licences.py` + `licences/` — licence texts for the
-  pinned-source components (46 files), extracted only from
-  fetch-gate-verified archives; `licences/PROVENANCE.json` records
-  archive/member/file hashes and verification level per file.
+- `vendor_licences.py` + `licences/` — licence texts extracted only
+  from fetch-gate-verified archives (44 pinned-source files), plus
+  2 manual in-repo packets and 10 X11 candidate `COPYING` files;
+  `licences/PROVENANCE.json` records archive/member/file hashes and
+  verification level for all 56 files.
 - `test_fetch_gate.py` — planted tests (tamper/wrong-fingerprint/
   missing-key/UNPINNED/http fail; vendored keys and licences match pins).
 
@@ -70,7 +71,8 @@ file; nothing is written).
 - 34/51 components pinned-source (GStreamer split per-module x6, x11
   split per-library x11 with libX11 pinned, Wine base + FFmpeg
   meson-ports commit pinned 2026-12-31); licence files vendored for
-  all 34 (46 files). Fetch gate measured 34/34 pass: 10 PGP-verified
+  all 34 (44 files; `PROVENANCE.json` 56 incl. 2 manual packets +
+  10 X11 candidate `COPYING`). Fetch gate measured 34/34 pass: 10 PGP-verified
   (glibc/gcc-runtime/gnutls/nettle/alsa/freetype/expat/libdrm/libx11
   TOFU-pinned, plus wine Alexandre Julliard
   DA23579A74D4AD9AF9D3F945CEFAC8EAAF17519D from official
