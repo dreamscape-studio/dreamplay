@@ -14,6 +14,7 @@ import android.os.StatFs;
 import android.provider.OpenableColumns;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.InputDevice;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -25,6 +26,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.dreamscape.dreamplay.compat2.EnginePreset;
 import com.dreamscape.dreamplay.core.CachePolicy;
 import com.dreamscape.dreamplay.core.CompatProfile;
 import com.dreamscape.dreamplay.core.ComponentUpdates;
@@ -63,6 +65,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.PrivateKey;
@@ -529,6 +532,187 @@ public class DreamPlayActivity extends Activity {
         return library.byId(selectedGameId).orElse(null);
     }
 
+    // ---- Core-wiring helpers: real files/config, honest empty states ----
+    // Per-game folder convention: filesDir/games/<entry.id>/. It does not
+    // exist for most entries yet (install copy writes a loose file,
+    // containers live in Winlator), so scans return empty and screens say
+    // "no local game folder scanned yet" — never a title-derived claim.
+
+    private File gameFolder(Library.Entry entry) {
+        return new File(store.filesDir(), "games/" + entry.id());
+    }
+
+    /** Relative paths of real files under root (bounded); empty if absent. */
+    private List<String> relativePaths(File root, int cap) {
+        if (root == null || !root.isDirectory()) return List.of();
+        try (var stream = Files.walk(root.toPath())) {
+            return stream.filter(Files::isRegularFile)
+                    .limit(cap)
+                    .map(p -> root.toPath().relativize(p).toString()
+                            .replace('\\', '/'))
+                    .sorted()
+                    .toList();
+        } catch (Exception e) {
+            log("Folder scan failed for " + root + ": " + e.getMessage());
+            return List.of();
+        }
+    }
+
+    /**
+     * Every CommunityConfig allowlist key, always present and non-null
+     * ("" = unset). Required: CommunityConfig.merge() puts the old local
+     * value into the undo map and MergeResult does Map.copyOf(undo),
+     * which throws NPE on a null undo value for a key local lacked.
+     */
+    private Map<String, String> configMap(CompatProfile profile,
+                                          Library.Entry entry) {
+        Map<String, String> cfg = new java.util.LinkedHashMap<>();
+        cfg.put("preset", profile.preset() == null ? "" : profile.preset().name());
+        cfg.put("engine", profile.engine().name());
+        cfg.put("graphicsPath", profile.graphicsPath().name());
+        cfg.put("width", String.valueOf(profile.width()));
+        cfg.put("height", String.valueOf(profile.height()));
+        cfg.put("fpsCap", String.valueOf(profile.fpsCap()));
+        ComponentUpdates.ComponentVersion dxvk = null;
+        ComponentUpdates.ComponentVersion turnip = null;
+        try {
+            var components = store.loadComponents();
+            dxvk = components.current(
+                    ComponentUpdates.Component.DXVK_SAREK);
+            turnip = components.current(
+                    ComponentUpdates.Component.GPU_DRIVER_LAYER);
+        } catch (RuntimeException e) {
+            log("Component state unreadable: " + e.getMessage());
+        }
+        cfg.put("dxvkVersion", dxvk == null ? "" : dxvk.version());
+        cfg.put("turnipVersion", turnip == null ? "" : turnip.version());
+        cfg.put("box64Preset", prefs.getString("box64_preset_" + entry.id(), ""));
+        cfg.put("audioPath", prefs.getString("audio_path_" + entry.id(), ""));
+        cfg.put("displayPath", prefs.getString("display_path_" + entry.id(), ""));
+        cfg.put("environment", ""); // CompatProfile forbids env; pinned below
+        return cfg;
+    }
+
+    /** Apply a config map onto a profile; throws on invalid combos. */
+    private CompatProfile profileFromConfig(CompatProfile base,
+                                            Map<String, String> cfg) {
+        Preset preset = base.preset();
+        try {
+            if (!cfg.getOrDefault("preset", "").isBlank())
+                preset = Preset.valueOf(cfg.get("preset"));
+        } catch (IllegalArgumentException ignored) { /* keep current */ }
+        Engine engine = base.engine();
+        try { engine = Engine.valueOf(cfg.getOrDefault("engine", "")); }
+        catch (IllegalArgumentException ignored) { /* keep current */ }
+        GraphicsPath path = base.graphicsPath();
+        try { path = GraphicsPath.valueOf(cfg.getOrDefault("graphicsPath", "")); }
+        catch (IllegalArgumentException ignored) { /* keep current */ }
+        int width = parseIntOr(cfg.get("width"), base.width());
+        int height = parseIntOr(cfg.get("height"), base.height());
+        int fpsCap = parseIntOr(cfg.get("fpsCap"), base.fpsCap());
+        // directX/ramLimit/notes unchanged: a VKD3D path on a DX9 profile
+        // throws here and the caller shows it — no silent fake fix.
+        return new CompatProfile(base.id(), base.gameName(), preset, engine,
+                path, base.directX(), width, height, fpsCap,
+                base.ramLimitMb(), base.notes());
+    }
+
+    private static int parseIntOr(String value, int fallback) {
+        try { return Integer.parseInt(value.trim()); }
+        catch (RuntimeException e) { return fallback; }
+    }
+
+    private void saveStringMapPref(String key, Map<String, String> map) {
+        prefs.edit().putString(key,
+                JsonMini.stringify(new java.util.LinkedHashMap<>(map))).apply();
+    }
+
+    private Map<String, String> loadStringMapPref(String key) {
+        String json = prefs.getString(key, "");
+        if (json == null || json.isBlank()) return Map.of();
+        try {
+            Map<String, String> out = new java.util.LinkedHashMap<>();
+            JsonMini.parseObject(json).forEach((k, v) ->
+                    out.put(k, v == null ? null : String.valueOf(v)));
+            return out;
+        } catch (RuntimeException e) {
+            log("Stored map unreadable (" + key + "): " + e.getMessage());
+            return Map.of();
+        }
+    }
+
+    private java.util.Set<String> pinnedConfigKeys(Library.Entry entry) {
+        String csv = prefs.getString("pinned_config_keys_" + entry.id(),
+                "environment");
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (String k : csv.split(",")) if (!k.isBlank()) out.add(k.trim());
+        return out;
+    }
+
+    private boolean gamepadConnected() {
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice device = InputDevice.getDevice(id);
+            if (device == null) continue;
+            int sources = device.getSources();
+            if ((sources & InputDevice.SOURCE_GAMEPAD) != 0
+                    || (sources & InputDevice.SOURCE_JOYSTICK) != 0)
+                return true;
+        }
+        return false;
+    }
+
+    // Snapshot/journal JSON loaders: written by real deploy/snapshot
+    // paths only, empty until then — no seeded rows.
+    private List<com.dreamscape.dreamplay.core.SnapshotPolicy.Snapshot>
+            loadSnapshots(Library.Entry entry) {
+        String json = prefs.getString("snapshots_" + entry.id() + "_json", "");
+        if (json == null || json.isBlank()) return List.of();
+        List<com.dreamscape.dreamplay.core.SnapshotPolicy.Snapshot> out =
+                new ArrayList<>();
+        try {
+            if (JsonMini.parse(json) instanceof List<?> list)
+                for (Object o : list)
+                    if (o instanceof Map<?, ?> m)
+                        out.add(new com.dreamscape.dreamplay.core
+                                .SnapshotPolicy.Snapshot(
+                                String.valueOf(m.get("id")),
+                                m.get("created") instanceof Number n
+                                        ? n.longValue() : 0,
+                                m.get("size") instanceof Number n
+                                        ? n.longValue() : 0,
+                                Boolean.TRUE.equals(m.get("verified")),
+                                String.valueOf(m.get("containerId"))));
+        } catch (RuntimeException e) {
+            log("Snapshot list unreadable: " + e.getMessage());
+            return List.of();
+        }
+        return out;
+    }
+
+    private List<com.dreamscape.dreamplay.core.LocalModJournal.Entry>
+            loadModJournal(Library.Entry entry) {
+        String json = prefs.getString("mod_journal_" + entry.id() + "_json", "");
+        if (json == null || json.isBlank()) return List.of();
+        List<com.dreamscape.dreamplay.core.LocalModJournal.Entry> out =
+                new ArrayList<>();
+        try {
+            if (JsonMini.parse(json) instanceof List<?> list)
+                for (Object o : list)
+                    if (o instanceof Map<?, ?> m)
+                        out.add(new com.dreamscape.dreamplay.core
+                                .LocalModJournal.Entry(
+                                String.valueOf(m.get("modId")),
+                                String.valueOf(m.get("relativePath")),
+                                String.valueOf(m.get("deployedSha256")),
+                                m.get("replacedSha256") instanceof String str
+                                        ? str : null));
+        } catch (RuntimeException e) {
+            log("Mod journal unreadable: " + e.getMessage());
+            return List.of();
+        }
+        return out;
+    }
+
     private void openContainers() {
         try {
             startActivity(new Intent(this, com.winlator.MainActivity.class));
@@ -670,8 +854,9 @@ public class DreamPlayActivity extends Activity {
                     ? " · also owned from another source" : "";
             var rating = wiring.libraryRating(
                     com.dreamscape.dreamplay.core.FileDetect.detect(
-                            List.of(e.title())),
-                    reading.profile(), false);
+                            relativePaths(gameFolder(e), 500)),
+                    reading.profile(),
+                    prefs.getBoolean("device_tested_" + e.id(), false));
             LinearLayout c = card(e.title(),
                     "Rating " + rating + " · "
                     + e.source() + " · " + e.platform() + " · " + e.installState()
@@ -756,6 +941,8 @@ public class DreamPlayActivity extends Activity {
             library.update(played);
             store.saveLibrary(library);
             saveProfile(played, profile, true);
+            prefs.edit().putLong("session_start_" + entry.id(),
+                    System.currentTimeMillis()).apply();
             openContainers();
         });
         plainButton("Auto Setup for this game", v -> show(Screen.AUTO_SETUP));
@@ -820,36 +1007,322 @@ public class DreamPlayActivity extends Activity {
             refresh();
         });
         plainButton("Export signed setup file", v -> exportSignedProfile(entry, profile));
-        var candidate = new com.dreamscape.dreamplay.core.LaunchGuard.Candidate(
-                "A:\\" + entry.title() + ".exe",
-                Math.max(0, entry.sizeMb()) * 1024L * 1024L, false);
-        var ranked = wiring.rankLaunch(List.of(candidate), false);
-        var launch = wiring.launchPlan(ranked.get(0), false);
-        var htmlKind = wiring.classifyHtml5(List.of(entry.title()));
-        card("Launch plan", "Executable " + launch.exePath()
-                + "\nWorking folder " + launch.workingDir()
-                + " · drive " + launch.winePath() + " · preset " + launch.preset()
-                + "\nHTML5 shape: " + htmlKind
-                + (htmlKind != com.dreamscape.dreamplay.core.Html5Runtime.Kind.NOT_HTML5
-                    ? " · sandbox " + wiring.html5Plan(entry.id(), "index.html", htmlKind)
-                    : "")
-                + "\nLog file: " + wiring.logFileFor(entry.id(),
-                        com.dreamscape.dreamplay.core.LogSaveManager.Channel.WINE,
-                        System.currentTimeMillis())
-                + "\nSave candidates in library metadata: "
-                + wiring.scanSaves(List.of()).size()
-                + " · snapshot prune plan (keep 3): "
-                + wiring.snapshotPrunePlan(List.of(), 3).size() + " to remove");
+
+        // Community setup: pinned-verified import waits here as a diff;
+        // nothing changes until Apply, and Undo restores the old values.
+        Map<String, String> pendingCommunity = loadStringMapPref(
+                "community_pending_" + entry.id() + "_json");
+        if (!pendingCommunity.isEmpty()) {
+            Map<String, String> localCfg = configMap(profile, entry);
+            var diff = wiring.communityDiff(localCfg, pendingCommunity);
+            StringBuilder sb = new StringBuilder();
+            for (var change : diff.changes())
+                sb.append(change.key()).append(": ")
+                        .append(change.localValue()).append(" -> ")
+                        .append(change.incomingValue())
+                        .append(pinnedConfigKeys(entry).contains(change.key())
+                                ? " (pinned by you, kept)" : "")
+                        .append("\n");
+            if (!diff.rejectedKeys().isEmpty())
+                sb.append("Rejected keys (not allowlisted): ")
+                        .append(diff.rejectedKeys()).append("\n");
+            LinearLayout c = card("Community setup diff",
+                    sb.length() == 0 ? "No changes." : sb.toString().trim());
+            Button applyCommunity = inlineButton(c,
+                    "Apply community setup");
+            applyCommunity.setOnClickListener(v -> {
+                try {
+                    var merged = wiring.communityMerge(
+                            configMap(profileFor(entry), entry),
+                            pendingCommunity, pinnedConfigKeys(entry),
+                            true); // pinned-verified at import, see below
+                    CompatProfile changed = profileFromConfig(
+                            profileFor(entry), merged.merged());
+                    changed.validateForDevice(reading.profile());
+                    saveProfile(entry, changed, false);
+                    saveStringMapPref(
+                            "community_undo_" + entry.id() + "_json",
+                            merged.undo());
+                    prefs.edit().remove("community_pending_" + entry.id()
+                            + "_json").apply();
+                    toast("Community setup applied. Undo is on this page.");
+                } catch (RuntimeException e) {
+                    toast("Community setup refused: " + e.getMessage());
+                }
+                refresh();
+            });
+            Button discardCommunity = inlineButton(c, "Discard");
+            discardCommunity.setOnClickListener(v -> {
+                prefs.edit().remove("community_pending_" + entry.id()
+                        + "_json").apply();
+                refresh();
+            });
+        }
+        Map<String, String> communityUndo = loadStringMapPref(
+                "community_undo_" + entry.id() + "_json");
+        if (!communityUndo.isEmpty()) {
+            plainButton("Undo community setup", v -> {
+                try {
+                    Map<String, String> restored = wiring.communityUndo(
+                            configMap(profileFor(entry), entry),
+                            communityUndo);
+                    CompatProfile changed = profileFromConfig(
+                            profileFor(entry), restored);
+                    changed.validateForDevice(reading.profile());
+                    saveProfile(entry, changed, false);
+                    prefs.edit().remove("community_undo_" + entry.id()
+                            + "_json").apply();
+                    toast("Community setup undone.");
+                } catch (RuntimeException e) {
+                    toast("Undo failed: " + e.getMessage());
+                }
+                refresh();
+            });
+        }
+
+        // Real folder scan drives rating/launch/HTML5/saves. No folder
+        // yet = honest UNKNOWN / no candidates, never title-derived.
+        File folder = gameFolder(entry);
+        List<String> paths = relativePaths(folder, 2000);
+        var detect = com.dreamscape.dreamplay.core.FileDetect.detect(paths);
+        boolean deviceTested = prefs.getBoolean(
+                "device_tested_" + entry.id(), false);
+        var rating = wiring.libraryRating(detect, reading.profile(),
+                deviceTested);
+        card("Compatibility rating", rating
+                + (paths.isEmpty()
+                    ? " — no local game folder scanned yet ("
+                      + folder.getPath() + "), so nothing is claimed."
+                    : " — from " + paths.size() + " scanned file(s)"
+                      + (detect.evidence().isEmpty() ? ""
+                        : ": " + detect.evidence()))
+                + "\nTabs: " + String.join(" · ", wiring.libraryGameTabs())
+                + "\nIn-game sidebar: "
+                + String.join(" · ", wiring.librarySidebarActions()));
+        String[] namedPresets = {"Performance", "Balanced", "Battery"};
+        choice("Named preset (sets FPS cap)", namedPresets, 1, next -> {
+            var named = com.dreamscape.dreamplay.core.LibraryUx
+                    .NamedPreset.values()[next];
+            int cap = wiring.libraryFpsCap(named, reading.profile());
+            CompatProfile changed = new CompatProfile(profile.id(),
+                    profile.gameName(), profile.preset(), profile.engine(),
+                    profile.graphicsPath(), profile.directX(),
+                    profile.width(), profile.height(), cap,
+                    profile.ramLimitMb(), profile.notes());
+            saveProfile(entry, changed, false);
+            toast(named + " preset: " + cap + " FPS cap on this device.");
+            refresh();
+        });
+
+        boolean javaTitle = detect.has(
+                com.dreamscape.dreamplay.core.FileDetect.Signal.JAVA)
+                || profile.preset() == Preset.OLD_JAVA_32;
+        List<com.dreamscape.dreamplay.core.LaunchGuard.Candidate> candidates =
+                new ArrayList<>();
+        for (String rel : paths) {
+            String low = rel.toLowerCase(Locale.ROOT);
+            if (!low.endsWith(".exe") && !low.endsWith(".jar")) continue;
+            boolean looksJava = com.dreamscape.dreamplay.core.FileDetect
+                    .detect(List.of(rel)).has(
+                            com.dreamscape.dreamplay.core.FileDetect
+                                    .Signal.JAVA);
+            candidates.add(new com.dreamscape.dreamplay.core.LaunchGuard
+                    .Candidate("A:\\" + rel.replace('/', '\\'),
+                            new File(folder, rel).length(), looksJava));
+        }
+        if (candidates.isEmpty()) {
+            card("Launch plan", "No .exe/.jar found in the game folder yet. "
+                    + "Install the game files first; DreamPlay will not "
+                    + "invent an executable name.");
+        } else {
+            var ranked = wiring.rankLaunch(candidates, javaTitle);
+            var launch = wiring.launchPlan(ranked.get(0), javaTitle);
+            String driveTarget = prefs.getString(
+                    "drive_a_target_" + entry.id(), "");
+            String driveBlock = driveTarget.isBlank()
+                    ? "Drive A: target not recorded yet (container link "
+                      + "pending) — not claimed as verified."
+                    : wiring.driveABlock(driveTarget,
+                            folder.getAbsolutePath());
+            card("Launch plan", "Executable " + launch.exePath()
+                    + "\nWorking folder " + launch.workingDir()
+                    + " · drive " + launch.winePath()
+                    + " · preset " + launch.preset()
+                    + "\nCandidates ranked: " + ranked.size()
+                    + (javaTitle ? " (Java title: launcher protected)" : "")
+                    + "\n" + (driveBlock == null
+                            ? "Drive A: verified against the game folder."
+                            : driveBlock));
+        }
+
+        var htmlKind = wiring.classifyHtml5(paths);
+        if (htmlKind == com.dreamscape.dreamplay.core.Html5Runtime.Kind
+                .NOT_HTML5) {
+            card("HTML5 runtime", "Not an HTML5/NW.js/Electron-shaped "
+                    + "folder (no index.html/package.json/.asar scanned).");
+        } else {
+            String entryPath = paths.stream()
+                    .filter(p -> p.equalsIgnoreCase("index.html")
+                            || p.toLowerCase(Locale.ROOT)
+                                    .endsWith("/index.html"))
+                    .findFirst().orElse("");
+            try {
+                var plan = wiring.html5Plan(entry.id(), entryPath, htmlKind);
+                card("HTML5 runtime", plan.kind()
+                        + " · entry " + entryPath
+                        + "\nJavaScript " + plan.javaScriptEnabled()
+                        + " · file access " + plan.fileAccess()
+                        + " · remote origins " + plan.remoteOriginsAllowed()
+                        + " · telemetry " + plan.telemetryAllowed()
+                        + " · fingerprinting "
+                        + plan.fingerprintingAllowed()
+                        + "\nSave profile " + plan.saveProfileId()
+                        + ". Local files only; the WebView surface is not "
+                        + "built yet, so Play does not claim HTML5 launch.");
+            } catch (RuntimeException e) {
+                card("HTML5 runtime", "Refused: " + e.getMessage());
+            }
+        }
+
+        var saves = wiring.scanSaves(paths);
+        List<String> backup;
+        boolean backupRefused = false;
+        try {
+            backup = wiring.saveBackupPlan(entry.id(), saves);
+        } catch (RuntimeException e) {
+            backup = List.of();
+            backupRefused = true;
+            card("Saves", "Save backup plan refused: " + e.getMessage());
+        }
+        if (!backupRefused) {
+            card("Saves", saves.isEmpty()
+                    ? "No save-shaped files in the scanned folder."
+                    : saves.size() + " candidate(s), " + backup.size()
+                      + " legitimate (crack-marker paths excluded):\n"
+                      + String.join("\n", backup));
+        }
+        if (!backup.isEmpty()) {
+            plainButton("Back up legitimate saves now", v -> io.execute(() -> {
+                int copied = 0;
+                try {
+                    for (var save : saves) {
+                        if (!save.legitimate()) continue;
+                        File src = new File(folder, save.relativePath());
+                        File dst = new File(store.filesDir(),
+                                "saves/" + entry.id() + "/"
+                                        + save.relativePath());
+                        // Canonical containment: never write outside saves/.
+                        if (!dst.getCanonicalPath().startsWith(new File(
+                                store.filesDir(), "saves/" + entry.id())
+                                .getCanonicalPath())) continue;
+                        dst.getParentFile().mkdirs();
+                        Files.copy(src.toPath(), dst.toPath(),
+                                java.nio.file.StandardCopyOption
+                                        .REPLACE_EXISTING);
+                        copied++;
+                    }
+                    int done = copied;
+                    runOnUiThread(() -> toast(done + " save file(s) backed "
+                            + "up under saves/" + entry.id() + "/"));
+                } catch (Exception e) {
+                    runOnUiThread(() -> toast("Save backup failed: "
+                            + e.getMessage()));
+                }
+            }));
+        }
+        try {
+            card("Logs", "Per-game log folder "
+                    + wiring.logFolderFor(entry.id())
+                    + "\nNext Wine log: " + wiring.logFileFor(entry.id(),
+                            com.dreamscape.dreamplay.core.LogSaveManager
+                                    .Channel.WINE,
+                            System.currentTimeMillis())
+                    + " (written from Repair after a diagnosis).");
+        } catch (RuntimeException e) {
+            card("Logs", "Per-game log folder refused: " + e.getMessage());
+        }
+
+        long sessionStart = prefs.getLong("session_start_" + entry.id(), 0);
+        long durationSec = sessionStart > 0
+                ? Math.max(0, (System.currentTimeMillis() - sessionStart)
+                        / 1000)
+                : entry.playtimeMinutes() * 60L;
+        float onePercentLow = prefs.getFloat(
+                "perf_1pct_low_" + entry.id(), -1f);
         var session = wiring.sessionReport(
                 new com.dreamscape.dreamplay.core.SessionAnalyzer.Session(
-                        entry.id(), entry.playtimeMinutes() * 60L,
-                        measuredFps < 0 ? 0 : measuredFps, 0, 0,
+                        entry.id(), durationSec,
+                        measuredFps < 0 ? 0 : measuredFps,
+                        onePercentLow < 0 ? 0 : onePercentLow,
+                        prefs.getInt("crash_count_" + entry.id(), 0),
                         Double.isNaN(reading.temperatureCelsius())
-                                ? 0 : reading.temperatureCelsius(), ""));
+                                ? 0 : reading.temperatureCelsius(),
+                        prefs.getString("session_exit_" + entry.id(), "")));
         card("Session verdict", session.verdict() + " · "
                 + String.join(" ", session.findings())
                 + (session.nextSteps().isEmpty() ? ""
-                    : "\nNext: " + String.join(" ", session.nextSteps())));
+                    : "\nNext: " + String.join(" ", session.nextSteps()))
+                + (measuredFps < 0
+                    ? "\nFPS not measured yet (Overlay); verdict uses "
+                      + "duration/crashes only." : "")
+                + (onePercentLow < 0
+                    ? "\n1% low not measured yet." : ""));
+
+        // Snapshot retention/key/exclusion/standby against real stored
+        // state only; the restic engine is not vendored yet.
+        var snapshots = loadSnapshots(entry);
+        int keepNewest = Math.max(1,
+                prefs.getInt("snapshot_keep_newest", 3));
+        List<String> prune = wiring.snapshotPrunePlan(snapshots, keepNewest);
+        long excluded = paths.stream().filter(wiring::snapshotExcluded)
+                .count();
+        String keyRef;
+        try {
+            keyRef = wiring.snapshotKeyReference(prefs.getString(
+                    "snapshot_key_ref", "keystore:dreamplay-snapshots"));
+        } catch (RuntimeException e) {
+            keyRef = "invalid: " + e.getMessage();
+        }
+        try {
+            wiring.assertSnapshotMethod(prefs.getString(
+                    "snapshot_method", "restic+standby"));
+        } catch (RuntimeException e) {
+            card("Snapshot method refused", e.getMessage());
+        }
+        card("Container snapshots", snapshots.isEmpty()
+                ? "No snapshots recorded for this game yet. The restic "
+                  + "engine is not vendored yet; nothing is claimed."
+                : snapshots.size() + " recorded · keep newest "
+                  + keepNewest + " verified · prune plan " + prune
+                + "\nKey reference: " + keyRef
+                + "\nScanned files excluded from snapshots (caches/logs): "
+                + excluded + " of " + paths.size());
+        String standbyDigest = prefs.getString(
+                "standby_digest_" + entry.id(), "");
+        if (!standbyDigest.isBlank()) {
+            plainButton("Promote verified standby snapshot", v ->
+                    io.execute(() -> {
+                        try {
+                            var slot = wiring.standbySlot(new File(
+                                    store.filesDir(),
+                                    "containers/" + entry.id()).toPath());
+                            if (!slot.isReady(standbyDigest)) {
+                                runOnUiThread(() -> toast("Standby slot "
+                                        + "not verified ready; promotion "
+                                        + "refused."));
+                                return;
+                            }
+                            slot.promote(standbyDigest);
+                            runOnUiThread(() -> {
+                                toast("Standby snapshot promoted.");
+                                refresh();
+                            });
+                        } catch (Exception e) {
+                            runOnUiThread(() -> toast("Promotion failed: "
+                                    + e.getMessage()));
+                        }
+                    }));
+        }
         plainButton("Remove from library", v -> {
             library.remove(entry.id());
             store.saveLibrary(library);
@@ -1020,17 +1493,29 @@ public class DreamPlayActivity extends Activity {
                 + "\nSafe launch options valid: " + launchCheck.isValid()
                 + "\nClone plan ready: " + clone.ok()
                 + (clone.refusals().isEmpty() ? "" : " " + clone.refusals()));
-        var community = wiring.communityDiff(
-                Map.of("preset", prefs.getString("community_preset", "")),
-                Map.of());
+        var community = entry == null ? null : wiring.communityDiff(
+                configMap(profileFor(entry), entry),
+                loadStringMapPref("community_pending_" + entry.id()
+                        + "_json"));
+        List<com.dreamscape.dreamplay.core.RuntimeCatalog.Entry> catalog;
+        try {
+            catalog = wiring.runtimeCatalog(
+                    store.loadComponents().currentAll().values());
+        } catch (RuntimeException e) {
+            catalog = List.of();
+            log("Component state unreadable: " + e.getMessage());
+        }
         card("Community config & runtimes",
                 "Allowlisted keys: "
                 + com.dreamscape.dreamplay.core.CommunityConfig.ALLOWLIST.size()
-                + " · pending changes " + community.changes().size()
-                + " · rejected " + community.rejectedKeys().size()
-                + "\nUsable downloaded runtimes in catalog: "
-                + wiring.usableRuntimes(List.of(), reading.profile()).size()
-                + " (none downloaded yet; nothing is fetched silently)");
+                + (community == null
+                    ? " · pick a game to see its pending diff"
+                    : " · pending changes " + community.changes().size()
+                      + " · rejected " + community.rejectedKeys().size())
+                + "\nUsable installed runtimes on this device: "
+                + wiring.usableRuntimes(catalog, reading.profile()).size()
+                + " of " + catalog.size() + " catalogued"
+                + " (from installed components; nothing fetched silently)");
         goldButton("Choose my settings", v -> {
             String name = title.getText().toString().trim();
             if (name.isEmpty()) {
@@ -1137,34 +1622,6 @@ public class DreamPlayActivity extends Activity {
                 dir.mkdirs();
                 dest = new File(dir, safeName);
                 long total = querySize(uri);
-                // Launch guard on the real picked file head: scripts and
-                // other hard blocks never enter the library.
-                byte[] head = new byte[4096];
-                int headLen = 0;
-                try (InputStream hin = getContentResolver().openInputStream(uri)) {
-                    if (hin != null) {
-                        int n;
-                        while (headLen < head.length
-                                && (n = hin.read(head, headLen,
-                                        head.length - headLen)) > 0)
-                            headLen += n;
-                    }
-                }
-                int vulkanMajor = 0, vulkanMinor = 0;
-                try {
-                    String[] vp = reading.vulkanVersion().split("\\.");
-                    vulkanMajor = Integer.parseInt(vp[0]);
-                    if (vp.length > 1) vulkanMinor = Integer.parseInt(vp[1]);
-                } catch (RuntimeException ignored) {}
-                var guard = wiring.detectAndGuard(
-                        java.util.Arrays.copyOf(head, headLen), displayName,
-                        wiring.presetForDirectX(9, false),
-                        vulkanMajor, vulkanMinor, reading.totalRamMb());
-                if (guard.blocked())
-                    throw new java.io.IOException("Blocked: "
-                            + String.join(" ", guard.reasons()));
-                log("Launch guard " + guard.verdict() + " for " + displayName
-                        + ": " + guard.reasons());
                 long copied = 0;
                 java.security.MessageDigest digest =
                         java.security.MessageDigest.getInstance("SHA-256");
@@ -1183,6 +1640,39 @@ public class DreamPlayActivity extends Activity {
                                 ? (int) Math.min(100, copied * 100 / total) : -1;
                     }
                 }
+                // Detect from the real copied bytes; a BLOCK adds
+                // nothing to the library and says why. The copied file
+                // stays in games/ for inspection (not silently deleted).
+                var detection = wiring.detectGameFile(dest);
+                EnginePreset chosenPreset = detection.suggestedPreset() != null
+                        ? detection.suggestedPreset()
+                        : wiring.presetForDirectX(9, false);
+                var launchDecision = wiring.launchDecision(detection,
+                        chosenPreset, reading,
+                        android.os.Build.SUPPORTED_32_BIT_ABIS.length > 0);
+                if (launchDecision.blocked()) {
+                    String why = "Not added: " + String.join(" ",
+                            launchDecision.reasons())
+                            + " Detected " + detection.kind()
+                            + (detection.bitness() > 0
+                                    ? " (" + detection.bitness() + "-bit)" : "")
+                            + ". The file was kept in DreamPlay storage.";
+                    runOnUiThread(() -> {
+                        installState = why;
+                        installPercent = -1;
+                        log(why);
+                        refresh();
+                    });
+                    return;
+                }
+                final String detectionNote = "Detected " + detection.kind()
+                        + (detection.graphics().isEmpty() ? ""
+                                : " " + detection.graphics())
+                        + " · preset " + chosenPreset.id()
+                        + " · launch check " + launchDecision.verdict()
+                        + (launchDecision.reasons().isEmpty() ? ""
+                                : ": " + String.join(" ",
+                                        launchDecision.reasons()));
                 String sha = SupplyChain.sha256Hex(new byte[0]).length() == 64
                         ? hexOf(digest.digest()) : "";
                 // Self-test: a setup for this device must validate.
@@ -1208,7 +1698,8 @@ public class DreamPlayActivity extends Activity {
                             + (plan.playable()
                                 ? "setup validates on " + reading.profile().gpuModel() + "."
                                 : "setup does not validate here: "
-                                  + String.join(" ", plan.reasons()));
+                                  + String.join(" ", plan.reasons()))
+                            + " " + detectionNote;
                     log(installState);
                     refresh();
                 });
@@ -1289,11 +1780,16 @@ public class DreamPlayActivity extends Activity {
                     stats.p95FrameTimeMs(),
                     Double.isNaN(stats.maxTemperatureCelsius()) ? "unknown"
                             : String.format(Locale.ROOT, "%.0f°C", stats.maxTemperatureCelsius()),
-                    suggestion.action(), suggestion.reason());
+                    suggestion.action(), suggestion.reason())
+                    + " (UI-frame measurement)";
             card("Performance for " + entry.title(), summary
                     + "\nSuggestions are never applied silently.");
             plainButton("Save this measurement to the game page", v -> {
-                prefs.edit().putString("perf_summary_" + entry.id(), summary).apply();
+                prefs.edit()
+                        .putString("perf_summary_" + entry.id(), summary)
+                        .putFloat("perf_1pct_low_" + entry.id(),
+                                (float) stats.onePercentLowFps())
+                        .apply();
                 toast("Measurement saved.");
             });
             if (suggestion.suggestedProfile() != null) {
@@ -1304,17 +1800,41 @@ public class DreamPlayActivity extends Activity {
                 });
             }
         }
-        wiring.hudModel().onFrame(System.currentTimeMillis());
-        var hudSettings = com.dreamscape.dreamplay.input.HudModel.Settings.full(
-                com.dreamscape.dreamplay.input.HudModel.Language.EN);
-        var sensors = new com.dreamscape.dreamplay.input.HudModel.Sensors(
+        long nowMs = System.currentTimeMillis();
+        var hudSettings = new com.dreamscape.dreamplay.input.HudModel.Settings(
+                hud.showFps(), hud.showFrameTime(), hud.showTemperature(),
+                hud.showBattery(), hud.showRam(), false,
+                com.dreamscape.dreamplay.input.HudModel.Language.EN, 1.0, 250);
+        var hudSensors = new com.dreamscape.dreamplay.input.HudModel.Sensors(
                 reading.temperatureCelsius(), reading.batteryPercent(),
                 reading.charging(),
                 Math.max(0, reading.totalRamMb() - reading.availableRamMb()), -1);
-        card("HUD model (measured frames)",
-                String.join("\n", wiring.hudLines(hudSettings, sensors,
-                        System.currentTimeMillis()))
-                + "\nFrame stats: " + wiring.hudModel().stats());
+        var hudLines = wiring.hudLines(hudSettings, hudSensors, nowMs);
+        var hudStats = wiring.hudStats();
+        card("Measured HUD (frame-time model)",
+                hudStats.frames() == 0
+                        ? "No frames sampled yet — tap Measure. "
+                          + "DreamPlay never invents FPS numbers."
+                        : String.join("\n", hudLines)
+                          + String.format(Locale.ROOT,
+                                  "\nFrames %d · p99 %.1f ms · jank %d",
+                                  hudStats.frames(), hudStats.p99FrameMs(),
+                                  hudStats.jankFrames()));
+        // Thermal guard only accumulates while this screen is opened;
+        // drain/advice stay unknown until samples span 60 s+. Advice is
+        // never applied silently.
+        var thermal = wiring.thermalSample(nowMs,
+                reading.temperatureCelsius(), reading.batteryPercent(),
+                reading.charging());
+        card("Heat and battery guard", "Level: " + thermal.level()
+                + (Double.isNaN(thermal.drainPercentPerHour()) ? ""
+                        : String.format(Locale.ROOT, " · drain %.1f%%/hour",
+                                thermal.drainPercentPerHour()))
+                + (Double.isNaN(thermal.minutesRemaining()) ? ""
+                        : String.format(Locale.ROOT, " · about %.0f min left",
+                                thermal.minutesRemaining()))
+                + "\n" + thermal.reason()
+                + "\nAdvice is never applied silently.");
         plainButton("Touch controls & accessibility", v -> show(Screen.CONTROLS));
         plainButton("Open containers (game display)", v -> openContainers());
     }
@@ -1322,10 +1842,14 @@ public class DreamPlayActivity extends Activity {
     private void measureFps() {
         frameCount = 0;
         frameWindowStart = System.nanoTime();
+        Library.Entry hudEntry = selectedGame();
+        wiring.ensureHud(hudEntry != null ? profileFor(hudEntry).fpsCap() : 60);
+        wiring.resetHud();
         Choreographer.getInstance().postFrameCallback(new Choreographer.FrameCallback() {
             @Override
             public void doFrame(long frameTimeNanos) {
                 frameCount++;
+                wiring.hudFrame(frameTimeNanos / 1_000_000);
                 long elapsedMs = (System.nanoTime() - frameWindowStart) / 1_000_000;
                 if (elapsedMs < 2000) {
                     Choreographer.getInstance().postFrameCallback(this);
@@ -1427,29 +1951,183 @@ public class DreamPlayActivity extends Activity {
             });
         }
         if (!logText.isBlank()) {
-            var corePlan = wiring.coreDoctor(logText, Map.of(), reading.profile());
+            Map<String, String> currentCfg = entry == null
+                    ? Map.of() : configMap(profileFor(entry), entry);
             var findings = wiring.analyzeLog(logText);
-            card("Game Doctor (core)", "Diagnoses " + corePlan.diagnoses().size()
-                    + " · fixes " + corePlan.fixes().size()
-                    + " · log findings " + findings.size()
-                    + (corePlan.fixes().isEmpty() ? ""
-                        : "\nFirst fix: " + corePlan.fixes().get(0).title()
-                          + " — " + corePlan.fixes().get(0).explanation()));
-        }
-        plainButton("List rollback snapshots", v -> io.execute(() -> {
-            try {
-                var snaps = wiring.rollbackSnapshots(
-                        new File(store.filesDir(), "snapshots").toPath());
-                runOnUiThread(() -> {
-                    statusMessage = "Rollback snapshots: " + snaps.size()
-                            + (snaps.isEmpty() ? " (none created yet)"
-                                : " · newest " + snaps.get(snaps.size() - 1).label());
-                    refresh();
-                });
-            } catch (Exception e) {
-                runOnUiThread(() -> toast("Snapshots: " + e.getMessage()));
+            StringBuilder fb = new StringBuilder();
+            for (var f : findings)
+                fb.append(f.finding()).append(": ").append(f.explanation())
+                        .append("\nNext: ").append(f.nextStep())
+                        .append(f.matchedLine().isEmpty() ? ""
+                                : "\nEvidence: "
+                                  + wiring.redactLog(f.matchedLine()))
+                        .append("\n\n");
+            card("Log findings", fb.toString().trim());
+
+            var corePlan = wiring.coreDoctor(logText, currentCfg,
+                    reading.profile());
+            card("Game Doctor (core)", "Diagnoses "
+                    + corePlan.diagnoses().size() + " · fixes "
+                    + corePlan.fixes().size()
+                    + (entry == null
+                        ? "\nPick a game in the Library to apply a fix."
+                        : ""));
+            for (var fix : corePlan.fixes()) {
+                LinearLayout c = card(fix.title(), fix.explanation()
+                        + "\nChanges: " + fix.configChanges());
+                if (entry != null) {
+                    Button applyFix = inlineButton(c,
+                            "Apply: " + fix.title());
+                    applyFix.setOnClickListener(v -> {
+                        try {
+                            Map<String, String> merged = wiring.doctorApply(
+                                    configMap(profileFor(entry), entry),
+                                    fix);
+                            // Non-profile keys (workingDir/driveA/
+                            // redistCheck/powerControl) are kept, not
+                            // dropped: launch/repair read them from prefs.
+                            saveStringMapPref("doctor_flags_" + entry.id()
+                                    + "_json", merged);
+                            CompatProfile changed = profileFromConfig(
+                                    profileFor(entry), merged);
+                            changed.validateForDevice(reading.profile());
+                            saveProfile(entry, changed, false);
+                            toast("Fix applied. Revert is on this card.");
+                        } catch (RuntimeException e) {
+                            toast("Fix refused: " + e.getMessage());
+                        }
+                        refresh();
+                    });
+                    Button revertFix = inlineButton(c,
+                            "Revert: " + fix.title());
+                    revertFix.setOnClickListener(v -> {
+                        try {
+                            Map<String, String> restored =
+                                    wiring.doctorRevert(
+                                            configMap(profileFor(entry),
+                                                    entry), fix);
+                            CompatProfile changed = profileFromConfig(
+                                    profileFor(entry), restored);
+                            changed.validateForDevice(reading.profile());
+                            saveProfile(entry, changed, false);
+                            toast("Fix reverted.");
+                        } catch (RuntimeException e) {
+                            toast("Revert failed: " + e.getMessage());
+                        }
+                        refresh();
+                    });
+                }
             }
-        }));
+
+            if (entry != null) {
+                plainButton("Save this log to the game log folder", v ->
+                        io.execute(() -> {
+                            try {
+                                File out = new File(store.filesDir(),
+                                        wiring.logFileFor(entry.id(),
+                                                com.dreamscape.dreamplay
+                                                        .core.LogSaveManager
+                                                        .Channel.WINE,
+                                                System.currentTimeMillis()));
+                                out.getParentFile().mkdirs();
+                                Files.write(out.toPath(),
+                                        logText.getBytes(
+                                                StandardCharsets.UTF_8));
+                                runOnUiThread(() -> toast("Log saved to "
+                                        + out.getPath()));
+                            } catch (Exception e) {
+                                runOnUiThread(() -> toast(
+                                        "Log save failed: "
+                                                + e.getMessage()));
+                            }
+                        }));
+            }
+            plainButton("Export redacted log", v -> {
+                Intent share = new Intent(Intent.ACTION_SEND);
+                share.setType("text/plain");
+                share.putExtra(Intent.EXTRA_TEXT,
+                        wiring.exportLog(logText, 20000));
+                share.putExtra(Intent.EXTRA_SUBJECT,
+                        "DreamPlay redacted game log");
+                startActivity(Intent.createChooser(share,
+                        "Export redacted log"));
+            });
+        }
+        String crashEndpoint = prefs.getString("crash_upload_endpoint", "");
+        String crashNote;
+        try {
+            wiring.assertNoCrashUpload(crashEndpoint);
+            var policy = wiring.crashPolicy();
+            crashNote = "Local file only: " + policy.localFileOnly()
+                    + " · consent before share: "
+                    + policy.consentBeforeShare()
+                    + "\nFields: " + policy.fields();
+        } catch (RuntimeException e) {
+            crashNote = "Refused: " + e.getMessage();
+        }
+        card("Crash reports", crashNote
+                + "\nNo upload endpoint/DSN exists in DreamPlay.");
+        if (entry != null) {
+            File snapshotStore = new File(store.filesDir(),
+                    "snapshots/" + entry.id());
+            plainButton("Snapshot " + entry.title() + " settings tree", v ->
+                    io.execute(() -> {
+                        try {
+                            var snap = wiring.snapshotTree(
+                                    store.profileDir(entry.id()).toPath(),
+                                    snapshotStore.toPath(), entry.id());
+                            int pruned = wiring.pruneSnapshots(
+                                    snapshotStore.toPath(), 3);
+                            runOnUiThread(() -> {
+                                statusMessage = "Snapshot " + snap.id()
+                                        + " saved (" + snap.fileCount()
+                                        + " files"
+                                        + (pruned > 0 ? ", pruned " + pruned
+                                                + " older" : "") + ").";
+                                refresh();
+                            });
+                        } catch (Exception e) {
+                            runOnUiThread(() -> toast(
+                                    "Snapshot failed: " + e.getMessage()));
+                        }
+                    }));
+            plainButton("Verify + restore newest snapshot", v ->
+                    io.execute(() -> {
+                        try {
+                            var all = wiring.snapshots(
+                                    snapshotStore.toPath());
+                            if (all.isEmpty()) {
+                                runOnUiThread(() -> toast(
+                                        "No snapshot yet for "
+                                                + entry.title() + "."));
+                                return;
+                            }
+                            var newest = all.get(all.size() - 1);
+                            var report = wiring.verifySnapshot(newest.dir());
+                            if (!report.ok()) {
+                                runOnUiThread(() -> toast("Snapshot "
+                                        + newest.id()
+                                        + " failed verification (missing "
+                                        + report.missing().size()
+                                        + ", tampered "
+                                        + report.tampered().size()
+                                        + "). Nothing was changed."));
+                                return;
+                            }
+                            wiring.restoreSnapshot(newest.dir(),
+                                    store.profileDir(entry.id()).toPath());
+                            runOnUiThread(() -> {
+                                statusMessage = "Restored snapshot "
+                                        + newest.id() + " ("
+                                        + newest.fileCount() + " files).";
+                                refresh();
+                            });
+                        } catch (Exception e) {
+                            runOnUiThread(() -> toast(
+                                    "Restore failed: " + e.getMessage()));
+                        }
+                    }));
+        }
         if (developerSettings().enabled()) {
             card("Developer log (redacted)", logBuffer.exportText().isEmpty()
                     ? "No log lines yet." : logBuffer.exportText());
@@ -1824,6 +2502,36 @@ public class DreamPlayActivity extends Activity {
                 + "\nUpdates are verified by SHA-256 before install. A hash mismatch "
                 + "blocks the update and deletes the file — no silent retry. "
                 + "Downgrades happen only through rollback.");
+        java.util.Collection<ComponentUpdates.ComponentVersion> versions =
+                new ArrayList<>(state.currentAll().values());
+        for (ComponentUpdates.Component c
+                : ComponentUpdates.Component.values()) {
+            ComponentUpdates.ComponentVersion prev =
+                    store.previousVersion(state, c);
+            if (prev != null) versions.add(prev);
+        }
+        var catalog = wiring.runtimeCatalog(versions);
+        StringBuilder rb = new StringBuilder();
+        for (var e : catalog) {
+            String rejection = wiring.runtimeRejection(e,
+                    reading.profile());
+            rb.append(e.kind()).append(" ").append(e.version())
+                    .append(" · ").append(e.licenceSpdx())
+                    .append(" · ").append(e.sizeBytes()).append(" bytes")
+                    .append(" · manifest digest ")
+                    .append(e.sha256(), 0, 12).append("…")
+                    .append(rejection == null ? " · usable here"
+                            : " · refused: " + rejection)
+                    .append("\n");
+        }
+        card("Runtime catalog (this device)", catalog.isEmpty()
+                ? "No catalogued runtimes yet: install a verified "
+                  + "component first. Entries need exact licence, "
+                  + "SHA-256 manifest digest and size."
+                : rb.toString().trim()
+                  + "\nUsable here: " + wiring.usableRuntimes(catalog,
+                          reading.profile()).size() + " of "
+                  + catalog.size());
         String blocked = prefs.getString("downloads_blocked", "");
         if (!blocked.isEmpty()) card("Blocked download", blocked);
 
@@ -1866,6 +2574,17 @@ public class DreamPlayActivity extends Activity {
                     ComponentUpdates.ComponentVersion verified =
                             new ComponentUpdates.ComponentVersion(component, ver, Set.of(),
                                     1, 1, candidate.manifestDigest(), staged.sizeBytes());
+                    // Catalog gate on the verified, sized component
+                    // (candidate-stage sizeBytes=0 yields no entry).
+                    var catalogEntry = wiring.runtimeEntry(verified);
+                    if (catalogEntry != null) {
+                        String rejection = wiring.runtimeRejection(
+                                catalogEntry, reading.profile());
+                        if (rejection != null)
+                            throw new java.io.IOException(
+                                    "Runtime refused on this device: "
+                                            + rejection);
+                    }
                     ComponentUpdates.ComponentVersion old = stateRef.current(component);
                     File targetDir = new File(store.filesDir(), "components");
                     Integrations.installStaged(staged, targetDir,
@@ -2030,38 +2749,89 @@ public class DreamPlayActivity extends Activity {
                     .append(String.format(Locale.ROOT, " · x=%.2f y=%.2f scale=%.2f",
                             c.x(), c.y(), c.scale())).append("\n");
         card("Effective touch layout", effective.toString().trim());
-        float density = getResources().getDisplayMetrics().density;
-        double wDp = getResources().getDisplayMetrics().widthPixels / density;
-        double hDp = getResources().getDisplayMetrics().heightPixels / density;
-        var problems = wiring.accessibilityProblems(current[0], wDp, hDp, 0);
-        List<com.dreamscape.dreamplay.core.TouchOverlayPolicy.Control> overlayControls =
-                new ArrayList<>();
-        for (InputProfile.TouchControl c : current[0].effectiveTouchControls()) {
-            double size = Math.min(0.2, 0.08 * Math.max(0.5, c.scale()));
-            overlayControls.add(new com.dreamscape.dreamplay.core.TouchOverlayPolicy.Control(
-                    c.id(),
-                    c.kind() == InputProfile.TouchKind.JOYSTICK
-                            ? com.dreamscape.dreamplay.core.TouchOverlayPolicy.ControlKind.STICK
-                            : com.dreamscape.dreamplay.core.TouchOverlayPolicy.ControlKind.BUTTON,
-                    Math.min(c.x(), 1 - size), Math.min(c.y(), 1 - size),
-                    size, size, c.id()));
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        double widthDp = dm.widthPixels / dm.density;
+        double heightDp = dm.heightPixels / dm.density;
+        double safeInset = 0;
+        android.view.WindowInsets insets =
+                getWindow().getDecorView().getRootWindowInsets();
+        if (insets != null && dm.widthPixels > 0 && dm.heightPixels > 0) {
+            safeInset = Math.max(
+                    Math.max(insets.getSystemWindowInsetLeft(),
+                            insets.getSystemWindowInsetRight())
+                            / (double) dm.widthPixels,
+                    Math.max(insets.getSystemWindowInsetTop(),
+                            insets.getSystemWindowInsetBottom())
+                            / (double) dm.heightPixels);
+            safeInset = Math.min(0.24, safeInset);
         }
+        var layoutProblems = wiring.accessibilityProblems(
+                current[0], widthDp, heightDp, safeInset);
+        if (layoutProblems.isEmpty()) {
+            card("Accessibility layout", "All touch controls pass: 48 dp "
+                    + "minimum, inside the safe area, no heavy overlap.");
+        } else {
+            StringBuilder problems = new StringBuilder();
+            for (var problem : layoutProblems)
+                problems.append(problem.controlId()).append(": ")
+                        .append(problem.detail()).append("\n");
+            card("Accessibility layout problems", problems.toString().trim());
+            double fixScale = wiring.suggestedTouchScale(current[0]);
+            if (fixScale > current[0].accessibility().touchScale()) {
+                plainButton("Make touch targets big enough (scale "
+                        + String.format(Locale.ROOT, "%.2f", fixScale) + ")", v -> {
+                    InputProfile.Accessibility a = current[0].accessibility();
+                    current[0] = current[0].withAccessibility(
+                            new InputProfile.Accessibility(fixScale,
+                                    a.touchOpacity(), a.highContrast(),
+                                    a.reduceMotion(), a.oneHanded(),
+                                    a.stickyButtons(), a.vibrationIntensity(),
+                                    a.stickDeadzone(), a.stickSensitivity(),
+                                    a.largeText()));
+                    store.saveInputProfile(current[0]);
+                    refresh();
+                });
+            }
+        }
+        // Touch overlay policy on exact layout geometry (no invented
+        // size from scale). The editor model allows 32 buttons while
+        // policy caps at 16: a large layout is honestly rejected here.
+        String overlayGameId = selectedGameId != null
+                ? selectedGameId : "game";
         String overlayNote;
         try {
-            var layout = wiring.touchOverlayLayout(
-                    selectedGameId != null ? selectedGameId : "game", overlayControls);
+            List<com.dreamscape.dreamplay.core.TouchOverlayPolicy.Control>
+                    overlayControls = new ArrayList<>();
+            for (var b : wiring.touchLayout(overlayGameId).buttons())
+                overlayControls.add(new com.dreamscape.dreamplay.core
+                        .TouchOverlayPolicy.Control(b.id(),
+                                com.dreamscape.dreamplay.core
+                                        .TouchOverlayPolicy.ControlKind.BUTTON,
+                                b.x(), b.y(), b.width(), b.height(),
+                                wiring.validateOverlayLabel(b.label())));
+            var layout = wiring.touchOverlayLayout(overlayGameId,
+                    overlayControls);
             overlayNote = layout.controls().size() + " controls · warnings "
                     + layout.warnings();
         } catch (RuntimeException e) {
             overlayNote = "rejected: " + e.getMessage();
         }
-        card("Accessibility check", "Problems: " + problems.size()
-                + (problems.isEmpty() ? " · layout usable"
-                    : " · first: " + problems.get(0).detail())
-                + "\nSuggested touch scale: "
-                + String.format(Locale.ROOT, "%.2f",
-                        wiring.suggestedTouchScale(current[0]))
-                + "\nTouch overlay policy: " + overlayNote);
+        boolean pad = gamepadConnected();
+        boolean forcedOn = prefs.getBoolean("touch_overlay_forced_on",
+                false);
+        boolean forcedOff = prefs.getBoolean("touch_overlay_forced_off",
+                false);
+        card("Touch overlay policy", overlayNote
+                + "\nGamepad connected: " + pad
+                + " · overlay visible: "
+                + wiring.touchOverlayVisible(pad, forcedOn, forcedOff)
+                + " (a real gamepad hides touch controls unless forced)");
+        toggle("Force touch overlay on", forcedOn,
+                v -> prefs.edit().putBoolean("touch_overlay_forced_on", v)
+                        .apply());
+        toggle("Force touch overlay off", forcedOff,
+                v -> prefs.edit().putBoolean("touch_overlay_forced_off", v)
+                        .apply());
         plainButton("Open touch layout editor", v -> {
             try {
                 startActivity(new Intent(this, com.winlator.ControlsEditorActivity.class));
@@ -2154,16 +2924,47 @@ public class DreamPlayActivity extends Activity {
                 }
             });
         });
-        List<com.dreamscape.dreamplay.core.LocalModJournal.Entry> journal =
-                new ArrayList<>();
-        for (Mods.ModManifest mod : forGame)
-            for (Mods.ModFile f : mod.files())
-                journal.add(new com.dreamscape.dreamplay.core.LocalModJournal.Entry(
-                        mod.id(), f.relativePath(), f.sha256(), null));
-        var deployment = wiring.modJournalPlan(List.of(), journal);
-        card("Mod journal", "Planned files " + deployment.entries().size()
-                + " · conflicts " + deployment.conflicts()
-                + " · clean " + deployment.clean());
+        if (entry != null) {
+            var currentJournal = loadModJournal(entry);
+            Map<String, String> replacedByPath =
+                    new java.util.HashMap<>();
+            for (var j : currentJournal)
+                replacedByPath.put(j.relativePath()
+                        .toLowerCase(Locale.ROOT), j.replacedSha256());
+            List<com.dreamscape.dreamplay.core.LocalModJournal.Entry>
+                    incoming = new ArrayList<>();
+            for (Mods.ModManifest mod : forGame)
+                for (Mods.ModFile f : mod.files())
+                    incoming.add(new com.dreamscape.dreamplay.core
+                            .LocalModJournal.Entry(mod.id(),
+                                    f.relativePath(), f.sha256(),
+                                    replacedByPath.get(f.relativePath()
+                                            .toLowerCase(Locale.ROOT))));
+            var deployment = wiring.modJournalPlan(currentJournal, incoming);
+            StringBuilder jb = new StringBuilder();
+            jb.append("Journal entries on record: ")
+                    .append(currentJournal.size())
+                    .append(currentJournal.isEmpty()
+                            ? " (no deployment journal written yet; "
+                              + "replaced-file hashes unknown, rollback "
+                              + "would delete rather than restore)" : "")
+                    .append("\nPlanned files: ")
+                    .append(deployment.entries().size())
+                    .append(" · clean: ").append(deployment.clean());
+            for (String conflict : deployment.conflicts())
+                jb.append("\nConflict: ").append(conflict);
+            card("Mod journal", jb.toString());
+            for (Mods.ModManifest mod : forGame) {
+                List<String> steps = wiring.modRollbackSteps(
+                        currentJournal, mod.id());
+                if (!steps.isEmpty())
+                    card("Rollback " + mod.name(),
+                            String.join("\n", steps));
+            }
+        } else {
+            card("Mod journal",
+                    "Pick a game in the Library to see its mod journal.");
+        }
         goldButton("Add a mod data file", v -> {
             if (entry == null) {
                 toast("Pick a game in the Library first.");
@@ -2184,7 +2985,41 @@ public class DreamPlayActivity extends Activity {
                         + WasmPluginPolicy.MAX_RUNTIME_MS_PER_CALL + " ms per call.");
         card("Runtime status", Integrations.WASM_RUNTIME_BLOCKER);
         goldButton("Import plugin manifest (.json)", v -> pickFile(PickAction.PLUGIN_MANIFEST));
-        plainButton("Inspect plugin module (.wasm)", v -> pickFile(PickAction.PLUGIN_WASM));
+        goldButton("Import plugin module (.wasm)", v -> pickFile(PickAction.PLUGIN_WASM));
+        com.dreamscape.dreamplay.mods.PluginSandbox.Admission admission =
+                wiring.lastAdmission();
+        com.dreamscape.dreamplay.mods.HostGate gate = wiring.hostGate();
+        if (admission != null && gate != null) {
+            StringBuilder imports = new StringBuilder();
+            for (com.dreamscape.dreamplay.mods.WasmModuleInspector.Import imp
+                    : admission.module().imports()) {
+                imports.append("\n").append(imp.module()).append(".")
+                        .append(imp.name()).append(" (").append(imp.kind())
+                        .append(")");
+            }
+            card("Admitted plugin (inspection only, not executed)",
+                    wiring.hostGatePluginId()
+                            + " · granted " + admission.decision().granted()
+                            + "\nMemory max " + admission.memoryMaxPages()
+                            + " pages · functions "
+                            + admission.module().functionCount()
+                            + "\nHost gate: "
+                            + (gate.isDisabled() ? "DISABLED/revoked" : "armed")
+                            + " · strikes " + gate.strikes()
+                            + " · notifications " + gate.notifications().size()
+                            + "\nImports (all must be DreamPlay host functions):"
+                            + (imports.length() == 0 ? " none" : imports)
+                            + "\nNetwork transport: none wired; fetches are "
+                            + "refused even if NETWORK is granted.");
+            if (!gate.isDisabled()) {
+                plainButton("Revoke this plugin now", v -> {
+                    wiring.revokeHostGate(wiring.hostGatePluginId());
+                    statusMessage = "Plugin revoked. Every further host call "
+                            + "is refused; re-import the module to re-admit.";
+                    refresh();
+                });
+            }
+        }
         String lastManifest = prefs.getString("plugin_manifest_json", "");
         if (!lastManifest.isBlank()) {
             try {
@@ -2201,6 +3036,10 @@ public class DreamPlayActivity extends Activity {
                             updated.addAll(store.pluginGrants(manifest.id()));
                             if (v) updated.add(cap); else updated.remove(cap);
                             store.savePluginGrants(manifest.id(), updated);
+                            // Any grant change invalidates the admitted
+                            // decision snapshot: revoke immediately,
+                            // re-admission requires re-import.
+                            wiring.revokeHostGate(manifest.id());
                             refresh();
                         });
                     }
@@ -2218,16 +3057,6 @@ public class DreamPlayActivity extends Activity {
                 sb.append("\nQuota self-check at declared limits: ")
                         .append(violations.isEmpty() ? "within quota" : violations);
                 card("Plugin decision", sb.toString());
-                try {
-                    var gate = wiring.hostGate(manifest, decision,
-                            new File(store.filesDir(), "plugins").toPath(),
-                            Map.of("title", manifest.name()), Map.of());
-                    card("Plugin host gate", "Disabled: " + gate.isDisabled()
-                            + " · strikes " + gate.strikes()
-                            + " · network fetch disabled by default");
-                } catch (Exception e) {
-                    card("Plugin host gate", "Unavailable: " + e.getMessage());
-                }
             } catch (RuntimeException e) {
                 card("Plugin decision", "Manifest rejected: " + e.getMessage());
             }
@@ -2294,26 +3123,66 @@ public class DreamPlayActivity extends Activity {
                 toast(e.getMessage());
             }
         });
-        card("Pairing session",
-                "State: " + wiring.pairing().state()
-                        + " · attempts remaining: "
-                        + wiring.pairing().attemptsRemaining());
-        plainButton("Start local pairing session", v -> {
-            String sessionPin = wiring.pairing().begin();
-            statusMessage = "Local pairing session started. Enter this PIN "
-                    + "on your own PC only: " + sessionPin;
-            refresh();
-        });
-        if (saved != null) {
-            var sessionState = wiring.streamSession(saved);
-            card("Stream session", "State " + sessionState.state()
-                    + " · bitrate " + sessionState.currentBitrateMbps() + " Mbps"
-                    + " · last end " + sessionState.lastEndReason());
-            plainButton("Emergency stop streaming", v -> {
-                sessionState.emergencyStop("Stopped by user");
-                statusMessage = "Streaming emergency-stopped. Pairing revoked.";
+        com.dreamscape.dreamplay.stream.StreamSession session =
+                wiring.streamSession(saved);
+        if (session != null) {
+            session.tick();
+            card("Streaming session",
+                    "State: " + session.state()
+                            + " · last end: " + session.lastEndReason()
+                            + " · sessions started: "
+                            + session.sessionSequence()
+                            + "\nBitrate cap: "
+                            + session.currentBitrateMbps()
+                            + " Mbps (configured cap; no live stream "
+                            + "adapts it)"
+                            + (session.state()
+                                == com.dreamscape.dreamplay.stream
+                                    .StreamSession.State.EMERGENCY_STOPPED
+                                ? "\nEmergency stop latched: "
+                                        + session.emergencyReason()
+                                        + ". Pairing was revoked."
+                                : ""));
+            plainButton("Start local pairing session", v -> {
+                try {
+                    String sessionPin = session.beginPairing();
+                    statusMessage = "Pairing challenge open. Enter this PIN "
+                            + "on your own PC only: " + sessionPin
+                            + ". Nothing is paired until your PC answers; "
+                            + "no host listener is bundled in this build.";
+                } catch (IllegalStateException e) {
+                    statusMessage = e.getMessage();
+                }
                 refresh();
             });
+            plainButton("Start streaming — unavailable in this build", v ->
+                    toast(Integrations.STREAMING_BLOCKER));
+            if (session.state() != com.dreamscape.dreamplay.stream
+                    .StreamSession.State.EMERGENCY_STOPPED) {
+                plainButton("Emergency stop (revokes pairing)", v -> {
+                    session.emergencyStop(
+                            "Stopped by user on Streaming screen");
+                    // Persist the revoked pairing so it survives restart.
+                    store.saveStreaming(session.config());
+                    statusMessage = "Emergency stop latched. Pairing "
+                            + "revoked; reset it explicitly, then pair "
+                            + "again from scratch.";
+                    refresh();
+                });
+            } else {
+                plainButton("Reset emergency stop — I am the owner", v -> {
+                    session.resetEmergency(true);
+                    statusMessage = "Emergency stop cleared. The host is "
+                            + "unpaired; pair again before streaming.";
+                    refresh();
+                });
+            }
+        } else {
+            card("Streaming session",
+                    "No host saved yet. Save your own PC above first; "
+                            + "the session lifecycle starts from that config.");
+        }
+        if (saved != null) {
             card("Saved host", saved.hostName() + " · " + saved.address() + ":" + saved.port()
                     + " · " + saved.pairingState() + " · " + saved.codec()
                     + " " + saved.width() + "×" + saved.height() + "@" + saved.fps()
@@ -2348,12 +3217,46 @@ public class DreamPlayActivity extends Activity {
         } catch (RuntimeException e) {
             card("Sync engine", "Unavailable: " + e.getMessage());
         }
-        card("Local sync staging", "In-memory envelope stores this session: "
-                + wiring.memoryTransport().storeCount()
-                + " (staging only, never a server)");
         EditText passphrase = input("Sync passphrase (8+ characters)", "", true);
         EditText serverUrl = input("Your sync address (HTTPS, or HTTP on your LAN)",
                 prefs.getString("sync_url", ""), false);
+        plainButton("Local sync self-check (in-memory only)", v -> {
+            String pass = passphrase.getText().toString();
+            if (pass.length() < 8) {
+                toast("Sync passphrase must be at least 8 characters.");
+                return;
+            }
+            io.execute(() -> {
+                char[] passChars = pass.toCharArray();
+                try {
+                    DreamPlayWiring.SyncSelfCheck check =
+                            wiring.syncSelfCheck(deviceId(),
+                                    syncPayload().getBytes(
+                                            StandardCharsets.UTF_8));
+                    com.dreamscape.dreamplay.stream.SyncEngine.Outcome first =
+                            check.engine().sync(passChars);
+                    com.dreamscape.dreamplay.stream.SyncEngine.Outcome second =
+                            check.engine().sync(passChars);
+                    String msg = "Self-check only — nothing left this phone "
+                            + "and nothing was saved. First pass: " + first
+                            + " · second pass: " + second
+                            + " · envelopes stored in memory: "
+                            + check.transport().storeCount()
+                            + " · envelope present: "
+                            + check.transport().fetchEnvelopeJson().isPresent()
+                            + ". This is not a sync or a backup.";
+                    runOnUiThread(() -> { statusMessage = msg; refresh(); });
+                } catch (RuntimeException e) {
+                    runOnUiThread(() -> {
+                        statusMessage = "Sync self-check failed: "
+                                + e.getMessage();
+                        refresh();
+                    });
+                } finally {
+                    java.util.Arrays.fill(passChars, '\0');
+                }
+            });
+        });
         goldButton("Export encrypted sync file", v -> {
             String pass = passphrase.getText().toString();
             if (pass.length() < 8) {
@@ -2574,31 +3477,20 @@ public class DreamPlayActivity extends Activity {
                         });
                     }
                     case PLUGIN_WASM -> {
-                        byte[] bytes = readUriBytes(uri);
-                        runOnUiThread(() -> {
-                            try {
-                                var info = wiring.inspectWasm(bytes);
-                                String msg = "WASM module: imports "
-                                        + info.imports().size() + " · exports "
-                                        + info.exports().size();
-                                String manifestJson = prefs.getString(
-                                        "plugin_manifest_json", "");
-                                if (!manifestJson.isBlank()) {
-                                    var manifest = Integrations
-                                            .parsePluginManifest(manifestJson);
-                                    var admission = wiring.admitPlugin(bytes,
-                                            manifest,
-                                            store.pluginGrants(manifest.id()));
-                                    msg += " · admission granted "
-                                            + admission.decision().granted();
-                                }
-                                statusMessage = msg;
-                            } catch (RuntimeException e) {
-                                statusMessage = "WASM module rejected: "
-                                        + e.getMessage();
-                            }
-                            show(Screen.PLUGINS);
-                        });
+                        byte[] wasm = readUriBytes(uri);
+                        if (wasm.length
+                                > com.dreamscape.dreamplay.mods
+                                        .WasmModuleInspector.MAX_MODULE_BYTES) {
+                            runOnUiThread(() -> toast(
+                                    "Plugin module rejected: "
+                                    + wasm.length + " bytes exceeds the "
+                                    + com.dreamscape.dreamplay.mods
+                                            .WasmModuleInspector
+                                            .MAX_MODULE_BYTES
+                                    + " byte cap."));
+                        } else {
+                            admitPluginModule(name, wasm);
+                        }
                     }
                     case SYNC_IMPORT -> {
                         String text = readUriText(uri);
@@ -2640,11 +3532,21 @@ public class DreamPlayActivity extends Activity {
     private void importSetupFile(String text) {
         try {
             CompatProfile profile;
+            boolean pinnedVerified = false;
             if (text.contains("payloadBase64")) {
-                SignedProfile.Envelope envelope = SignedProfile.Envelope.fromJson(text);
-                KeyPair kp = signingKeyPair();
-                profile = SignedProfile.verifyAndParse(envelope, kp.getPublic());
-                toast("Signed setup verified before parsing.");
+                SignedProfile.Envelope envelope =
+                        SignedProfile.Envelope.fromJson(text);
+                try {
+                    profile = wiring.verifySignedProfile(envelope);
+                    pinnedVerified = true;
+                    toast("Community setup verified against the pinned "
+                            + "DreamPlay key before parsing.");
+                } catch (RuntimeException notPinned) {
+                    KeyPair kp = signingKeyPair();
+                    profile = SignedProfile.verifyAndParse(envelope,
+                            kp.getPublic());
+                    toast("Signed setup verified (this device's key).");
+                }
             } else {
                 profile = CompatProfile.fromJson(text);
             }
@@ -2652,18 +3554,91 @@ public class DreamPlayActivity extends Activity {
             Library.Entry entry = library.byId(profile.id()).orElse(null);
             if (entry == null) {
                 entry = new Library.Entry(profile.id(), profile.gameName(),
-                        Library.Source.LOCAL_WINDOWS, Library.Platform.WINDOWS, true,
-                        Library.InstallState.NOT_INSTALLED, 0, 0, 0, null, profile.id());
+                        Library.Source.LOCAL_WINDOWS,
+                        Library.Platform.WINDOWS,
+                        true, Library.InstallState.NOT_INSTALLED, 0, 0, 0,
+                        null, profile.id());
                 library.add(entry);
                 store.saveLibrary(library);
             }
             selectedGameId = entry.id();
-            saveProfile(entry, profile, false);
-            statusMessage = "Setup imported for " + profile.gameName() + ": "
-                    + profile.engine() + " · " + profile.graphicsPath();
+            if (pinnedVerified) {
+                // Do not apply yet: show the exact diff on the game page.
+                // Only this pinned-key path may later merge with
+                // signatureVerified=true; own-device/unsigned imports
+                // never merge as "community".
+                saveStringMapPref("community_pending_" + entry.id() + "_json",
+                        configMap(profile, entry));
+                statusMessage = "Community setup for " + profile.gameName()
+                        + " verified. Review the diff on the game page "
+                        + "before anything changes.";
+            } else {
+                saveProfile(entry, profile, false);
+                statusMessage = "Setup imported for " + profile.gameName()
+                        + ": " + profile.engine() + " · "
+                        + profile.graphicsPath();
+            }
             show(Screen.GAME);
         } catch (Exception e) {
             toast("Setup file rejected: " + e.getMessage());
+        }
+    }
+
+    /** Inspection always; admission only with a manifest. Never executes. */
+    private void admitPluginModule(String name, byte[] wasm) {
+        try {
+            com.dreamscape.dreamplay.mods.WasmModuleInspector.ModuleInfo info =
+                    wiring.inspectPlugin(wasm);
+            String manifestJson = prefs.getString("plugin_manifest_json", "");
+            if (manifestJson.isBlank()) {
+                runOnUiThread(() -> {
+                    statusMessage = "Plugin module inspected (not admitted, "
+                            + "not executed): " + name
+                            + " · imports " + info.imports().size()
+                            + " · exports " + info.exports().size()
+                            + " · memories " + info.memories().size()
+                            + " · start section " + info.hasStartSection()
+                            + ". Import a plugin manifest first; admission "
+                            + "is denied without one.";
+                    show(Screen.PLUGINS);
+                });
+                return;
+            }
+            WasmPluginPolicy.PluginManifest manifest =
+                    Integrations.parsePluginManifest(manifestJson);
+            Library.Entry entry = selectedGame();
+            Map<String, String> gameMetadata = entry == null ? Map.of()
+                    : Map.of("title", entry.title(),
+                             "platform", entry.platform().name());
+            Map<String, String> saveMetadata = entry == null ? Map.of()
+                    : Map.of("last_played_epoch",
+                                 String.valueOf(
+                                         entry.lastPlayedEpochMilli() / 1000),
+                             "playtime_minutes",
+                                 String.valueOf(entry.playtimeMinutes()));
+            com.dreamscape.dreamplay.mods.PluginSandbox.Admission admission =
+                    wiring.admitPlugin(wasm, manifest,
+                            store.pluginGrants(manifest.id()),
+                            new File(store.filesDir(), "plugin-storage")
+                                    .toPath(),
+                            gameMetadata, saveMetadata);
+            runOnUiThread(() -> {
+                statusMessage = "Plugin admitted for inspection only — NOT "
+                        + "executed (no WASM runtime is bundled): "
+                        + manifest.name() + " " + manifest.version()
+                        + " · granted " + admission.decision().granted()
+                        + " · denied " + admission.decision().denied().size()
+                        + " · memory max " + admission.memoryMaxPages()
+                        + " pages · host functions "
+                        + admission.module().imports().size() + ".";
+                show(Screen.PLUGINS);
+            });
+        } catch (Exception e) {
+            // Rejected / IllegalArgumentException / IOException: verbatim.
+            runOnUiThread(() -> {
+                statusMessage = "Plugin module rejected: " + e.getMessage();
+                show(Screen.PLUGINS);
+            });
         }
     }
 

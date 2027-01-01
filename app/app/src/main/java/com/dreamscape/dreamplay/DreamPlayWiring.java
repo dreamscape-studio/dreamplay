@@ -25,12 +25,12 @@ import com.dreamscape.dreamplay.diag.SignedFiles;
 import com.dreamscape.dreamplay.diag.SmartSetup;
 import com.dreamscape.dreamplay.input.InputRouter;
 import com.dreamscape.dreamplay.mods.ModLayerStore;
-import com.dreamscape.dreamplay.stream.PairingManager;
 import com.dreamscape.dreamplay.stream.SyncEngine;
 
 import com.dreamscape.dreamplay.compat2.FileDetect;
 import com.dreamscape.dreamplay.compat2.LaunchGuard;
 import com.dreamscape.dreamplay.core.CommunityConfig;
+import com.dreamscape.dreamplay.core.ComponentUpdates;
 import com.dreamscape.dreamplay.core.DeviceProfile;
 import com.dreamscape.dreamplay.core.Html5Runtime;
 import com.dreamscape.dreamplay.core.LibraryUx;
@@ -72,7 +72,6 @@ import java.util.Set;
  */
 public final class DreamPlayWiring {
 
-    private final PairingManager pairing = new PairingManager();
     private final InputRouter inputRouter;
 
     public DreamPlayWiring() {
@@ -112,8 +111,8 @@ public final class DreamPlayWiring {
 
     public void releaseAllInput() { inputRouter.releaseAll(); }
 
-    // stream -> Streaming/Sync screens: pairing lifecycle + encrypted sync
-    public PairingManager pairing() { return pairing; }
+    // stream -> Sync screen: encrypted sync over a real envelope file;
+    // Streaming lifecycle lives in streamSession() below.
 
     public SyncEngine syncEngine(String deviceId, File envelopeFile,
                                  byte[] localData, long localRevision) {
@@ -274,121 +273,452 @@ public final class DreamPlayWiring {
                 false, Set.of());
     }
 
-    // ---- Screen wiring for previously unwired packages (2026-12-31) ----
-    private final HudModel hudModel = new HudModel(60);
-    private final ThermalBatteryGuard thermalGuard = new ThermalBatteryGuard();
-    private final InMemorySyncTransport memoryTransport = new InMemorySyncTransport();
-    private StreamSession streamSession;
+    // ---- Deep screen wiring (2026-12-31): real inputs / honest empty
+    // states per wire-screens snippets (core/input/mods-stream). Core
+    // GameDoctor/LaunchGuard/FileDetect stay fully-qualified:
+    // diag.GameDoctor and compat2.LaunchGuard/FileDetect are imported. ----
 
-    public LaunchGuard.Decision detectAndGuard(byte[] head, String fileName,
-            EnginePreset preset, int vulkanMajor, int vulkanMinor, long ramMb) {
-        FileDetect.Detection det = FileDetect.detect(head, fileName);
-        return LaunchGuard.check(det, preset,
-                new LaunchGuard.DeviceFacts(vulkanMajor, vulkanMinor, Math.max(1,ramMb), true, Double.NaN, -1, false));
+    private HudModel hud = new HudModel(60);
+    private int hudTargetFps = 60;
+    private final ThermalBatteryGuard thermalGuard = new ThermalBatteryGuard();
+
+    // compat2/FileDetect -> Install: detect from real bytes, bounded read.
+    // Manual loop, not InputStream.readNBytes (API 33+, minSdk is 26).
+    public FileDetect.Detection detectGameFile(File file)
+            throws java.io.IOException {
+        byte[] head = new byte[FileDetect.MAX_SCAN_BYTES];
+        int n = 0;
+        try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+            int r;
+            while (n < head.length && (r = in.read(head, n, head.length - n)) > 0)
+                n += r;
+        }
+        return FileDetect.detect(java.util.Arrays.copyOf(head, n), file.getName());
     }
-    public FileDetect.Detection detectFile(byte[] head, String fileName) {
-        return FileDetect.detect(head, fileName);
+
+    // compat2/LaunchGuard -> Install: decision only, never a command line.
+    // Real device facts; temperature/battery unknowns stay NaN/-1.
+    public LaunchGuard.Decision launchDecision(FileDetect.Detection detection,
+            EnginePreset chosen, DeviceProbe.Reading reading,
+            boolean supports32Bit) {
+        int vulkanMajor = 0, vulkanMinor = 0;
+        try {
+            String[] parts = reading.vulkanVersion().split("\\.");
+            vulkanMajor = Integer.parseInt(parts[0]);
+            if (parts.length > 1) vulkanMinor = Integer.parseInt(parts[1]);
+        } catch (RuntimeException ignored) {}
+        return LaunchGuard.check(detection, chosen, new LaunchGuard.DeviceFacts(
+                vulkanMajor, vulkanMinor, Math.max(1, reading.totalRamMb()),
+                supports32Bit, reading.temperatureCelsius(),
+                reading.batteryPercent(), reading.charging()));
     }
-    public List<Rollback.Snapshot> rollbackSnapshots(Path store)
-            throws java.io.IOException { return Rollback.list(store); }
-    public Rollback.Snapshot createRollback(Path source, Path store, String label)
-            throws java.io.IOException { return Rollback.create(source, store, label); }
+
+    // diag/Rollback -> Repair: snapshot/verify/restore/prune a real tree.
+    public Rollback.Snapshot snapshotTree(Path source, Path store, String label)
+            throws java.io.IOException {
+        return Rollback.create(source, store, label);
+    }
+
+    public List<Rollback.Snapshot> snapshots(Path store)
+            throws java.io.IOException {
+        return Rollback.list(store);
+    }
+
+    public SignedFiles.TreeReport verifySnapshot(Path snapshotDir)
+            throws java.io.IOException {
+        return Rollback.verify(snapshotDir);
+    }
+
+    public void restoreSnapshot(Path snapshotDir, Path target)
+            throws java.io.IOException {
+        Rollback.restore(snapshotDir, target);
+    }
+
+    public int pruneSnapshots(Path store, int keep) throws java.io.IOException {
+        return Rollback.prune(store, keep);
+    }
+
+    // input/AccessibilityLayout -> Controls: problems + one-tap fix scale.
     public List<AccessibilityLayout.Problem> accessibilityProblems(
-            InputProfile profile, double wDp, double hDp, double insetDp) {
-        return AccessibilityLayout.validate(profile, wDp, hDp, insetDp);
+            InputProfile profile, double widthDp, double heightDp,
+            double safeInsetFraction) {
+        return AccessibilityLayout.validate(profile, widthDp, heightDp,
+                safeInsetFraction);
     }
+
     public double suggestedTouchScale(InputProfile profile) {
         return AccessibilityLayout.suggestedTouchScale(profile);
     }
-    public HudModel hudModel() { return hudModel; }
+
+    // input/HudModel -> Overlay: real frame timestamps in, honest lines out.
+    public void ensureHud(int targetFps) {
+        int fps = Math.max(10, Math.min(240, targetFps));
+        if (fps != hudTargetFps) { hudTargetFps = fps; hud = new HudModel(fps); }
+    }
+
+    public void hudFrame(long epochMilli) { hud.onFrame(epochMilli); }
+
+    public HudModel.FrameStats hudStats() { return hud.stats(); }
+
     public List<String> hudLines(HudModel.Settings settings,
             HudModel.Sensors sensors, long nowMilli) {
-        return hudModel.lines(settings, sensors, nowMilli);
+        return hud.lines(settings, sensors, nowMilli);
     }
-    public ThermalBatteryGuard.Reading thermalSample(long nowMilli, double tempC,
-            int batteryPercent, boolean charging) {
-        return thermalGuard.onSample(nowMilli, tempC, batteryPercent, charging);
+
+    public void resetHud() { hud.reset(); }
+
+    // input/ThermalBatteryGuard -> Overlay/Home: advice only, never applied.
+    public ThermalBatteryGuard.Reading thermalSample(long epochMilli,
+            double temperatureCelsius, int batteryPercent, boolean charging) {
+        return thermalGuard.onSample(epochMilli, temperatureCelsius,
+                batteryPercent, charging);
     }
-    public HostGate hostGate(WasmPluginPolicy.PluginManifest manifest,
-            WasmPluginPolicy.Decision decision, Path storageRoot,
-            Map<String,String> gameMeta, Map<String,String> saveMeta)
-            throws java.io.IOException {
-        return new HostGate(manifest, decision, storageRoot, gameMeta, saveMeta,
-                (host, path) -> { throw new java.io.IOException(
-                        "Network fetch is disabled for plugins"); });
+
+    public ThermalBatteryGuard.Level thermalLevel() {
+        return thermalGuard.level();
     }
-    public PluginSandbox.Admission admitPlugin(byte[] wasm,
-            WasmPluginPolicy.PluginManifest manifest,
-            Set<WasmPluginPolicy.Capability> grants) {
-        return PluginSandbox.admit(wasm, manifest, grants);
-    }
-    public WasmModuleInspector.ModuleInfo inspectWasm(byte[] wasm) {
+
+    // mods -> Plugins screen: last admission + its live host gate.
+    // Admission is inspection only; no WASM runtime is bundled, so
+    // nothing here executes plugin code.
+    private PluginSandbox.Admission lastAdmission;
+    private HostGate hostGate;
+    private String hostGatePluginId;
+
+    // mods/WasmModuleInspector -> Plugins: structural inspection.
+    // Throws WasmModuleInspector.Rejected on anything malformed/oversized.
+    public WasmModuleInspector.ModuleInfo inspectPlugin(byte[] wasm) {
         return WasmModuleInspector.inspect(wasm);
     }
-    public StreamSession streamSession(StreamingConfig config) {
-        if (streamSession == null
-                || !streamSession.config().address().equals(config.address())
-                || streamSession.config().port() != config.port())
-            streamSession = new StreamSession(config);
+
+    /**
+     * Full admission: policy decision + import/memory/start/export gate
+     * (PluginSandbox), then a live HostGate bound to that exact decision.
+     * The fetcher is null on purpose: HostGate's default refuses, so a
+     * granted NETWORK capability still has no transport in this build.
+     * Any previous gate is revoked first; at most one plugin is admitted.
+     * Admission is NOT execution: no WASM runtime is bundled.
+     */
+    public synchronized PluginSandbox.Admission admitPlugin(
+            byte[] wasm, WasmPluginPolicy.PluginManifest manifest,
+            Set<WasmPluginPolicy.Capability> userGrants, Path storageRoot,
+            Map<String, String> gameMetadata,
+            Map<String, String> saveMetadata) throws java.io.IOException {
+        PluginSandbox.Admission admission =
+                PluginSandbox.admit(wasm, manifest, userGrants);
+        if (hostGate != null) hostGate.revoke();
+        hostGate = new HostGate(manifest, admission.decision(), storageRoot,
+                gameMetadata, saveMetadata, null);
+        hostGatePluginId = manifest.id();
+        lastAdmission = admission;
+        return admission;
+    }
+
+    public synchronized PluginSandbox.Admission lastAdmission() {
+        return lastAdmission;
+    }
+
+    public synchronized HostGate hostGate() { return hostGate; }
+
+    public synchronized String hostGatePluginId() { return hostGatePluginId; }
+
+    /**
+     * Immediate revocation on any grant change / Revoke button. The gate
+     * object stays readable (strikes/notifications) but every further
+     * host call is refused; re-admission requires re-importing.
+     */
+    public synchronized void revokeHostGate(String pluginId) {
+        if (hostGate != null && (pluginId == null
+                || pluginId.equals(hostGatePluginId))) {
+            hostGate.revoke();
+        }
+    }
+
+    // stream -> Streaming screen: lifecycle wrapper over the saved host
+    // config. Fingerprint detects saved-config changes (StreamingConfig
+    // has no equals()).
+    private StreamSession streamSession;
+    private String streamFingerprint;
+
+    /**
+     * Streaming lifecycle for the saved host config, or null if no host
+     * is saved and none was created yet. Recreates the session when the
+     * saved config changes (e.g. attemptPairing saved PAIRED), except
+     * while EMERGENCY_STOPPED: the latch must survive refresh and only
+     * resetEmergency(ownerConfirmed=true) clears it.
+     */
+    public synchronized StreamSession streamSession(StreamingConfig saved) {
+        if (saved == null) return streamSession;
+        String fingerprint = saved.hostName() + "|" + saved.address() + "|"
+                + saved.port() + "|" + saved.pairingState() + "|"
+                + saved.bitrateMbps();
+        if (streamSession == null) {
+            streamSession = new StreamSession(saved);
+            streamFingerprint = fingerprint;
+        } else if (!fingerprint.equals(streamFingerprint)) {
+            if (streamSession.state()
+                    == StreamSession.State.EMERGENCY_STOPPED) {
+                // Saved config already carries the revoked pairing;
+                // keep the latched session, just track the new config.
+                streamFingerprint = fingerprint;
+            } else {
+                streamSession = new StreamSession(saved);
+                streamFingerprint = fingerprint;
+            }
+        }
         return streamSession;
     }
-    public InMemorySyncTransport memoryTransport() { return memoryTransport; }
-    public CommunityConfig.Diff communityDiff(Map<String,String> local,
-            Map<String,String> incoming) {
+
+    /** Local sync self-check result: engine + its ephemeral transport. */
+    public record SyncSelfCheck(SyncEngine engine,
+                                InMemorySyncTransport transport) {}
+
+    /**
+     * Local self-check ONLY: a SyncEngine over an in-memory transport.
+     * Nothing leaves the phone and nothing is persisted; the envelope
+     * dies with the returned object. Never present as a sync/backup.
+     */
+    public SyncSelfCheck syncSelfCheck(String deviceId, byte[] payload) {
+        InMemorySyncTransport transport = new InMemorySyncTransport();
+        return new SyncSelfCheck(
+                new SyncEngine(deviceId, transport, payload), transport);
+    }
+
+    // CommunityConfig -> Game/Auto Setup: diff shown first, merge only
+    // after pinned-key verification upstream (verifySignedProfile).
+    public CommunityConfig.Diff communityDiff(Map<String, String> local,
+            Map<String, String> incoming) {
         return CommunityConfig.diff(local, incoming);
     }
-    public com.dreamscape.dreamplay.core.GameDoctor.Plan coreDoctor(String logText,
-            Map<String,String> config, DeviceProfile device) {
-        return com.dreamscape.dreamplay.core.GameDoctor.examine(logText, config, device);
+
+    public CommunityConfig.MergeResult communityMerge(
+            Map<String, String> local, Map<String, String> incoming,
+            Set<String> pinnedKeys, boolean signatureVerified) {
+        return CommunityConfig.merge(local, incoming, pinnedKeys,
+                signatureVerified);
     }
+
+    public Map<String, String> communityUndo(Map<String, String> merged,
+            Map<String, String> undo) {
+        return CommunityConfig.undo(merged, undo);
+    }
+
+    // core GameDoctor -> Repair: log + current config + real device.
+    public com.dreamscape.dreamplay.core.GameDoctor.Plan coreDoctor(
+            String logText, Map<String, String> config,
+            DeviceProfile device) {
+        return com.dreamscape.dreamplay.core.GameDoctor.examine(
+                logText, config, device);
+    }
+
+    public Map<String, String> doctorApply(Map<String, String> config,
+            com.dreamscape.dreamplay.core.GameDoctor.Fix fix) {
+        return com.dreamscape.dreamplay.core.GameDoctor.apply(config, fix);
+    }
+
+    public Map<String, String> doctorRevert(Map<String, String> config,
+            com.dreamscape.dreamplay.core.GameDoctor.Fix fix) {
+        return com.dreamscape.dreamplay.core.GameDoctor.revert(config, fix);
+    }
+
+    // Html5Runtime -> Game: classify real folder paths, sandbox plan.
     public Html5Runtime.Kind classifyHtml5(List<String> paths) {
         return Html5Runtime.classify(paths);
     }
+
     public Html5Runtime.Plan html5Plan(String gameId, String entry,
-            Html5Runtime.Kind kind) { return Html5Runtime.plan(gameId, entry, kind); }
-    public List<com.dreamscape.dreamplay.core.LaunchGuard.Candidate> rankLaunch(
-            List<com.dreamscape.dreamplay.core.LaunchGuard.Candidate> candidates,
-            boolean javaTitle) {
-        return com.dreamscape.dreamplay.core.LaunchGuard.rank(candidates, javaTitle);
+            Html5Runtime.Kind kind) {
+        return Html5Runtime.plan(gameId, entry, kind);
     }
+
+    // core LaunchGuard -> Game: ranked real executables + A: check.
+    public List<com.dreamscape.dreamplay.core.LaunchGuard.Candidate>
+            rankLaunch(List<com.dreamscape.dreamplay.core.LaunchGuard
+                    .Candidate> candidates, boolean javaTitle) {
+        return com.dreamscape.dreamplay.core.LaunchGuard.rank(
+                candidates, javaTitle);
+    }
+
     public com.dreamscape.dreamplay.core.LaunchGuard.LaunchPlan launchPlan(
-            com.dreamscape.dreamplay.core.LaunchGuard.Candidate exe, boolean javaTitle) {
+            com.dreamscape.dreamplay.core.LaunchGuard.Candidate exe,
+            boolean javaTitle) {
         return com.dreamscape.dreamplay.core.LaunchGuard.plan(exe, javaTitle);
     }
+
+    /** Null = A: correct; caller passes "" target when not recorded. */
+    public String driveABlock(String mappedTarget, String gameFolder) {
+        return com.dreamscape.dreamplay.core.LaunchGuard.driveAMismatch(
+                mappedTarget, gameFolder);
+    }
+
+    // LibraryUx -> Library/Game: rating from scanned files + device.
     public LibraryUx.Rating libraryRating(
             com.dreamscape.dreamplay.core.FileDetect.Result detect,
             DeviceProfile device, boolean deviceTested) {
         return LibraryUx.rate(detect, device, deviceTested);
     }
-    public int libraryFpsCap(LibraryUx.NamedPreset preset, DeviceProfile device) {
+
+    public int libraryFpsCap(LibraryUx.NamedPreset preset,
+            DeviceProfile device) {
         return LibraryUx.fpsCapFor(preset, device);
     }
+
+    public List<String> libraryGameTabs() { return LibraryUx.GAME_TABS; }
+
+    public List<String> librarySidebarActions() {
+        return LibraryUx.SIDEBAR_ACTIONS;
+    }
+
+    // LocalModJournal -> Mods: conflict-checked deployment + rollback.
     public LocalModJournal.Deployment modJournalPlan(
             List<LocalModJournal.Entry> current,
             List<LocalModJournal.Entry> incoming) {
         return LocalModJournal.plan(current, incoming);
     }
+
+    public List<String> modRollbackSteps(
+            List<LocalModJournal.Entry> journal, String modId) {
+        return LocalModJournal.rollbackSteps(journal, modId);
+    }
+
+    // core LogAnalyzer -> Repair: findings, redaction, crash policy.
     public List<LogAnalyzer.Result> analyzeLog(String logText) {
         return LogAnalyzer.analyze(logText);
     }
+
+    public String redactLog(String logText) {
+        return LogAnalyzer.redact(logText);
+    }
+
+    public LogAnalyzer.CrashPolicy crashPolicy() {
+        return LogAnalyzer.defaultCrashPolicy();
+    }
+
+    public void assertNoCrashUpload(String endpoint) {
+        LogAnalyzer.assertNoUploadEndpoint(endpoint);
+    }
+
+    // LogSaveManager -> Game/Repair: per-game log files, save backup.
+    public String logFolderFor(String gameId) {
+        return LogSaveManager.logFolder(gameId);
+    }
+
     public String logFileFor(String gameId, LogSaveManager.Channel channel,
-            long epochMilli) { return LogSaveManager.logFile(gameId, channel, epochMilli); }
+            long epochMilli) {
+        return LogSaveManager.logFile(gameId, channel, epochMilli);
+    }
+
+    public String exportLog(String rawLog, int maxChars) {
+        return LogSaveManager.exportText(rawLog, maxChars);
+    }
+
     public List<LogSaveManager.SaveCandidate> scanSaves(List<String> paths) {
         return LogSaveManager.scanSaves(paths);
     }
+
+    public List<String> saveBackupPlan(String gameId,
+            List<LogSaveManager.SaveCandidate> saves) {
+        return LogSaveManager.backupPlan(gameId, saves);
+    }
+
+    // RuntimeCatalog -> Downloads: only entries with exact licence +
+    // hash + size can be constructed; see runtimeEntry() null cases.
     public List<RuntimeCatalog.Entry> usableRuntimes(
             List<RuntimeCatalog.Entry> catalog, DeviceProfile device) {
         return RuntimeCatalog.usableFor(catalog, device);
     }
-    public SessionAnalyzer.Report sessionReport(SessionAnalyzer.Session session) {
+
+    public String runtimeRejection(RuntimeCatalog.Entry entry,
+            DeviceProfile device) {
+        return RuntimeCatalog.rejectionFor(entry, device);
+    }
+
+    /**
+     * Catalog entry from a real installed/verified component, or null
+     * when it cannot be stated honestly: size unknown (0), or licence
+     * not exact in docs/THIRD_PARTY_NOTICES.md (VKD3D "LGPL-2.1 mostly",
+     * GPU driver layer/Turnip "mostly MIT, per-file exceptions").
+     * sha256 field carries the verified manifest digest (label it so).
+     * gpuClass ANY: ComponentVersion records vendors, not GPU class;
+     * min-Vulkan + old-Adreno kind rules still gate in rejectionFor().
+     */
+    public RuntimeCatalog.Entry runtimeEntry(
+            ComponentUpdates.ComponentVersion v) {
+        if (v == null || v.sizeBytes() <= 0) return null;
+        RuntimeCatalog.Kind kind;
+        String licence;
+        switch (v.component()) {
+            case WINE -> { kind = RuntimeCatalog.Kind.WINE;
+                    licence = "LGPL-2.1-or-later"; }
+            case BOX64 -> { kind = RuntimeCatalog.Kind.BOX64;
+                    licence = "MIT"; }
+            case FEX -> { kind = RuntimeCatalog.Kind.FEX;
+                    licence = "MIT"; }
+            case DXVK_SAREK, DXVK_LEGACY, DXVK_MODERN -> {
+                    kind = RuntimeCatalog.Kind.DXVK; licence = "Zlib"; }
+            default -> { return null; } // VKD3D, GPU_DRIVER_LAYER
+        }
+        return new RuntimeCatalog.Entry(kind, v.version(),
+                v.manifestDigest(), v.sizeBytes(), licence,
+                RuntimeCatalog.GpuClass.ANY,
+                v.minVulkanMajor(), v.minVulkanMinor());
+    }
+
+    public List<RuntimeCatalog.Entry> runtimeCatalog(
+            java.util.Collection<ComponentUpdates.ComponentVersion> versions) {
+        List<RuntimeCatalog.Entry> out = new java.util.ArrayList<>();
+        for (ComponentUpdates.ComponentVersion v : versions) {
+            RuntimeCatalog.Entry e = runtimeEntry(v);
+            if (e != null) out.add(e);
+        }
+        return List.copyOf(out);
+    }
+
+    // SessionAnalyzer -> Game/Overlay: measured session only.
+    public SessionAnalyzer.Report sessionReport(
+            SessionAnalyzer.Session session) {
         return SessionAnalyzer.analyze(session);
     }
+
+    public String redactSessionText(String text) {
+        return SessionAnalyzer.redact(text);
+    }
+
+    // SnapshotPolicy -> Game/Repair: retention, key ref, standby slot.
     public List<String> snapshotPrunePlan(
             List<SnapshotPolicy.Snapshot> snapshots, int keepNewest) {
         return SnapshotPolicy.prunePlan(snapshots, keepNewest);
     }
+
+    public String snapshotKeyReference(String ref) {
+        return SnapshotPolicy.validateKeyReference(ref);
+    }
+
+    public void assertSnapshotMethod(String method) {
+        SnapshotPolicy.assertSnapshotMethodAllowed(method);
+    }
+
+    public boolean snapshotExcluded(String relativePath) {
+        return SnapshotPolicy.isExcludedFromSnapshot(relativePath);
+    }
+
+    public SnapshotPolicy.StandbySlot standbySlot(Path containerRoot) {
+        return new SnapshotPolicy.StandbySlot(containerRoot);
+    }
+
+    // TouchOverlayPolicy -> Controls/Overlay: exact layout geometry.
     public TouchOverlayPolicy.Layout touchOverlayLayout(String gameId,
             List<TouchOverlayPolicy.Control> controls) {
         return TouchOverlayPolicy.validateLayout(gameId, controls);
+    }
+
+    public boolean touchOverlayVisible(boolean gamepadConnected,
+            boolean userForcedOn, boolean userForcedOff) {
+        return TouchOverlayPolicy.overlayVisible(gamepadConnected,
+                userForcedOn, userForcedOff);
+    }
+
+    public String validateOverlayLabel(String label) {
+        return TouchOverlayPolicy.validateLabel(label);
     }
 }
