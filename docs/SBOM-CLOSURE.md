@@ -708,3 +708,38 @@ counts unchanged: 42 components, 32 verified-spdx /
 10 partial-not-verified, strict FAIL 13 honest (10 partial
 + 3 source-only). Checker + planted tests re-measured at
 merge; device NOT TESTED.
+
+## 23. Q105 Code Project TLS gap proved exact, CPOL-1.02 not claimed (2026-12-31, strict 13 → 13)
+
+Q65/Q94/Q100 residual not resolved; no component resolved.
+Detail: `docs/licences/Q105-CODEPROJECT-TLS-GAP.md`.
+Licence-first web search for the article's own licence
+statement or an upstream exact-licence statement found
+neither, and proved why the existing pointer cannot supply
+one: CodeProject's Terms of Service (mirror of
+`java.codeproject.com/info/TermsOfUse.aspx`) state the EULA
+was contributor-selected from a menu or contributor-written,
+"Not all Contributors make their intellectual property
+available on the same license terms", §8 "Not all Code is
+governed by the same EULA" — so the vendored notices'
+`info/EULA.aspx` citation records a mechanism, not a
+licence. The live article 8113 and EULA pages fetched
+2026-12-31 return only a parked GoDaddy placeholder (site
+read-only Oct 2024, acquired Nov 2024, offline Mar 2026);
+no archived 8113 licence statement and no upstream
+mono/boringssl/dotnet exact-licence statement was found
+(Chromium/Rust/RocksDB cite the technique only). CPOL-1.02
+(2008-04-15, `info/cpol10.aspx`) remains explicitly not
+claimed: most-articles-CPOL-plus-user-configurable cannot
+be applied to this specific article. Closing needs an
+archived article capture showing its licence field, an
+author/upstream statement, or shipped-DLL not-shipped proof
+(Q100 extraction did not satisfy that).
+
+Remaining wine-mono residuals: Code Project snippet
+(Q65/Q94/Q100/Q105), then combine into one SPDX expression;
+wine-gecko assortment unchanged. SBOM `version` 21 → 22,
+counts unchanged: 42 components, 32 verified-spdx /
+10 partial-not-verified, strict FAIL 13 honest (10 partial
++ 3 source-only). Checker + planted tests re-measured at
+merge; device NOT TESTED.
