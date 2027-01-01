@@ -533,13 +533,78 @@ public class DreamPlayActivity extends Activity {
     }
 
     // ---- Core-wiring helpers: real files/config, honest empty states ----
-    // Per-game folder convention: filesDir/games/<entry.id>/. It does not
-    // exist for most entries yet (install copy writes a loose file,
-    // containers live in Winlator), so scans return empty and screens say
-    // "no local game folder scanned yet" — never a title-derived claim.
+    // Per-game folder convention: filesDir/games/<entry.id>/. A
+    // successful install moves its verified copy in here
+    // (populateGameFolder) and Play ensures the folder exists before
+    // opening containers, so the bounded scans below read real files.
+    // Entries with no local files (manual/store/profile imports) have
+    // no folder yet: scans return empty and screens say "no local game
+    // folder scanned yet" — never a title-derived claim. The Winlator
+    // container itself is not linked to this folder yet, so
+    // drive_a_target_<id> is deliberately NOT written here.
 
     private File gameFolder(Library.Entry entry) {
         return new File(store.filesDir(), "games/" + entry.id());
+    }
+
+    /**
+     * Create filesDir/games/<id>/ if absent and return it. The id is
+     * already constrained by Library.Entry's ID_PATTERN (no slash, no
+     * leading dot), but canonical containment under games/ is asserted
+     * anyway so a future id-rule change cannot turn this into a path
+     * escape. Throws instead of returning a folder that is not there.
+     */
+    private File ensureGameFolder(Library.Entry entry)
+            throws java.io.IOException {
+        File gamesRoot = new File(store.filesDir(), "games");
+        File folder = gameFolder(entry);
+        String rootPath = gamesRoot.getCanonicalPath();
+        String folderPath = folder.getCanonicalPath();
+        if (!folderPath.startsWith(rootPath + File.separator))
+            throw new java.io.IOException(
+                    "Game folder escapes DreamPlay storage: " + folderPath);
+        if (!folder.isDirectory() && !folder.mkdirs()
+                && !folder.isDirectory())
+            throw new java.io.IOException(
+                    "Could not create game folder " + folderPath);
+        return folder;
+    }
+
+    /** First free child of dir named name, name-2.ext, name-3.ext, ... */
+    private static File uniqueChild(File dir, String name) {
+        File candidate = new File(dir, name);
+        if (!candidate.exists()) return candidate;
+        int dot = name.lastIndexOf('.');
+        String stem = dot > 0 ? name.substring(0, dot) : name;
+        String ext = dot > 0 ? name.substring(dot) : "";
+        for (int n = 2; ; n++) {
+            candidate = new File(dir, stem + "-" + n + ext);
+            if (!candidate.exists()) return candidate;
+        }
+    }
+
+    /**
+     * Move a verified install copy into filesDir/games/<id>/ so the
+     * bounded folder scans (rating/launch/HTML5/saves) see the real
+     * file. Never overwrites: a name clash gets a -2/-3 suffix. The
+     * byte count is checked after the move; on mismatch this throws
+     * and the caller adds nothing to the library.
+     */
+    private File populateGameFolder(Library.Entry entry, File staged,
+                                    String safeName)
+            throws java.io.IOException {
+        if (safeName == null || safeName.isBlank()
+                || safeName.contains("/") || safeName.contains("\\")
+                || safeName.equals(".") || safeName.equals(".."))
+            throw new java.io.IOException("Unsafe game file name: " + safeName);
+        File folder = ensureGameFolder(entry);
+        File dest = uniqueChild(folder, safeName);
+        long expected = staged.length();
+        Files.move(staged.toPath(), dest.toPath());
+        if (!dest.isFile() || dest.length() != expected)
+            throw new java.io.IOException("Game file move into " + folder
+                    + " did not preserve " + expected + " bytes");
+        return dest;
     }
 
     /** Relative paths of real files under root (bounded); empty if absent. */
@@ -943,6 +1008,16 @@ public class DreamPlayActivity extends Activity {
             saveProfile(played, profile, true);
             prefs.edit().putLong("session_start_" + entry.id(),
                     System.currentTimeMillis()).apply();
+            try {
+                ensureGameFolder(entry);
+            } catch (java.io.IOException e) {
+                // Containers are independent of the folder; say so
+                // honestly instead of blocking Play or faking a link.
+                log("Game folder not created for " + entry.id()
+                        + ": " + e.getMessage());
+                toast("Game folder could not be created; containers "
+                        + "still open, folder scans stay empty.");
+            }
             openContainers();
         });
         plainButton("Auto Setup for this game", v -> show(Screen.AUTO_SETUP));
@@ -1618,9 +1693,14 @@ public class DreamPlayActivity extends Activity {
             File dest = null;
             try {
                 String safeName = displayName.replaceAll("[^A-Za-z0-9._-]", "_");
-                File dir = new File(store.filesDir(), "games");
-                dir.mkdirs();
-                dest = new File(dir, safeName);
+                if (safeName.isBlank() || safeName.replace(".", "").isEmpty())
+                    safeName = "game-file";
+                File dir = new File(store.filesDir(), "games/.staging");
+                if (!dir.isDirectory() && !dir.mkdirs()
+                        && !dir.isDirectory())
+                    throw new java.io.IOException(
+                            "Could not create install staging folder");
+                dest = uniqueChild(dir, safeName);
                 long total = querySize(uri);
                 long copied = 0;
                 java.security.MessageDigest digest =
@@ -1642,7 +1722,8 @@ public class DreamPlayActivity extends Activity {
                 }
                 // Detect from the real copied bytes; a BLOCK adds
                 // nothing to the library and says why. The copied file
-                // stays in games/ for inspection (not silently deleted).
+                // stays in games/.staging/ for inspection (not
+                // silently deleted, never scanned as a game folder).
                 var detection = wiring.detectGameFile(dest);
                 EnginePreset chosenPreset = detection.suggestedPreset() != null
                         ? detection.suggestedPreset()
@@ -1656,7 +1737,8 @@ public class DreamPlayActivity extends Activity {
                             + " Detected " + detection.kind()
                             + (detection.bitness() > 0
                                     ? " (" + detection.bitness() + "-bit)" : "")
-                            + ". The file was kept in DreamPlay storage.";
+                            + ". The file was kept in DreamPlay "
+                            + "install staging for inspection.";
                     runOnUiThread(() -> {
                         installState = why;
                         installPercent = -1;
@@ -1687,14 +1769,26 @@ public class DreamPlayActivity extends Activity {
                         Library.InstallState.INSTALLED,
                         Math.max(0, copied / (1024 * 1024)), 0, 0, null,
                         plan.playable() ? id : null);
+                // Populate filesDir/games/<id>/ with the verified copy
+                // BEFORE the entry is added: if the move fails, the
+                // catch below reports failure and nothing is added.
+                // drive_a_target_<id> is not written — no container
+                // mapping exists yet to verify against.
+                File inFolder = populateGameFolder(entry, dest, safeName);
+                dest = inFolder;
+                final String folderFile = inFolder.getName();
                 runOnUiThread(() -> {
                     library.add(entry);
+                    prefs.edit().putString("game_folder_file_" + id,
+                            folderFile).apply();
                     store.saveLibrary(library);
                     selectedGameId = id;
                     if (plan.playable()) saveProfile(entry, plan.profile(), true);
                     installPercent = 100;
                     installState = "Installed " + displayName + " (" + copiedBytes
-                            + " bytes, SHA-256 " + sha + "). Self-test: "
+                            + " bytes, SHA-256 " + sha + ") into game folder "
+                            + "games/" + id + "/" + folderFile
+                            + ". Self-test: "
                             + (plan.playable()
                                 ? "setup validates on " + reading.profile().gpuModel() + "."
                                 : "setup does not validate here: "
