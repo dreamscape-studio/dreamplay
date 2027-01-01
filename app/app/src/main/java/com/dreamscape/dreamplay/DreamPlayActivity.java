@@ -1083,17 +1083,17 @@ public class DreamPlayActivity extends Activity {
         // Real folder scan drives rating/launch/HTML5/saves. No folder
         // yet = honest UNKNOWN / no candidates, never title-derived.
         File folder = gameFolder(entry);
-        List<String> paths = relativePaths(folder, 2000);
-        var detect = com.dreamscape.dreamplay.core.FileDetect.detect(paths);
+        List<String> scannedPaths = relativePaths(folder, 2000);
+        var detect = com.dreamscape.dreamplay.core.FileDetect.detect(scannedPaths);
         boolean deviceTested = prefs.getBoolean(
                 "device_tested_" + entry.id(), false);
         var rating = wiring.libraryRating(detect, reading.profile(),
                 deviceTested);
         card("Compatibility rating", rating
-                + (paths.isEmpty()
+                + (scannedPaths.isEmpty()
                     ? " — no local game folder scanned yet ("
                       + folder.getPath() + "), so nothing is claimed."
-                    : " — from " + paths.size() + " scanned file(s)"
+                    : " — from " + scannedPaths.size() + " scanned file(s)"
                       + (detect.evidence().isEmpty() ? ""
                         : ": " + detect.evidence()))
                 + "\nTabs: " + String.join(" · ", wiring.libraryGameTabs())
@@ -1119,7 +1119,7 @@ public class DreamPlayActivity extends Activity {
                 || profile.preset() == Preset.OLD_JAVA_32;
         List<com.dreamscape.dreamplay.core.LaunchGuard.Candidate> candidates =
                 new ArrayList<>();
-        for (String rel : paths) {
+        for (String rel : scannedPaths) {
             String low = rel.toLowerCase(Locale.ROOT);
             if (!low.endsWith(".exe") && !low.endsWith(".jar")) continue;
             boolean looksJava = com.dreamscape.dreamplay.core.FileDetect
@@ -1155,13 +1155,13 @@ public class DreamPlayActivity extends Activity {
                             : driveBlock));
         }
 
-        var htmlKind = wiring.classifyHtml5(paths);
+        var htmlKind = wiring.classifyHtml5(scannedPaths);
         if (htmlKind == com.dreamscape.dreamplay.core.Html5Runtime.Kind
                 .NOT_HTML5) {
             card("HTML5 runtime", "Not an HTML5/NW.js/Electron-shaped "
                     + "folder (no index.html/package.json/.asar scanned).");
         } else {
-            String entryPath = paths.stream()
+            String entryPath = scannedPaths.stream()
                     .filter(p -> p.equalsIgnoreCase("index.html")
                             || p.toLowerCase(Locale.ROOT)
                                     .endsWith("/index.html"))
@@ -1184,7 +1184,7 @@ public class DreamPlayActivity extends Activity {
             }
         }
 
-        var saves = wiring.scanSaves(paths);
+        var saves = wiring.scanSaves(scannedPaths);
         List<String> backup;
         boolean backupRefused = false;
         try {
@@ -1274,7 +1274,7 @@ public class DreamPlayActivity extends Activity {
         int keepNewest = Math.max(1,
                 prefs.getInt("snapshot_keep_newest", 3));
         List<String> prune = wiring.snapshotPrunePlan(snapshots, keepNewest);
-        long excluded = paths.stream().filter(wiring::snapshotExcluded)
+        long excluded = scannedPaths.stream().filter(wiring::snapshotExcluded)
                 .count();
         String keyRef;
         try {
@@ -1296,7 +1296,7 @@ public class DreamPlayActivity extends Activity {
                   + keepNewest + " verified · prune plan " + prune
                 + "\nKey reference: " + keyRef
                 + "\nScanned files excluded from snapshots (caches/logs): "
-                + excluded + " of " + paths.size());
+                + excluded + " of " + scannedPaths.size());
         String standbyDigest = prefs.getString(
                 "standby_digest_" + entry.id(), "");
         if (!standbyDigest.isBlank()) {
