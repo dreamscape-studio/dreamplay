@@ -344,3 +344,144 @@ registered for DreamPlay (unofficial for library access, warned, kill
 switch); GOG is offline import only. No store password is ever asked
 for, stored, or logged; tokens live only in Android Keystore-encrypted
 storage. Detail: `docs/STORE-AUTH-L.md`.
+
+## Rootfs-packed libraries and runtime libGL
+
+The five libraries below are shipped inside the rootfs archive
+(supply mode: rootfs-packed) with their copyright texts under
+`usr/share/licenses/`. libGL is not shipped in the rootfs; it is
+supplied at runtime by the Gladio driver archive (see its entry).
+
+### libglvnd0 1.7.0-1build1 — shipped in the rootfs
+
+Licence: `MIT AND Apache-2.0`.
+Licence status: expression recorded per Q141 (Q125/Q128/Q130); verbatim copyright text ships in the repacked rootfs at usr/share/licenses/ and as a bundle licence copy (A254/A256).
+Binary: `usr/lib/libGLdispatch.so.0.0.0` (1,575,160 bytes, SHA-256 `e36407bd007c5562f469d971b2ca728b52a5ba7bc8e31da4b504dae7331a95fc`),
+soname link `libGLdispatch.so.0`. Copyright text: `usr/share/licenses/libglvnd0.copyright`
+(4,422 bytes, SHA-256 `37920f219f60efa2fde5d003c51be0608b2159cc74c5eb6d70d630907db2d9a3`).
+
+### libglx0 1.7.0-1build1 — shipped in the rootfs
+
+Licence: `MIT AND BSD-1-Clause AND Apache-2.0`.
+Licence status: expression recorded per Q141 (Q125/Q128/Q130); verbatim copyright text ships in the repacked rootfs at usr/share/licenses/ and as a bundle licence copy (A254/A256).
+Binary: `usr/lib/libGLX.so.0.0.0` (199,032 bytes, SHA-256 `3c0628679c6db1dc2fd68597e7101256474b91bbc540e7d7155a7849cfe494d4`),
+soname link `libGLX.so.0`. Copyright text: `usr/share/licenses/libglx0.copyright`
+(4,422 bytes, SHA-256 `37920f219f60efa2fde5d003c51be0608b2159cc74c5eb6d70d630907db2d9a3`).
+
+### libidn2-0 2.3.7-2build1 — shipped in the rootfs
+
+Licence: `(LGPL-3.0-or-later OR GPL-2.0-or-later) AND LicenseRef-Unicode`.
+Licence status: verified per A267 per-object proof — pinned upstream tarball (SHA-256 `4c21a791…`, VALIDSIG Josefsson A263), 12 hand-written lib/*.c dual LGPLv3+/GPLv2+ headers plus generated Unicode data; debian.tar 2.3.7-2build1 pinned, no patches; verbatim copyright text ships in the repacked rootfs at usr/share/licenses/ and as a bundle licence copy (A254/A256); LicenseRef verbatim text is reproduced in the appendix below (A259).
+Binary: `usr/lib/libidn2.so.0.4.0` (132,968 bytes, SHA-256 `53f4d926bc446d20dbb9904bf3658306787d06cccb1699625d12354ec1cf7681`),
+soname link `libidn2.so.0`. Copyright text: `usr/share/licenses/libidn2-0.copyright`
+(5,348 bytes, SHA-256 `41702469f28e8ff406345e3d1dd0c741f11bdfca319264f67036efd6aaa79e4b`).
+
+### libp11-kit0 0.25.3-4ubuntu2 — shipped in the rootfs
+
+Licence: `BSD-3-Clause AND ISC AND LicenseRef-customFSFULLRWD`.
+Licence status: expression recorded per Q141 (Q125/Q128/Q130); verbatim copyright text ships in the repacked rootfs at usr/share/licenses/ and as a bundle licence copy (A254/A256); LicenseRef verbatim text is reproduced in the appendix below (A259).
+Binary: `usr/lib/libp11-kit.so.0.3.1` (1,889,776 bytes, SHA-256 `ee5deae1b77fe6be64de51449772cb533a27f3acb159a8570e9f33745f12f17e`),
+soname link `libp11-kit.so.0`. Copyright text: `usr/share/licenses/libp11-kit0.copyright`
+(15,380 bytes, SHA-256 `d33af1e069981d1c1b576cb22e4bc260a134ffa2fce6ddd3cbbbb5b181113f0c`).
+
+### libblkid1 2.39.3-9ubuntu6 — shipped in the rootfs
+
+Licence: `LGPL-2.1-or-later AND MIT AND BSD-2-Clause AND LicenseRef-Public-Domain`.
+Licence status: expression recorded per Q141 (Q125/Q128/Q130); verbatim copyright text ships in the repacked rootfs at usr/share/licenses/ and as a bundle licence copy (A254/A256); LicenseRef verbatim text is reproduced in the appendix below (A259).
+Binary: `usr/lib/libblkid.so.1.1.0` (265,064 bytes, SHA-256 `f4b7998ebe4fa8ed0e783a507d71d01f3d888898593a951d3a5ec8e352bad93a`),
+soname link `libblkid.so.1`. Copyright text: `usr/share/licenses/libblkid1.copyright`
+(23,160 bytes, SHA-256 `3492fb92cb56cf517d9a899828b4f989038421a38736e49e5525ffbd33196eab`).
+
+### libGL 1.7.0 — supplied at runtime, not shipped in the rootfs
+
+DreamPlay does not ship `libGL.so.1.7.0` in its rootfs archive.
+The rootfs contains only a `libGL.so.1` soname link, which is
+dangling until a graphics driver is installed. At runtime the
+library is supplied by the Gladio driver archive
+(`./usr/lib/libGL.so.1.7.0`, 530,904 bytes, SHA-256
+`a7c8a3145cb83ecf4838e2bdaf4fa9fa9591c44c09f661ecc4f1e8b632ee7fb0`),
+which also carries its own licence text at
+`usr/share/licenses/gladio/LICENSE` (26,526 bytes).
+
+Licence: LGPL-2.1, with MIT Khronos headers (`glext.h` SPDX MIT;
+`khrplatform.h` MIT-style). This library is Gladio's own code
+built as libGL, not a libglvnd or libgl1 build. The pinned
+Gladio tree contains no grant statement settling whether
+LGPL-2.1 applies to that version alone or to later versions as
+well, so no narrower SPDX form is asserted here.
+
+By contrast, libGLdispatch (libglvnd0), libGLX (libglx0),
+libidn2-0, libp11-kit0 and libblkid1 are shipped inside the
+rootfs archive with their copyright texts under
+`usr/share/licenses/`; see their entries above.
+
+## Appendix — LicenseRef verbatim texts (A259)
+
+Extracted verbatim from the shipped Debian copyright files named in each
+entry above (de-indented from Debian copyright format only).
+
+
+### LicenseRef-Unicode (libidn2-0)
+
+```text
+For terms of use, see http://www.unicode.org/terms_of_use.html
+Copyright © 1991-2011 Unicode, Inc. All rights reserved. Distributed
+under the Terms of Use in http://www.unicode.org/copyright.html.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Unicode data files and any associated documentation
+(the "Data Files") or Unicode software and any associated
+documentation (the "Software") to deal in the Data Files or Software
+without restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, and/or sell copies of the
+Data Files or Software, and to permit persons to whom the Data Files
+or Software are furnished to do so, provided that (a) the above
+copyright notice(s) and this permission notice appear with all copies
+of the Data Files or Software, (b) both the above copyright notice(s)
+and this permission notice appear in associated documentation, and
+(c) there is clear notice in each modified Data File or in the
+Software as well as in the documentation associated with the Data
+File(s) or Software that the data or software has been modified.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT OF THIRD PARTY RIGHTS. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE BE LIABLE FOR ANY
+CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES, OR ANY
+DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS
+ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE
+OF THE DATA FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder
+shall not be used in advertising or otherwise to promote the sale,
+use or other dealings in these Data Files or Software without prior
+written authorization of the copyright holder.
+```
+
+
+### LicenseRef-customFSFULLRWD (libp11-kit0)
+
+```text
+This file is free software; as a special exception the author gives
+unlimited permission to copy and/or distribute it, with or without
+modifications, as long as this notice is preserved.
+
+This file is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY, to the extent permitted by law; without even
+the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE.
+```
+
+
+### LicenseRef-Public-Domain (libblkid1)
+
+```text
+The files tagged with this license contains the following paragraphs:
+
+No copyright is claimed.  This code is in the public domain; do with
+it what you wish.
+
+Written by Karel Zak <kzak@redhat.com>
+```

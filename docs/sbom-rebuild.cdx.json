@@ -762,7 +762,7 @@
     }
    ],
    "type": "library",
-   "version": "dafab4c0add907adea0d56cf41aa7f7946d3511c"
+   "version": "24a5202397bf6bd1fe5113e1d21f17f86ca71abd"
   },
   {
    "hashes": [],
@@ -2633,6 +2633,335 @@
    ],
    "type": "library",
    "version": "2.1.5"
+  },
+  {
+   "description": "Shipped inside the rootfs archive.",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "e36407bd007c5562f469d971b2ca728b52a5ba7bc8e31da4b504dae7331a95fc"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT AND Apache-2.0"
+    }
+   ],
+   "name": "libglvnd0",
+   "properties": [
+    {
+     "name": "dreamplay:supply-mode",
+     "value": "rootfs-packed"
+    },
+    {
+     "name": "dreamplay:in-rootfs-archive",
+     "value": "true"
+    },
+    {
+     "name": "dreamplay:rootfs-member",
+     "value": "usr/lib/libGLdispatch.so.0.0.0"
+    },
+    {
+     "name": "dreamplay:rootfs-member-bytes",
+     "value": "1575160"
+    },
+    {
+     "name": "dreamplay:rootfs-soname-link",
+     "value": "libGLdispatch.so.0"
+    },
+    {
+     "name": "dreamplay:copyright-member",
+     "value": "usr/share/licenses/libglvnd0.copyright"
+    },
+    {
+     "name": "dreamplay:copyright-member-bytes",
+     "value": "4422"
+    },
+    {
+     "name": "dreamplay:copyright-member-sha256",
+     "value": "37920f219f60efa2fde5d003c51be0608b2159cc74c5eb6d70d630907db2d9a3"
+    },
+    {
+     "name": "dreamplay:licence-status",
+     "value": "expression recorded per Q141 (Q125/Q128/Q130); verbatim copyright text ships in the repacked rootfs at usr/share/licenses/ and as a bundle licence copy (A254/A256)"
+    }
+   ],
+   "type": "library",
+   "version": "1.7.0-1build1"
+  },
+  {
+   "description": "Shipped inside the rootfs archive.",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "3c0628679c6db1dc2fd68597e7101256474b91bbc540e7d7155a7849cfe494d4"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT AND BSD-1-Clause AND Apache-2.0"
+    }
+   ],
+   "name": "libglx0",
+   "properties": [
+    {
+     "name": "dreamplay:supply-mode",
+     "value": "rootfs-packed"
+    },
+    {
+     "name": "dreamplay:in-rootfs-archive",
+     "value": "true"
+    },
+    {
+     "name": "dreamplay:rootfs-member",
+     "value": "usr/lib/libGLX.so.0.0.0"
+    },
+    {
+     "name": "dreamplay:rootfs-member-bytes",
+     "value": "199032"
+    },
+    {
+     "name": "dreamplay:rootfs-soname-link",
+     "value": "libGLX.so.0"
+    },
+    {
+     "name": "dreamplay:copyright-member",
+     "value": "usr/share/licenses/libglx0.copyright"
+    },
+    {
+     "name": "dreamplay:copyright-member-bytes",
+     "value": "4422"
+    },
+    {
+     "name": "dreamplay:copyright-member-sha256",
+     "value": "37920f219f60efa2fde5d003c51be0608b2159cc74c5eb6d70d630907db2d9a3"
+    },
+    {
+     "name": "dreamplay:licence-status",
+     "value": "expression recorded per Q141 (Q125/Q128/Q130); verbatim copyright text ships in the repacked rootfs at usr/share/licenses/ and as a bundle licence copy (A254/A256)"
+    }
+   ],
+   "type": "library",
+   "version": "1.7.0-1build1"
+  },
+  {
+   "description": "Shipped inside the rootfs archive.",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "53f4d926bc446d20dbb9904bf3658306787d06cccb1699625d12354ec1cf7681"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "(LGPL-3.0-or-later OR GPL-2.0-or-later) AND LicenseRef-Unicode"
+    }
+   ],
+   "name": "libidn2-0",
+   "properties": [
+    {
+     "name": "dreamplay:supply-mode",
+     "value": "rootfs-packed"
+    },
+    {
+     "name": "dreamplay:in-rootfs-archive",
+     "value": "true"
+    },
+    {
+     "name": "dreamplay:rootfs-member",
+     "value": "usr/lib/libidn2.so.0.4.0"
+    },
+    {
+     "name": "dreamplay:rootfs-member-bytes",
+     "value": "132968"
+    },
+    {
+     "name": "dreamplay:rootfs-soname-link",
+     "value": "libidn2.so.0"
+    },
+    {
+     "name": "dreamplay:copyright-member",
+     "value": "usr/share/licenses/libidn2-0.copyright"
+    },
+    {
+     "name": "dreamplay:copyright-member-bytes",
+     "value": "5348"
+    },
+    {
+     "name": "dreamplay:copyright-member-sha256",
+     "value": "41702469f28e8ff406345e3d1dd0c741f11bdfca319264f67036efd6aaa79e4b"
+    },
+    {
+     "name": "dreamplay:licence-status",
+     "value": "verified per A267 per-object proof: pinned upstream tarball sha256 4c21a791\u2026, VALIDSIG Josefsson (A263), 12 hand-written lib/*.c dual LGPLv3+/GPLv2+ headers + generated Unicode data (LicenseRef-Unicode, text in notices appendix A259); debian.tar 2.3.7-2build1 pinned sha256 9b7fa62d\u2026, no patches dir; shipped .so DT_NEEDED libunistring.so.5+libc only. Copyright ships in repacked rootfs + bundle copy (A254/A256)."
+    }
+   ],
+   "type": "library",
+   "version": "2.3.7-2build1"
+  },
+  {
+   "description": "Shipped inside the rootfs archive.",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "ee5deae1b77fe6be64de51449772cb533a27f3acb159a8570e9f33745f12f17e"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "BSD-3-Clause AND ISC AND LicenseRef-customFSFULLRWD"
+    }
+   ],
+   "name": "libp11-kit0",
+   "properties": [
+    {
+     "name": "dreamplay:supply-mode",
+     "value": "rootfs-packed"
+    },
+    {
+     "name": "dreamplay:in-rootfs-archive",
+     "value": "true"
+    },
+    {
+     "name": "dreamplay:rootfs-member",
+     "value": "usr/lib/libp11-kit.so.0.3.1"
+    },
+    {
+     "name": "dreamplay:rootfs-member-bytes",
+     "value": "1889776"
+    },
+    {
+     "name": "dreamplay:rootfs-soname-link",
+     "value": "libp11-kit.so.0"
+    },
+    {
+     "name": "dreamplay:copyright-member",
+     "value": "usr/share/licenses/libp11-kit0.copyright"
+    },
+    {
+     "name": "dreamplay:copyright-member-bytes",
+     "value": "15380"
+    },
+    {
+     "name": "dreamplay:copyright-member-sha256",
+     "value": "d33af1e069981d1c1b576cb22e4bc260a134ffa2fce6ddd3cbbbb5b181113f0c"
+    },
+    {
+     "name": "dreamplay:licence-status",
+     "value": "expression recorded per Q141 (Q125/Q128/Q130); verbatim copyright text ships in the repacked rootfs at usr/share/licenses/ and as a bundle licence copy (A254/A256); LicenseRef verbatim text carried in THIRD_PARTY_NOTICES appendix (A259)"
+    }
+   ],
+   "type": "library",
+   "version": "0.25.3-4ubuntu2"
+  },
+  {
+   "description": "Shipped inside the rootfs archive.",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "f4b7998ebe4fa8ed0e783a507d71d01f3d888898593a951d3a5ec8e352bad93a"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "LGPL-2.1-or-later AND MIT AND BSD-2-Clause AND LicenseRef-Public-Domain"
+    }
+   ],
+   "name": "libblkid1",
+   "properties": [
+    {
+     "name": "dreamplay:supply-mode",
+     "value": "rootfs-packed"
+    },
+    {
+     "name": "dreamplay:in-rootfs-archive",
+     "value": "true"
+    },
+    {
+     "name": "dreamplay:rootfs-member",
+     "value": "usr/lib/libblkid.so.1.1.0"
+    },
+    {
+     "name": "dreamplay:rootfs-member-bytes",
+     "value": "265064"
+    },
+    {
+     "name": "dreamplay:rootfs-soname-link",
+     "value": "libblkid.so.1"
+    },
+    {
+     "name": "dreamplay:copyright-member",
+     "value": "usr/share/licenses/libblkid1.copyright"
+    },
+    {
+     "name": "dreamplay:copyright-member-bytes",
+     "value": "23160"
+    },
+    {
+     "name": "dreamplay:copyright-member-sha256",
+     "value": "3492fb92cb56cf517d9a899828b4f989038421a38736e49e5525ffbd33196eab"
+    },
+    {
+     "name": "dreamplay:licence-status",
+     "value": "expression recorded per Q141 (Q125/Q128/Q130); verbatim copyright text ships in the repacked rootfs at usr/share/licenses/ and as a bundle licence copy (A254/A256); LicenseRef verbatim text carried in THIRD_PARTY_NOTICES appendix (A259)"
+    }
+   ],
+   "type": "library",
+   "version": "2.39.3-9ubuntu6"
+  },
+  {
+   "description": "OpenGL library supplied at runtime by the Gladio driver archive; not present in the shipped rootfs archive.",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "a7c8a3145cb83ecf4838e2bdaf4fa9fa9591c44c09f661ecc4f1e8b632ee7fb0"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "name": "LGPL-2.1"
+     }
+    },
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "name": "libGL",
+   "properties": [
+    {
+     "name": "dreamplay:supply-mode",
+     "value": "runtime-driver-supplied"
+    },
+    {
+     "name": "dreamplay:supplier-archive",
+     "value": "gladio-rebuilt.tzst"
+    },
+    {
+     "name": "dreamplay:supplier-member",
+     "value": "./usr/lib/libGL.so.1.7.0"
+    },
+    {
+     "name": "dreamplay:supplier-member-bytes",
+     "value": "530904"
+    },
+    {
+     "name": "dreamplay:in-rootfs-archive",
+     "value": "false"
+    },
+    {
+     "name": "dreamplay:rootfs-soname-link",
+     "value": "libGL.so.1 (dangling until driver install)"
+    },
+    {
+     "name": "dreamplay:licence-status",
+     "value": "LGPL-2.1, with MIT Khronos headers (glext.h SPDX MIT; khrplatform.h MIT-style); no grant statement in the pinned Gladio tree settles whether LGPL-2.1 applies to that version alone or to later versions as well, so no narrower SPDX form is asserted"
+    }
+   ],
+   "type": "library",
+   "version": "1.7.0"
   }
  ],
  "metadata": {
@@ -2643,7 +2972,7 @@
   "properties": [
    {
     "name": "dreamplay:verdict-counts",
-    "value": "{\"dropped\": 22, \"excluded\": 1, \"rebuilt\": 20, \"removed\": 9, \"replaced\": 5, \"resolved\": 19, \"unverified\": 8}"
+    "value": "{\"dropped\": 22, \"excluded\": 1, \"null\": 6, \"rebuilt\": 20, \"removed\": 9, \"replaced\": 5, \"resolved\": 19, \"unverified\": 8}"
    },
    {
     "name": "dreamplay:merge",
@@ -2656,5 +2985,5 @@
   ]
  },
  "specVersion": "1.5",
- "version": 2
+ "version": 6
 }

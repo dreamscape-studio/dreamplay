@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import lzma
 import re
 import shutil
 import subprocess
@@ -33,6 +34,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 FPR_RE = re.compile(r"^[0-9A-F]{40}$")
+# Cap for signature_over=decompressed-xz temp expansion (A264 note:
+# uncapped). Largest pinned archive decompresses far below this;
+# exceeding it is a named verification failure, never a disk fill.
+MAX_DECOMPRESSED_BYTES = 1 << 30  # 1 GiB
 
 
 def sha256_file(path: Path) -> str:
@@ -104,6 +109,7 @@ def verify_component(comp: dict, keys: dict, cache: Path,
     result["additional"] = []
     for pin in (comp.get("source") or {}).get("additional_pins") or []:
         sub = {"id": f"{comp['id']}+{pin.get('id', '?')}",
+               "key_id": pin.get("id"),
                "version": pin.get("version"), "source": pin}
         sub_result = _verify_one(sub, keys, cache, offline)
         result["additional"].append(sub_result)
@@ -124,7 +130,8 @@ def _verify_one(comp: dict, keys: dict, cache: Path,
         result["failures"].append(msg)
         return result
 
-    if not url or url == "UNPINNED" or not url.startswith("https://"):
+    if not isinstance(url, str) or not url or url == "UNPINNED" \
+            or not url.startswith("https://"):
         return fail(f"{cid}: source url not pinned https ({url!r})")
     if not want_sha or not SHA256_RE.match(str(want_sha)):
         return fail(f"{cid}: sha256 not pinned ({want_sha!r})")
@@ -145,11 +152,43 @@ def _verify_one(comp: dict, keys: dict, cache: Path,
         return fail(f"{cid}: sha256 mismatch got {got_sha} want {want_sha}")
     result["sha256"] = "ok"
 
+    sig_over = src.get("signature_over")
+    if sig_over is not None and sig_over not in ("archive",
+                                                  "decompressed-xz"):
+        return fail(f"{cid}: unknown signature_over {sig_over!r}")
+    deb_url, deb_sha = src.get("debian_tar_url"), src.get("debian_tar_sha256")
+    if deb_url or deb_sha:
+        if not deb_url or not deb_sha:
+            return fail(f"{cid}: debian_tar url/sha must be pinned as a pair")
+        if not isinstance(deb_url, str) \
+                or not deb_url.startswith("https://"):
+            return fail(f"{cid}: debian_tar url not https ({deb_url!r})")
+        if not SHA256_RE.match(str(deb_sha)):
+            return fail(f"{cid}: debian_tar sha256 not pinned ({deb_sha!r})")
+        deb = cache / deb_url.rsplit("/", 1)[-1]
+        if not deb.is_file():
+            if offline:
+                return fail(f"{cid}: debian.tar missing from cache (offline)")
+            try:
+                download(deb_url, deb)
+            except Exception as exc:
+                return fail(f"{cid}: debian.tar download failed: {exc}")
+        got = sha256_file(deb)
+        if got != deb_sha:
+            result["debian_tar"] = f"MISMATCH got {got}"
+            return fail(f"{cid}: debian.tar sha256 mismatch got {got} "
+                        f"want {deb_sha}")
+        result["debian_tar"] = "ok"
+    else:
+        result["debian_tar"] = "not-pinned"
+
     sig_url = src.get("signature_url")
+    if sig_url is not None and not isinstance(sig_url, str):
+        return fail(f"{cid}: signature_url not a string ({sig_url!r})")
     if not sig_url:
         result["pgp"] = "no-signature-pinned (hash-only)"
         return result
-    key_entry = keys.get(cid)
+    key_entry = keys.get(cid) or keys.get(comp.get("key_id") or "")
     if not key_entry:
         result["pgp"] = "FAIL signed upstream, no pinned key"
         return fail(f"{cid}: signature_url present but no pinned key in "
@@ -168,7 +207,25 @@ def _verify_one(comp: dict, keys: dict, cache: Path,
             download(sig_url, sig)
         except Exception as exc:
             return fail(f"{cid}: signature download failed: {exc}")
-    ok, detail = gpgv_verify(sig, archive, key_file, pinned_fpr)
+    if (sig_over or "archive") == "archive":
+        ok, detail = gpgv_verify(sig, archive, key_file, pinned_fpr)
+    elif sig_over == "decompressed-xz":
+        # e.g. kernel.org util-linux .tar.sign signs the uncompressed tar.
+        with tempfile.TemporaryDirectory() as td:
+            plain = Path(td) / "archive.tar"
+            try:
+                total = 0
+                with lzma.open(archive, "rb") as fin, open(plain, "wb") as out:
+                    for chunk in iter(lambda: fin.read(1 << 20), b""):
+                        total += len(chunk)
+                        if total > MAX_DECOMPRESSED_BYTES:
+                            return fail(
+                                f"{cid}: decompressed archive exceeds "
+                                f"{MAX_DECOMPRESSED_BYTES} byte cap")
+                        out.write(chunk)
+            except (OSError, lzma.LZMAError) as exc:
+                return fail(f"{cid}: xz decompress for signature failed: {exc}")
+            ok, detail = gpgv_verify(sig, plain, key_file, pinned_fpr)
     result["pgp"] = ("ok " + detail) if ok else f"FAIL {detail}"
     if not ok:
         return fail(f"{cid}: PGP verification failed: {detail}")
@@ -185,7 +242,8 @@ def main(argv=None) -> int:
     ap.add_argument("--keys", default=str(HERE / "fetch-keys.json"))
     ap.add_argument("--cache", default="build/fetch-cache")
     ap.add_argument("--only", action="append", default=[],
-                    help="component id (repeatable); default: pinned-source")
+                    help="component id (repeatable); default: pinned-source + "
+                         "pinned-deb-package")
     ap.add_argument("--offline", action="store_true",
                     help="verify cache only, download nothing")
     ap.add_argument("--json", action="store_true")
@@ -206,7 +264,8 @@ def main(argv=None) -> int:
                   file=sys.stderr)
             return 2
     else:
-        comps = [c for c in comps if c.get("version_status") == "pinned-source"]
+        comps = [c for c in comps if c.get("version_status") in
+                 ("pinned-source", "pinned-deb-package")]
     results = [verify_component(c, keys, Path(args.cache), args.offline)
                for c in comps]
     failures = [f for r in results for f in r["failures"]]
@@ -216,11 +275,12 @@ def main(argv=None) -> int:
     else:
         for r in results:
             print(f"{r['id']} {r['version']}: sha256={r['sha256']} "
+                  f"debian_tar={r.get('debian_tar', 'not-checked')} "
                   f"pgp={r['pgp']}")
         for f in failures:
             print(f"FAIL: {f}")
-        print(f"fetch gate: {len(results) - len(failures)}/{len(results)} "
-              f"components pass")
+        passed = sum(1 for r in results if not r["failures"])
+        print(f"fetch gate: {passed}/{len(results)} components pass")
     return 3 if failures else 0
 
 

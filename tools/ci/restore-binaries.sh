@@ -17,7 +17,9 @@ import json,os,shutil,hashlib,base64,sys
 tmp=sys.argv[1]; man=json.load(open('tools/ci/binary-manifest.json'))
 warn=[]
 for m in man:
-    path=m['path']; os.makedirs(os.path.dirname(path) or '.',exist_ok=True)
+    path=m['path']
+    if '!' in path: continue  # archive member: restored via archive record, checker-verified
+    os.makedirs(os.path.dirname(path) or '.',exist_ok=True)
     if m['status']=='icon-b64':
         src='tools/ci/icons/'+os.path.basename(os.path.dirname(path))+'-'+os.path.basename(path)+'.b64'
         open(path,'wb').write(base64.b64decode(open(src).read()))
@@ -41,5 +43,5 @@ for m in man:
         if m['status']=='same-upstream': raise SystemExit('FAIL '+msg)
         warn.append(msg)
 print('\n'.join(warn) if warn else 'all binaries restored, hashes match')
-print(f"restored manifest entries: {len(man)}, warnings: {len(warn)}")
+print(f"restored manifest entries: {sum(1 for m in man if '!' not in m['path'])} of {len(man)} (members via archive), warnings: {len(warn)}")
 PY

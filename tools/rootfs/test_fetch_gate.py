@@ -55,6 +55,7 @@ class FetchGateTests(unittest.TestCase):
         # fetch_gate resolves key_file relative to tools/rootfs; point the
         # test key there via a relative path back to the temp dir.
         cls.key_rel = os.path.relpath(cls.key_file, HERE)
+        cls.gnupg_env = env
 
     @classmethod
     def tearDownClass(cls):
@@ -128,7 +129,7 @@ class FetchGateTests(unittest.TestCase):
     def test_shipped_keys_match_pinned_fingerprints(self):
         # Every vendored key must actually be the pinned fingerprint.
         keys = fetch_gate.load_json(HERE / "fetch-keys.json")["keys"]
-        self.assertEqual(len(keys), 10)
+        self.assertEqual(len(keys), 26)  # A264 candidate: 23 Q153 + libidn2-0/libp11-kit0/libblkid1
         for cid, entry in keys.items():
             out = subprocess.run(
                 ["gpg", "--batch", "--with-colons", "--show-keys",
@@ -143,7 +144,8 @@ class FetchGateTests(unittest.TestCase):
         # exactly three declarations: MEMBERS (pinned-source archives),
         # MANUAL (in-repo packets) and the X11 candidate pins. Derive
         # the expected set from them instead of a hard-coded count:
-        # 44 + 2 + 10 = 56 files measured 2027-01-01. A provenance row
+        # 44 + 7 + 10 = 61 files after A257 MANUAL declarations land
+        # (56 measured 2027-01-01 pre-landing). A provenance row
         # added/removed/renamed without a matching declaration change
         # fails; a legitimate new licence updates declaration and
         # provenance together and needs no count edit here.
@@ -203,6 +205,71 @@ class FetchGateTests(unittest.TestCase):
         problems = self.provenance_problems(renamed)
         self.assertTrue(any("unexpected" in p for p in problems), problems)
         self.assertTrue(any("missing" in p for p in problems), problems)
+
+    # --- A265 additions: debian.tar + signature_over (A264 gate) ---
+    def debian_fixture(self):
+        deb = self.cache / "fixture_1.0.debian.tar.xz"
+        deb.write_bytes(b"debian tar fixture\n")
+        return deb, hashlib.sha256(deb.read_bytes()).hexdigest()
+
+    def test_debian_tar_ok_and_not_pinned(self):
+        _, deb_sha = self.debian_fixture()
+        r = self.verify(self.comp(signature_url=None,
+            debian_tar_url="https://example.invalid/fixture_1.0.debian.tar.xz",
+            debian_tar_sha256=deb_sha), {})
+        self.assertEqual(r["failures"], [], r)
+        self.assertEqual(r["debian_tar"], "ok")
+        r = self.verify(self.comp(signature_url=None), {})
+        self.assertEqual(r["debian_tar"], "not-pinned")
+
+    def test_debian_tar_pair_http_and_sha_fail_closed(self):
+        _, deb_sha = self.debian_fixture()
+        for over, needle in [
+            ({"debian_tar_url": "https://example.invalid/fixture_1.0.debian.tar.xz"}, "pair"),
+            ({"debian_tar_sha256": deb_sha}, "pair"),
+            ({"debian_tar_url": "http://example.invalid/fixture_1.0.debian.tar.xz",
+              "debian_tar_sha256": deb_sha}, "not https"),
+            ({"debian_tar_url": "https://example.invalid/fixture_1.0.debian.tar.xz",
+              "debian_tar_sha256": "UNPINNED"}, "not pinned"),
+            ({"debian_tar_url": "https://example.invalid/fixture_1.0.debian.tar.xz",
+              "debian_tar_sha256": "0" * 64}, "mismatch"),
+            ({"debian_tar_url": "https://example.invalid/absent.debian.tar.xz",
+              "debian_tar_sha256": deb_sha}, "missing from cache"),
+        ]:
+            r = self.verify(self.comp(signature_url=None, **over), {})
+            self.assertTrue(any(needle in f for f in r["failures"]), (over, r))
+
+    def test_unknown_signature_over_fails(self):
+        r = self.verify(self.comp(signature_over="sideways"), self.keys())
+        self.assertTrue(any("unknown signature_over" in f
+                            for f in r["failures"]), r)
+
+    def test_signature_over_decompressed_xz(self):
+        import lzma
+        plain = b"plain tar bytes for xz fixture\n"
+        xz = self.cache / "fixture-2.0.tar.xz"
+        xz.write_bytes(lzma.compress(plain))
+        plain_file = self.cache / "fixture-2.0.tar"
+        plain_file.write_bytes(plain)
+        subprocess.run(
+            ["gpg", "--batch", "--pinentry-mode", "loopback",
+             "--passphrase", "", "--detach-sign", "--armor",
+             "-o", str(self.cache / "fixture-2.0.tar.sign"),
+             str(plain_file)],
+            env=self.gnupg_env, check=True, capture_output=True)
+        comp = {"id": "fixture", "version": "2.0", "source": {
+            "url": "https://example.invalid/fixture-2.0.tar.xz",
+            "sha256": hashlib.sha256(xz.read_bytes()).hexdigest(),
+            "signature_url": "https://example.invalid/fixture-2.0.tar.sign",
+            "signature_over": "decompressed-xz"}}
+        r = self.verify(comp, self.keys())
+        self.assertEqual(r["failures"], [], r)
+        # Same sig claimed over archive bytes must fail: convention is
+        # load-bearing, never interchangeable.
+        comp["source"]["signature_over"] = "archive"
+        r = self.verify(comp, self.keys())
+        self.assertTrue(any("PGP verification failed" in f
+                            for f in r["failures"]), r)
 
 
 if __name__ == "__main__":

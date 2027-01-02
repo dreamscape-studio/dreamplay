@@ -118,13 +118,41 @@ esac
 mkdir -p "$WORK/fetch" "$WORK/gnupg" "$WORK/stage" "$WORK/src"
 chmod 700 "$WORK/gnupg"
 export GNUPGHOME="$WORK/gnupg"
-# TOFU: keys fetched by fingerprint, not yet corroborated via an
-# upstream-published fingerprint page (checklist item, B2).
+# Vendored signer keys: resolve each fingerprint to its key_file in
+# tools/rootfs/fetch-keys.json and import from the tree; no keyserver
+# fetch at build time. Trust basis / TOFU status: see that file's
+# description. A signer with no (or conflicting) vendored key fails
+# closed before any fetch/build.
 # Signer set comes from the validated x11-stack.env (== pins JSON).
 . "$STACK_ENV"
+vendored_key_file() {
+  python3 - "$1" <<'PYEOF'
+import json, sys
+fpr = sys.argv[1]
+keys = json.load(open("tools/rootfs/fetch-keys.json"))["keys"]
+matches = sorted({v["key_file"] for v in keys.values()
+                  if v["fingerprint"] == fpr})
+if len(matches) != 1:
+    print(f"FAIL: signer {fpr}: {len(matches)} vendored key_files "
+          "in fetch-keys.json (fail closed)", file=sys.stderr)
+    sys.exit(3)
+print(matches[0])
+PYEOF
+}
 for fpr in $X11_STACK_SIGNERS; do
-  curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x$fpr" -o "$WORK/fetch/$fpr.asc"
-  gpg --batch --import "$WORK/fetch/$fpr.asc"
+  key_file=$(vendored_key_file "$fpr")
+  case "$key_file" in
+    keys/*.asc) ;;
+    *) echo "FAIL: signer $fpr: vendored key_file outside keys/: $key_file (fail closed)" >&2; exit 3 ;;
+  esac
+  case "$key_file" in
+    *..*) echo "FAIL: signer $fpr: vendored key_file contains ..: $key_file (fail closed)" >&2; exit 3 ;;
+  esac
+  if [ ! -f "tools/rootfs/$key_file" ]; then
+    echo "FAIL: signer $fpr: vendored key missing: tools/rootfs/$key_file (fail closed)" >&2
+    exit 3
+  fi
+  gpg --batch --import "tools/rootfs/$key_file"
   gpg --batch --with-colons --fingerprint "$fpr" | grep -q "^fpr:::::::::$fpr:"
 done
 

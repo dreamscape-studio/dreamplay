@@ -18,16 +18,30 @@ on:
     paths:
       - "tools/payload-cleanroom/**"
       - "tools/rootfs/**"
-      - "tools/ci/**"
       - "docs/check_sbom.py"
+      - "docs/test_check_sbom.py"
+      - "docs/validate_member_schema.py"
+      - "docs/duplicate_path_enforcement.py"
+      - "docs/binary-manifest-member-records.schema.json"
       - "docs/sbom-dreamplay-1.2.0.cdx.json"
+      - "docs/sbom-rebuild.cdx.json"
+      - "docs/THIRD_PARTY_NOTICES.md"
+      - "tools/ci/binary-manifest.json"
+      - "tools/ci/source-pins.json"
+      - "tools/ci/generator_emission.py"
+      - "tools/ci/sbom_join.py"
       - ".github/workflows/payload-rootfs.yml"
+concurrency:
+  group: payload-rootfs-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   payload:
+    name: Payload cross-build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          submodules: false  # snapshot tree: app/vortek/gladio vendored, binaries restored from pinned upstream
           persist-credentials: false
       - name: Install cross toolchains
         run: |
@@ -48,10 +62,12 @@ jobs:
           path: build/payload/
           if-no-files-found: error
   rootfs-sbom-gates:
+    name: Rootfs and SBOM gates
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          submodules: false  # snapshot tree: app/vortek/gladio vendored, binaries restored from pinned upstream
           persist-credentials: false
       - name: SBOM checker (manifest mode, before restore; non-strict must pass; strict count recorded)
         run: |
@@ -61,6 +77,35 @@ jobs:
           python3 docs/check_sbom.py docs/sbom-dreamplay-1.2.0.cdx.json --repo . \
             --binary-manifest tools/ci/binary-manifest.json \
             --source-pins tools/ci/source-pins.json --strict || true
+      - name: SBOM checker planted tests (snapshot-safe subset)
+        # Full test_check_sbom suite assumes the live tree (binaries +
+        # gitlinks) and cannot pass in the snapshot tree. These named
+        # tests are manifest-mode/temp-file only; renaming one fails
+        # this step loud instead of silently dropping coverage.
+        run: |
+          python3 -m unittest \
+            docs.test_check_sbom.PinInventoryGate.test_snapshot_manifest_mode_passes_without_binaries \
+            docs.test_check_sbom.PinInventoryGate.test_snapshot_manifest_hash_mismatch_fails \
+            docs.test_check_sbom.PinInventoryGate.test_snapshot_missing_manifest_entry_still_fails \
+            docs.test_check_sbom.PinInventoryGate.test_count_47_member_row_removed_fails \
+            docs.test_check_sbom.PinInventoryGate.test_member_hash_mismatch_manifest_fails \
+            docs.test_check_sbom.PinInventoryGate.test_member_size_mismatch_manifest_fails \
+            docs.test_check_sbom.PinInventoryGate.test_member_archive_only_manifest_record_fails \
+            docs.test_check_sbom.PinInventoryGate.test_member_malformed_path_fails \
+            docs.test_check_sbom.PinInventoryGate.test_duplicate_manifest_path_loader_fails \
+            docs.test_check_sbom.PinInventoryGate.test_duplicate_manifest_casefold_collision_loader_fails \
+            docs.test_check_sbom.PinInventoryGate.test_duplicate_manifest_nfc_collision_loader_fails \
+            docs.test_check_sbom.PinInventoryGate.test_empty_manifest_loader_fails
+      - name: Rebuild SBOM and notices parse (trigger coverage only)
+        run: |
+          python3 -c "import json; d=json.load(open('docs/sbom-rebuild.cdx.json')); assert d.get('bomFormat') == 'CycloneDX'"
+          test -s docs/THIRD_PARTY_NOTICES.md
+      - name: Member-records schema engine validation (jsonschema)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-jsonschema
+          python3 docs/validate_member_schema.py \
+            docs/binary-manifest-member-records.schema.json \
+            tools/ci/binary-manifest.json
       - name: Install zstd
         run: |
           sudo apt-get update
@@ -73,16 +118,12 @@ jobs:
           python3 tools/rootfs/build_rootfs.py check \
             --manifest tools/rootfs/rootfs-manifest.json \
             --archive app/app/src/main/assets/rootfs.tzst
-      - name: Licence bundle must fail closed until missing files land
+      - name: Licence bundle complete (56 components, 62 licence files)
         run: |
-          if python3 tools/rootfs/build_rootfs.py bundle \
+          python3 tools/rootfs/build_rootfs.py bundle \
             --manifest tools/rootfs/rootfs-manifest.json \
             --licence-dir tools/rootfs/licences \
-            --out build/licence-bundle; then
-            echo "bundle unexpectedly complete: update docs/ROOTFS-PHASE1-PINNING.md counts in the same commit"
-          else
-            echo "bundle fails closed as expected (missing licence files listed above)"
-          fi
+            --out build/licence-bundle
       - name: Rootfs gate tests
         run: |
           python3 tools/rootfs/test_build_rootfs.py

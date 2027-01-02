@@ -1,0 +1,123 @@
+{
+ "description": "Member records inside tools/ci/binary-manifest.json (top-level list). Q192 union amendment (Q191 option 1, draft, NOT landed/reviewed) on Q188 + Q193 tightening (Q190 R1/R2) merged Q195, + Q194 fixes Q197 (F1 deb member-path-only in module, F2 pool-prefix cross-check in module, F3 end guard already applied Q195) + Q199 option A canonical-lowercase source_repo (Q200, Q204 single-pin merge: this pattern is the sole schema mirror of the module pin, generator/SBOM import the module helpers) + Q207 fold of Q205 hyphen-edge owner tightening (owner rejects leading/trailing/consecutive hyphens -a / a- / a--b, repo segment unchanged, still the sole schema mirror of the one module pin): owner/repo segments lowercase-only, generator lowercases at emission, validator/schema reject uppercase and never rewrite, SBOM joins exact-string; source_repo rejects .git suffix in any letter case and dot-only owner/repo segments; every pattern ends in the (?![\\s\\S]) end guard, not $, so a trailing newline is rejected under re.search semantics in both branches (incl. deb fields). Provenance is exactly one of two flat branches -- GitHub {source_repo,source_commit} (exact 6 fields, Q188 unchanged) XOR distro deb {deb_package,deb_version,deb_sha256,deb_pool_path} (exact 8 fields, for members whose shipped bytes are a distro build, e.g. Ubuntu noble arm64 .deb). Both/neither/partial branches fail (oneOf + additionalProperties false). Path is the full <archive>!<member> key. uniqueItems rejects exact duplicate records only: JSON Schema cannot express same-path/different-hash uniqueness, pool-basename cross-check, pool-prefix cross-check (Debian rule: lib* source -> first 4 chars, else first char; Q194 F2), or deb_sha256 != sha256, so the generator/loader MUST also enforce those (duplicate_path_enforcement.py). Generator must measure member bytes from the archive, never copy the SBOM hash (circular), and must emit provenance from its pin source (git pin or distro MANIFEST), never copy the containing archive record.",
+ "items": {
+  "oneOf": [
+   {
+    "additionalProperties": false,
+    "description": "GitHub provenance branch (Q188 exact-6).",
+    "properties": {
+     "bytes": {
+      "description": "Uncompressed member byte size, not archive/compressed size.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "path": {
+      "description": "Exactly dreamplay:path: <archive>.tzst!<member> (.tar.zst also accepted), exactly one !. Archive and member are both relative segment paths: no leading /, no empty segment (//), no . or .. segment anywhere, no trailing slash, no backslash, no control characters. Enforced by pattern, not just this text (Q165 note N1).",
+      "pattern": "^(?:(?!\\.{1,2}(?:/|(?![\\s\\S])))[^\\x00-\\x1f\\x7f/!\\\\]+/)*[^\\x00-\\x1f\\x7f/!\\\\.][^\\x00-\\x1f\\x7f/!\\\\]*?\\.(?:tzst|tar\\.zst)!(?!\\.{1,2}(?:/|(?![\\s\\S])))[^\\x00-\\x1f\\x7f/!\\\\]+(?:/(?!\\.{1,2}(?:/|(?![\\s\\S])))[^\\x00-\\x1f\\x7f/!\\\\]+)*(?![\\s\\S])",
+      "type": "string"
+     },
+     "sha256": {
+      "description": "SHA-256 of member bytes, lowercase hex. Q193/Q190 R2 (merged Q195): (?![\\s\\S]) end guard, not $, so a trailing newline fails under re.search.",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])",
+      "type": "string"
+     },
+     "source_commit": {
+      "description": "Upstream git commit the record was taken from, lowercase 40-hex (SHA-1). Q188: measured 204/204 on pinned manifest; SHA-256 commits fail until explicit amendment. Q193/Q190 R2 (merged Q195): (?![\\s\\S]) end guard, not $, so a trailing newline fails under re.search.",
+      "pattern": "^[0-9a-f]{40}(?![\\s\\S])",
+      "type": "string"
+     },
+     "source_repo": {
+      "description": "Upstream repo URL, exactly https://github.com/<owner>/<repo> with owner/repo canonical lowercase [a-z0-9_.-] (Q199 option A, Q200/Q204 single pin: uppercase is a second identity spelling and FAILs; generator lowercases at emission, never silently rewritten here; no trailing slash, no .git suffix in any letter case, no query, no dot-only owner/repo segment; dot-led repo such as .github still passes; Q207/Q205 owner hyphen edges -a / a- / a--b FAIL, single internal hyphen a-b passes, repo segment unchanged). Q188: host pinned from pinned manifest only; other hosts fail until explicit amendment. Q193/Q190 R1+R2 (merged Q195): dot-only/.git lookaheads identical to the module core pattern, (?![\\s\\S]) end guard not $ so a trailing newline fails under re.search.",
+      "pattern": "^https://github\\.com/(?!\\.+/)(?!-)(?![a-z0-9_.-]*--)(?![a-z0-9_.-]*-/)[a-z0-9_.-]+/(?!\\.+(?![\\s\\S]))(?![A-Za-z0-9_.-]*\\.[gG][iI][tT](?![\\s\\S]))[a-z0-9_.-]+(?![\\s\\S])",
+      "type": "string"
+     },
+     "status": {
+      "description": "CI restore fidelity. Member records: diff-upstream until a restore proves byte-equal member bytes; never copy the containing archive record status. icon-b64 (Q188) is enum-only, not coupled to icon/PNG paths in this draft.",
+      "enum": [
+       "same-upstream",
+       "diff-upstream",
+       "new",
+       "icon-b64"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "bytes",
+     "path",
+     "sha256",
+     "source_commit",
+     "source_repo",
+     "status"
+    ],
+    "type": "object"
+   },
+   {
+    "additionalProperties": false,
+    "description": "Distro deb provenance branch (Q192 exact-8). Q194 F1 (Q197): member-path only -- path pattern already requires archive!member here, and the module now rejects a deb branch on a plain path too.",
+    "properties": {
+     "bytes": {
+      "description": "Uncompressed member byte size, not archive/compressed size.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "deb_package": {
+      "description": "Debian binary package name the member bytes were taken from (Q192 deb branch). Lowercase, at least 2 chars. Q193/Q190 R2 (merged Q195): (?![\\s\\S]) end guard, not $, so a trailing newline fails under re.search.",
+      "pattern": "^[a-z0-9][a-z0-9+.-]+(?![\\s\\S])",
+      "type": "string"
+     },
+     "deb_pool_path": {
+      "description": "Ubuntu pool path of the .deb, exactly pool/main/<prefix>/<source>/<package>_<version>_arm64.deb (Q192: component main and arch arm64 pinned from measured Q191 records; other component/arch fails until explicit amendment). JSON Schema cannot cross-check the basename against deb_package/deb_version nor the prefix against the source directory (Q194 F2, Q197: lib* source -> first 4 chars, else first char): the loader MUST (duplicate_path_enforcement.py does). Q193/Q190 R2 (merged Q195): (?![\\s\\S]) end guard, not $, so a trailing newline fails under re.search.",
+      "pattern": "^pool/main/[a-z0-9][a-z0-9+.-]*/[a-z0-9][a-z0-9+.-]*/[a-z0-9][a-z0-9+.-]*_[0-9][A-Za-z0-9.+~-]*_arm64\\.deb(?![\\s\\S])",
+      "type": "string"
+     },
+     "deb_sha256": {
+      "description": "SHA-256 of the .deb file itself, lowercase hex (Q192). Must differ from the member sha256; schema cannot express that, loader MUST check. Q193/Q190 R2 (merged Q195): (?![\\s\\S]) end guard, not $, so a trailing newline fails under re.search.",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])",
+      "type": "string"
+     },
+     "deb_version": {
+      "description": "Debian package version [epoch:]upstream[-revision], starting with a digit (Q192, measured Q191 values). Q193/Q190 R2 (merged Q195): (?![\\s\\S]) end guard, not $, so a trailing newline fails under re.search.",
+      "pattern": "^(?:[0-9]+:)?[0-9][A-Za-z0-9.+~]*(?:-[A-Za-z0-9.+~]+)?(?![\\s\\S])",
+      "type": "string"
+     },
+     "path": {
+      "description": "Exactly dreamplay:path: <archive>.tzst!<member> (.tar.zst also accepted), exactly one !. Archive and member are both relative segment paths: no leading /, no empty segment (//), no . or .. segment anywhere, no trailing slash, no backslash, no control characters. Enforced by pattern, not just this text (Q165 note N1).",
+      "pattern": "^(?:(?!\\.{1,2}(?:/|(?![\\s\\S])))[^\\x00-\\x1f\\x7f/!\\\\]+/)*[^\\x00-\\x1f\\x7f/!\\\\.][^\\x00-\\x1f\\x7f/!\\\\]*?\\.(?:tzst|tar\\.zst)!(?!\\.{1,2}(?:/|(?![\\s\\S])))[^\\x00-\\x1f\\x7f/!\\\\]+(?:/(?!\\.{1,2}(?:/|(?![\\s\\S])))[^\\x00-\\x1f\\x7f/!\\\\]+)*(?![\\s\\S])",
+      "type": "string"
+     },
+     "sha256": {
+      "description": "SHA-256 of member bytes, lowercase hex. Q193/Q190 R2 (merged Q195): (?![\\s\\S]) end guard, not $, so a trailing newline fails under re.search.",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])",
+      "type": "string"
+     },
+     "status": {
+      "description": "CI restore fidelity. Member records: diff-upstream until a restore proves byte-equal member bytes; never copy the containing archive record status. icon-b64 (Q188) is enum-only, not coupled to icon/PNG paths in this draft.",
+      "enum": [
+       "same-upstream",
+       "diff-upstream",
+       "new",
+       "icon-b64"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "bytes",
+     "deb_package",
+     "deb_pool_path",
+     "deb_sha256",
+     "deb_version",
+     "path",
+     "sha256",
+     "status"
+    ],
+    "type": "object"
+   }
+  ],
+  "type": "object"
+ },
+ "title": "DreamPlay binary-manifest archive!member records (Q192 provenance union of Q188 + Q193 R1/R2 tightening, merged Q195, + Q194 F1/F2/F3 Q197)",
+ "type": "array",
+ "uniqueItems": true
+}
